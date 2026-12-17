@@ -26,16 +26,16 @@
     <PackageVersion Include="System.Text.Json" Version="8.0.6" />
     <PackageVersion Include="Microsoft.CSharp" Version="4.7.0" />
     <!-- Development Tools -->
-    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.100">
+    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageVersion>
     <PackageVersion Include="Nerdbank.GitVersioning" Version="3.10.94" />
     <!-- Testing Framework -->
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="MSTest.TestAdapter" Version="4.5.3" />
     <PackageVersion Include="MSTest.TestFramework" Version="4.5.3" />
-    <PackageVersion Include="YamlDotNet" Version="18.1.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.1" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -44,8 +44,8 @@
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="JsonCons.JsonPath" Version="1.1.0" />
-    <PackageVersion Include="JsonPatch.Net" Version="5.1.0" />
-    <PackageVersion Include="JsonPath.Net" Version="3.1.0" />
+    <PackageVersion Include="JsonPatch.Net" Version="5.1.1" />
+    <PackageVersion Include="JsonPath.Net" Version="3.2.1" />
     <!--
       Microsoft.AspNetCore.JsonPatch ships one major per runtime and is used only by
       the benchmark project, which targets net11.0 and net10.0. 11.0.0 is the floor
@@ -53,6 +53,6 @@
       A per-TargetFramework condition cannot live in this file: it is imported by
       Microsoft.Common.props, before TargetFramework exists in the outer build.
     -->
-    <PackageVersion Include="Microsoft.AspNetCore.JsonPatch" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.JsonPatch" Version="11.0.1" />
   </ItemGroup>
 </Project>

@@ -1,4 +1,4 @@
-using Hyperbee.Json.Internal;
+﻿using Hyperbee.Json.Internal;
 
 namespace Hyperbee.Json.Extensions;
 

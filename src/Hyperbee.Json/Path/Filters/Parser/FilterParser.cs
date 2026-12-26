@@ -12,7 +12,6 @@
 using System.Buffers;
 using System.Diagnostics;
 using System.Linq.Expressions;
-using Hyperbee.Expressions.Compiler;
 using Hyperbee.Json.Descriptors;
 using Hyperbee.Json.Path.Filters.Parser.Expressions;
 using Hyperbee.Json.Path.Filters.Values;
@@ -38,7 +37,7 @@ public class FilterParser<TNode> : FilterParser
     {
         var expression = Parse( filter );
         var lambda = Expression.Lambda<Func<FilterRuntimeContext<TNode>, bool>>( expression, RuntimeContextExpression );
-        return HyperbeeCompiler.Compile( lambda );
+        return lambda.Compile();
     }
 
     internal static Expression Parse( ReadOnlySpan<char> filter )

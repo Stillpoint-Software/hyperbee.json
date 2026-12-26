@@ -39,10 +39,6 @@
     <PackageReference Update="Nerdbank.GitVersioning" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Hyperbee.Expressions.Compiler" />
-  </ItemGroup>
-
   <!--
     netstandard2.1 has neither System.Text.Json nor the C# runtime binder that
     `dynamic` needs, so both come from packages on that leg only. Versions are

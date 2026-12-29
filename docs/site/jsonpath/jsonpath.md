@@ -1,6 +1,7 @@
 ---
 layout: default
 title: JsonPath
+description: "Introduction to Hyperbee JsonPath, a JSONPath (RFC 9535) implementation for System.Text.Json JsonElement and JsonNode."
 has_children: true
 nav_order: 1
 ---
@@ -16,4 +17,4 @@ The library is designed to be fast and extensible, allowing support for other JS
 - **Supports:** `JsonElement` and `JsonNode`.
 - **Extensible:** Easily extended to support additional JSON document types and functions.
 - **`IEnumerable` Results:** Deferred execution queries with `IEnumerable`.
-- **Conformant:** Adheres to the JSONPath Specification [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html). 
+- **Standards based:** Follows the JSONPath specification, [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html). 

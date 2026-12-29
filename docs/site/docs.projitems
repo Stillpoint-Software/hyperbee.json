@@ -10,17 +10,21 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)additional-classes.md" />
+    <None Include="$(MSBuildThisFileDirectory)additional-classes\dynamic.md" />
+    <None Include="$(MSBuildThisFileDirectory)additional-classes\elements.md" />
     <None Include="$(MSBuildThisFileDirectory)index.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsonpatch\applying.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsonpatch\diff.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsonpatch\operations.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpath\comparison.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpath\functions.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpath\jsonpath.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpath\overview.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpath\syntax.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpointer.md" />
-    <None Include="$(MSBuildThisFileDirectory)_config.yml" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="$(MSBuildThisFileDirectory)_includes\nav_footer_custom.html" />
+    <None Include="$(MSBuildThisFileDirectory)jsonpointer\converting.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsonpointer\jsonpath-pointer.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsonpointer\syntax.md" />
   </ItemGroup>
 </Project>

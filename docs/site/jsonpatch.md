@@ -1,6 +1,7 @@
 ---
 layout: default
 title: JsonPatch
+description: "Introduction to JSON Patch (RFC 6902) for System.Text.Json: apply patches to JSON documents and create them from differences."
 nav_order: 2
 ---
 
@@ -13,109 +14,43 @@ It supports both `JsonElement` and `JsonNode`, allowing for efficient and flexib
 
 - **High Performance:** Optimized for speed and efficiency.
 - **Low Memory Allocations:** Designed to minimize memory usage.
-- **Conformance:** Fully adheres to RFC 6902 for JSON Patch.
+- **Conformance:** Follows RFC 6902 for JSON Patch.
 - **Supports both `JsonElement` and `JsonNode`:** Works seamlessly with both JSON document types.
 
 ## Usage
 
+A patch is a list of operations. Deserialize one from JSON, then apply it to a document.
+
+```csharp
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Hyperbee.Json.Patch;
+
+var node = JsonNode.Parse( """{ "title": "Moby Dick", "price": 8.99 }""" );
+
+var patch = JsonSerializer.Deserialize<JsonPatch>(
+"""
+[
+    { "op": "replace", "path": "/price", "value": 7.50 },
+    { "op": "add", "path": "/isbn", "value": "0-553-21311-3" }
+]
+""" );
+
+patch.Apply( node );
+
+Console.WriteLine( node.ToJsonString() );
+// Output: {"title":"Moby Dick","price":7.50,"isbn":"0-553-21311-3"}
+```
+
 ### Applying a Patch
 
-You can use JsonPatch to apply a series of operations to a JSON document.
-
-```csharp
-var json = """
-{ 
-    "store": { 
-    "book": [
-        { "category": "fiction" }, 
-        { "category": "science" } 
-    ] 
-    } 
-}
-""";
-
-var patch = """
-[
-    { "op": "add", "path": "/store/book/0/title", "value": "New Book" },
-    { "op": "remove", "path": "/store/book/1" }
-]
-""";
-
-var document = JsonDocument.Parse( json );
-var jsonPatch = JsonSerializer.Deserialize<JsonPatch>( patch );
-
-jsonPatch.Apply( document.RootElement, out var node );  // Apply updates a JsonNode (since elements cannot be modified)
-
-var value = JsonPathPointer<JsonNode>.FromPointer( node, "/store/book/0/title" );
-Console.WriteLine( value ); // Output: "New Book"
-```
-
-### Using JsonNode
-
-JsonPatch also supports JsonNode for patch operations.
-
-```csharp
-var json = """
-{ 
-    "store": { 
-    "book": [
-        { "category": "fiction" }, 
-        { "category": "science" } 
-    ] 
-    } 
-}
-""";
-
-var patch = """
-[
-    { "op": "add", "path": "/store/book/0/title", "value": "New Book" },
-    { "op": "remove", "path": "/store/book/1" }
-]
-""";
-
-var node = JsonNode.Parse( json );
-var jsonPatch = JsonSerializer.Deserialize<JsonPatch>( patch );
-
-jsonPatch.Apply( node ); // Apply modifies the JsonNode in place (does rollback changes if an error occurs)
-
-var value = JsonPathPointer<JsonNode>.FromPointer( node, "/store/book/0/title" );
-Console.WriteLine( value ); // Output: "New Book"
-```
+Patches can be applied to a `JsonNode` in place, or to a `JsonElement` to produce a new `JsonNode`. If an operation fails, 
+the changes already made are rolled back. See [Applying Patches](jsonpatch/applying.html).
 
 ### JsonPatch Operations
 
-JsonPatch can also be created manually using `PatchOperation` objects.
-
-```csharp
-var patch = new JsonPatch(
-    new PatchOperation( PatchOperationType.Add, "/store/book/0/title", From: null, "New Book" ),
-    new PatchOperation( PatchOperationType.Remove, "/store/book/1", From: null, Value: null ),
-);
-```
+JsonPatch supports `add`, `copy`, `move`, `remove`, `replace`, and `test`. See [Operations](jsonpatch/operations.html).
 
 ### JsonDiff
 
-JsonPatch `PatchOperation` can also be generated from the difference between two JSON documents.
-
-```csharp
-var source = JsonNode.Parse(
-"""
-    {
-        "first": "John"
-    }
-""" );
-
-var target = JsonNode.Parse(
-"""
-    {
-        "first": "John",
-        "last": "Doe"
-    }
-""" );
-
-var patchOperations = JsonDiff<JsonNode>.Diff( source, target );
-
-var patch = JsonSerializer.Serialize( patchOperations );
-Console.WriteLine( patch ); // Output: [{"op":"add","path":"/last","value":"Doe"}]
-```
-
+`JsonDiff` compares two documents and returns the operations that turn the first into the second. See [JsonDiff](jsonpatch/diff.html).

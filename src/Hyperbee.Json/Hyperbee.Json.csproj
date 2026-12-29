@@ -4,13 +4,13 @@
 <Authors>Stillpoint Software, Inc.</Authors>
   <PackageId>Hyperbee.Json</PackageId>
   <PackageReadmeFile>README.md</PackageReadmeFile>
-  <PackageTags>json-path;jsonpath;json-pointer;jsonpointer;json-patch;jsonpatch;query;path;patch;diff;json;rfc9535;rfc6901;rfc6902</PackageTags>
+  <PackageTags>json;jsonpath;json-path;jsonpointer;json-pointer;jsonpatch;json-patch;json-diff;system-text-json;jsonelement;jsonnode;query;rfc9535;rfc6901;rfc6902</PackageTags>
   <PackageIcon>icon.png</PackageIcon>
   <PackageProjectUrl>https://stillpoint-software.github.io/hyperbee.json/</PackageProjectUrl>
-  <PackageLicenseFile>LICENSE</PackageLicenseFile>
+  <PackageLicenseExpression>MIT</PackageLicenseExpression>
   <Copyright>Stillpoint Software, Inc.</Copyright>
   <Title>Hyperbee Json</Title>
-  <Description>A high-performance JSON library for System.Text.Json JsonElement and JsonNode, providing robust support for JSONPath, JsonPointer, JsonPatch, and JsonDiff.</Description>
+  <Description>JSONPath (RFC 9535), JSON Pointer (RFC 6901), JSON Patch (RFC 6902), and JSON Diff for System.Text.Json. Query, patch, and compare JsonElement and JsonNode with one API.</Description>
   <RepositoryUrl>https://github.com/Stillpoint-Software/Hyperbee.Json</RepositoryUrl>
   <RepositoryType>git</RepositoryType>
   <PackageReleaseNotes>https://github.com/Stillpoint-Software/Hyperbee.Json/releases/latest</PackageReleaseNotes>

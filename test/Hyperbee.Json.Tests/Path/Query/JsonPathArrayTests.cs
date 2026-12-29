@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Hyperbee.Json.Extensions;
 using Hyperbee.Json.Tests.TestSupport;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -1054,5 +1055,33 @@ public class JsonPathArrayTests : JsonTestBase
         };
 
         Assert.IsTrue( expected.SequenceEqual( matches ) );
+    }
+
+    // The time has to grow with the length of the array, and not with its square. These take
+    // well under a second, and took far longer than the limit when each child was looked up by index.
+
+    [TestMethod]
+    [Timeout( 10_000 )]
+    [DataRow( "$.items[*].price", 60_000 )]
+    [DataRow( "$.items[?@.price > 100].price", 30_000 )]
+    [DataRow( "$.items..price", 60_000 )]
+    public void LargeArray_ShouldTakeLinearTime( string query, int expected )
+    {
+        var items = Enumerable.Range( 0, 60_000 ).Select( i => $$"""{"price":{{(i % 2 == 0 ? 120 : 30)}}}""" );
+        using var document = JsonDocument.Parse( $$"""{"items":[{{string.Join( ',', items )}}]}""" );
+
+        Assert.AreEqual( expected, document.RootElement.Select( query ).Count() );
+    }
+
+    [TestMethod]
+    [DataRow( "$[*].a", "$[0].a|$[1].a" )]
+    [DataRow( "$[?@.a > 1].a", "$[1].a" )]
+    [DataRow( "$[*].b[*].c", "$[0].b[0].c|$[1].b[0].c|$[1].b[1].c" )]
+    [DataRow( "$[*].b[?@.c > 3].c", "$[1].b[0].c|$[1].b[1].c" )]
+    public void SelectPath_ShouldGiveThePathOfEachMatch( string query, string expected )
+    {
+        using var document = JsonDocument.Parse( """[{"a":1,"b":[{"c":3}]},{"a":2,"b":[{"c":4},{"c":5}]}]""" );
+
+        Assert.AreEqual( expected, string.Join( '|', document.RootElement.SelectPath( query ).Select( x => x.Path ) ) );
     }
 }

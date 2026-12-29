@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Linq;
+using System.Text.Json;
+using Hyperbee.Json.Extensions;
+using Hyperbee.Json.Pointer;
 using Hyperbee.Json.Query;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -71,6 +74,28 @@ namespace Hyperbee.Json.Tests.Query
             {
                 JsonQueryParser.Parse( jsonPath );
             } );
+        }
+
+        // Each test uses its own query text, because the parsed queries are kept for the whole process
+
+        [TestMethod]
+        public void ShouldRejectPointer_AfterAPointerCallParsedTheSameText()
+        {
+            using var document = JsonDocument.Parse( """{ "pointer_then_path": 7 }""" );
+            const string text = "/pointer_then_path";
+
+            Assert.IsTrue( JsonPointer<JsonElement>.TryGetFromPointer( document.RootElement, text, out _ ) );
+            Assert.ThrowsExactly<NotSupportedException>( () => document.RootElement.Select( text ) );
+        }
+
+        [TestMethod]
+        public void ShouldRejectDotWhitespace_AfterAFilterParsedTheSameText()
+        {
+            using var document = JsonDocument.Parse( """{ "items": [1], "filter_then": { "path": 7 } }""" );
+            const string text = "$.filter_then .path";
+
+            Assert.AreEqual( 1, document.RootElement.Select( $"$.items[?count({text}) == 1]" ).Count() );
+            Assert.ThrowsExactly<NotSupportedException>( () => document.RootElement.Select( text ) );
         }
     }
 }

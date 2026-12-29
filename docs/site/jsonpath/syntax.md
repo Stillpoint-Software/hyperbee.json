@@ -27,7 +27,7 @@ JSONPath operates on JSON documents:
 | `@`                                          | Current JSON node                                 
 | `.<name>`, `.'<name>'`, or `."<name>"`       | Object member dot operator
 | `[<name>]`, or `['<name>']`, or `["<name>"]` | Object member subscript operator
-| `[<index]`                                   | Array access operator
+| `[<index>]`                                  | Array access operator
 | `[,]`                                        | Union operator
 | `[start:end:step]`                           | Array slice operator
 | `*`, or `[*]`                                | Wildcard 
@@ -40,7 +40,7 @@ The library extends the JSONPath expression syntax to support additional feature
 
 | Operators           | Description                     | Example                                                
 |---------------------|---------------------------------|----------------------------------
-| `+` `-` `*` `\` `%` | Basic math operators.           | `$[?(@.a + @.b == 3)]`                
+| `+` `-` `*` `/` `%` | Basic math operators.           | `$[?(@.a + @.b == 3)]`                
 | `in`                | Tests is a value is in a set.   | `$[?@.value in ['a', 'b', 'c'] ]`               
 
 
@@ -66,8 +66,8 @@ structure by accessing the properties of objects and elements of arrays directly
 | `$.store.book[0].title`| Selects the `title` of the first `book` in `store`.  
 
 ```csharp
-  using Hyperbee.JsonPath;
   using System.Text.Json;
+  using Hyperbee.Json.Extensions;
 
   var json = """
   { 
@@ -78,9 +78,9 @@ structure by accessing the properties of objects and elements of arrays directly
   """;
   
   var root = JsonDocument.Parse(json);
-  var result = JsonPath.Select(root, "$.store.book");
+  var result = root.Select("$.store.book");
 
-  Console.WriteLine(result.First()); // Output: "value"
+  Console.WriteLine(result.First()); // Output: value
 ```
 
 ### Subscript Operator
@@ -94,8 +94,8 @@ structure by accessing the properties of objects and elements of arrays directly
 | `$[1:3]`              | Selects the second and third elements of the array.   
 
 ```csharp
-  using Hyperbee.JsonPath;
   using System.Text.Json;
+  using Hyperbee.Json.Extensions;
 
   var json = """
   {
@@ -109,9 +109,9 @@ structure by accessing the properties of objects and elements of arrays directly
   """;
   
   var root = JsonDocument.Parse(json);
-  var result = JsonPath.Select(root, "$.store.book[0]");
+  var result = root.Select("$.store.book[0]");
 
-  Console.WriteLine(result.First()); // Output: "value1"
+  Console.WriteLine(result.First()); // Output: value1
 ```
 
 ### Wildcard
@@ -125,8 +125,8 @@ structure by accessing the properties of objects and elements of arrays directly
 | `$..*`                | Selects all elements and their children recursively.  
 
 ```csharp
-  using Hyperbee.JsonPath;
   using System.Text.Json;
+  using Hyperbee.Json.Extensions;
 
   var json = """
   {
@@ -140,14 +140,14 @@ structure by accessing the properties of objects and elements of arrays directly
   """;
 
   var root = JsonDocument.Parse(json);
-  var result = JsonPath.Select(root, "$.store.book[*]");
+  var result = root.Select("$.store.book[*]");
 
   foreach (var item in result)
   {
       Console.WriteLine(item);
   }
-  // Output: "value1"
-  // Output: "value2"
+  // Output: value1
+  // Output: value2
 ```
 
 
@@ -162,8 +162,8 @@ structure by accessing the properties of objects and elements of arrays directly
 | `$..store.book`       | Selects all `book` elements under `store` at any depth.
 
 ```csharp
-  using Hyperbee.JsonPath;
   using System.Text.Json;
+  using Hyperbee.Json.Extensions;
 
   var json = """
   {
@@ -184,15 +184,15 @@ structure by accessing the properties of objects and elements of arrays directly
   """;
 
   var root = JsonDocument.Parse(json);
-  var result = JsonPath.Select(root, "$..category");
+  var result = root.Select("$..category");
 
   foreach (var item in result)
   {
       Console.WriteLine(item);
   }
-  // Output: "fiction"
-  // Output: "science"
-  // Output: "road"
+  // Output: fiction
+  // Output: science
+  // Output: road
 ```
 
 ### Union
@@ -201,14 +201,14 @@ structure by accessing the properties of objects and elements of arrays directly
 
 | Filter Description                          | JSONPath Expression                             | Description                                                               
 |---------------------------------------------|-------------------------------------------------|---------------------------------------------------------------------------
-| Selecting Multiple Keys                     | `$[?(@.key1 == value1), (@.key2 == value2)]`    | Selects elements where `key1` is `value1` or `key2` is `value2`.           
+| Selecting Multiple Keys                     | `$[?(@.key1 == 'value1'), ?(@.key2 == 'value2')]` | Selects elements where `key1` is `value1` or `key2` is `value2`.           
 | Selecting Multiple Elements by Index        | `$[0, 2, 4]`                                    | Selects elements at index 0, 2, and 4.                                     
 | Selecting Multiple Nested Keys              | `$..['key1', 'key2']`                           | Selects all elements that have `key1` or `key2` at any level. 
-| Selecting Elements with Multiple Conditions | `$[?(@.key1 == value1) || ?(@.key2 == value2)]` | Selects elements where either `key1` is `value1` or `key2` is `value2`.    
+| Selecting Elements with Multiple Conditions | `$[?(@.key1 == 'value1' \|\| @.key2 == 'value2')]` | Selects elements where either `key1` is `value1` or `key2` is `value2`.    
 
 ```csharp
-  using Hyperbee.JsonPath;
   using System.Text.Json;
+  using Hyperbee.Json.Extensions;
 
   var json = """
   {
@@ -223,14 +223,14 @@ structure by accessing the properties of objects and elements of arrays directly
   """;
 
   var root = JsonDocument.Parse(json);
-  var result = JsonPath.Select(root, "$.store.book[0,2]");
+  var result = root.Select("$.store.book[0,2]");
 
   foreach (var item in result)
   {
       Console.WriteLine(item);
   }
-  // Output: "value1"
-  // Output: "value3"
+  // Output: value1
+  // Output: value3
 ```
 
 ### Slices
@@ -267,8 +267,8 @@ Each component is optional.
 
 
 ```csharp
-  using Hyperbee.JsonPath;
   using System.Text.Json;
+  using Hyperbee.Json.Extensions;
 
   var json = """
   {
@@ -284,14 +284,14 @@ Each component is optional.
   """;
 
   var root = JsonDocument.Parse(json);
-  var result = JsonPath.Select(root, "$.store.book[0:3:2]");
+  var result = root.Select("$.store.book[0:3:2]");
 
   foreach (var item in result)
   {
       Console.WriteLine(item);
   }
-  // Output: "value1"
-  // Output: "value3"
+  // Output: value1
+  // Output: value3
 ```
 
 ## Filters
@@ -312,7 +312,7 @@ The general syntax for a JSONPath filter is:
 
 - `@`: Refers to the current element being processed.
 - `key`: The key within the JSON objects to apply the filter on.
-- `operator`: The comparison operator (e.g., `==`, `!=`, `>`, `<`, `>=`, `<=`, `in`, `nin`).
+- `operator`: The comparison operator (e.g., `==`, `!=`, `>`, `<`, `>=`, `<=`, `in`).
 - `value`: The value to compare the key against.
 
 ### Comparison Operators
@@ -343,29 +343,25 @@ Filters can be combined using logical operators `&&` (and) and `||` (or).
 | Filter Operator      | Expression                             | Description                                                                          
 |----------------------|----------------------------------------|---------------------------
 | Logical AND          | `$[?(@.price > 20 && @.quantity < 5)]` | Selects elements where the `price` key is greater than 20 and the `quantity` key is less than 5. 
-| Logical OR           | `$[?(@.name == "John" || @.age > 30)]` | Selects elements where the `name` key is "John" or the `age` key is greater than 30. 
+| Logical OR           | `$[?(@.name == "John" \|\| @.age > 30)]` | Selects elements where the `name` key is "John" or the `age` key is greater than 30. 
 
 ```csharp
-  using Hyperbee.JsonPath;
   using System.Text.Json;
+  using Hyperbee.Json.Extensions;
 
   var json = """
   {
     "store": {
       "book": [
-        {
-          "price": 10
-        },
-        {
-          "price": 15
-        }
+        { "price": 10 },
+        { "price": 15 }
       ]
     }
   }
   """;
 
   var root = JsonDocument.Parse(json);
-  var result = JsonPath.Select(root, "$.store.book[?@.price > 10]");
+  var result = root.Select("$.store.book[?@.price > 10]");
 
   foreach (var item in result)
   {
@@ -385,26 +381,22 @@ Filters can be combined using logical operators `&&` (and) and `||` (or).
 | `$[?(@.age > 25)]`    | Selects elements with `age` greater than 25.          
 
 ```csharp
-  using Hyperbee.JsonPath;
   using System.Text.Json;
+  using Hyperbee.Json.Extensions;
 
   var json = """
   {
     "store": {
       "book": [
-        {
-          "price": 10
-        },
-        {
-          "price": 15
-        }
+        { "price": 10 },
+        { "price": 15 }
       ]
     }
   }
   """;
 
   var root = JsonDocument.Parse(json);
-  var result = JsonPath.Select(root, "$.store.book[?(@.price > 10)]");
+  var result = root.Select("$.store.book[?(@.price > 10)]");
 
   foreach (var item in result)
   {
@@ -429,11 +421,11 @@ Filters can be combined using logical operators `&&` (and) and `||` (or).
 
 #### Select all books:
    ```csharp
-   using Hyperbee.JsonPath;
    using System.Text.Json;
+   using Hyperbee.Json.Extensions;
 
    var root = JsonDocument.Parse(json);
-   var result = JsonPath.Select(root, "$.store.book[*]");
+   var result = root.Select("$.store.book[*]");
 
    foreach (var item in result)
    {
@@ -445,27 +437,27 @@ Filters can be combined using logical operators `&&` (and) and `||` (or).
 
 #### Select all categories:
    ```csharp
-   using Hyperbee.JsonPath;
    using System.Text.Json;
+   using Hyperbee.Json.Extensions;
 
    var root = JsonDocument.Parse(json);
-   var result = JsonPath.Select(root, "$.store.book[*].category");
+   var result = root.Select("$.store.book[*].category");
 
    foreach (var item in result)
    {
        Console.WriteLine(item);
    }
-   // Output: "fiction"
-   // Output: "science"
+   // Output: fiction
+   // Output: science
    ```
 
 #### Select books with price greater than 10:
    ```csharp
-   using Hyperbee.JsonPath;
    using System.Text.Json;
+   using Hyperbee.Json.Extensions;
 
    var root = JsonDocument.Parse(json);
-   var result = JsonPath.Select(root, "$.store.book[?@.price > 10]");
+   var result = root.Select("$.store.book[?@.price > 10]");
 
    foreach (var item in result)
    {
@@ -488,34 +480,34 @@ Filters can be combined using logical operators `&&` (and) and `||` (or).
 
 #### Select all book titles:
    ```csharp
-   using Hyperbee.JsonPath;
    using System.Text.Json;
+   using Hyperbee.Json.Extensions;
 
    var root = JsonDocument.Parse(json);
-   var result = JsonPath.Select(root, "$.library.books[*].title");
+   var result = root.Select("$.library.books[*].title");
 
    foreach (var item in result)
    {
        Console.WriteLine(item);
    }
-   // Output: "Book 1"
-   // Output: "Book 2"
+   // Output: Book 1
+   // Output: Book 2
    ```
 
 #### Select all authors:
    ```csharp
-   using Hyperbee.JsonPath;
    using System.Text.Json;
+   using Hyperbee.Json.Extensions;
 
    var root = JsonDocument.Parse(json);
-   var result = JsonPath.Select(root, "$.library.books[*].details.author");
+   var result = root.Select("$.library.books[*].details.author");
 
    foreach (var item in result)
    {
        Console.WriteLine(item);
    }
-   // Output: "Author 1"
-   // Output: "Author 2"
+   // Output: Author 1
+   // Output: Author 2
    ```
 
 ## Additional Resources

@@ -26,6 +26,12 @@ You can extend the supported function set by registering your own functions.
 **Step 1:** Create a custom function that returns the path of a `JsonNode`.
 
 ```csharp
+using System.Reflection;
+using System.Text.Json.Nodes;
+using Hyperbee.Json.Descriptors.Node;
+using Hyperbee.Json.Path.Filters.Parser;
+using Hyperbee.Json.Path.Filters.Values;
+
 public class PathNodeFunction() : ExtensionFunction( PathMethod, CompareConstraint.MustCompare )
 {
     public const string Name = "path";
@@ -41,6 +47,9 @@ public class PathNodeFunction() : ExtensionFunction( PathMethod, CompareConstrai
 **Step 2:** Register your custom function.
 
 ```csharp
+using System.Text.Json.Nodes;
+using Hyperbee.Json.Descriptors;
+
 JsonTypeDescriptorRegistry.GetDescriptor<JsonNode>().Functions
     .Register( PathNodeFunction.Name, () => new PathNodeFunction() );
 ```
@@ -48,6 +57,8 @@ JsonTypeDescriptorRegistry.GetDescriptor<JsonNode>().Functions
 **Step 3:** Use your custom function in a JSONPath query.
 
 ```csharp
+using Hyperbee.Json.Extensions;
+
 var results = source.Select( "$..[?path(@) == '$.store.book[2].title']" );
 ```
 

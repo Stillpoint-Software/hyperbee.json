@@ -13,51 +13,43 @@ It supports both `JsonElement` and `JsonNode`, making it a versatile tool for JS
 
 - **High Performance:** Optimized for speed and efficiency.
 - **Low Memory Allocations:** Designed to minimize memory usage.
-- **Conformance:** Fully adheres to RFC 6901 for JSON Pointer.
+- **Conformance:** Follows RFC 6901 for JSON Pointer.
 - **Supports both `JsonElement` and `JsonNode`:** Works seamlessly with both JSON document types.
 
 ## Usage
 
 ### Basic Usage
 
-You can use JsonPointer to retrieve a value from a JSON document.
+Use `JsonPointer` to retrieve a single value from a JSON document.
 
 ```csharp
-var json = """
-{ 
-  "store": { 
-    "book": [
-      { "category": "fiction" }, 
-      { "category": "science" } 
-    ] 
-  } 
-}
-""";
+using System.Text.Json;
+using Hyperbee.Json.Pointer;
 
-var document = JsonDocument.Parse(json);
-var value = JsonPathPointer<JsonElement>.FromPointer(document.RootElement, "/store/book/0/category")
+using var document = JsonDocument.Parse( """{ "store": { "book": [ { "category": "fiction" }, { "category": "science" } ] } }""" );
 
-Console.WriteLine(value.GetString()); // Output: "fiction"
+var value = JsonPointer<JsonElement>.FromPointer( document.RootElement, "/store/book/0/category" );
+
+Console.WriteLine( value.GetString() );
+// Output: fiction
 ```
 
 ### Using JsonNode
 
-JsonPointer also supports JsonNode for pointer operations.
-
 ```csharp
-var json = """
-{ 
-  "store": { 
-    "book": [
-      { "category": "fiction" }, 
-      { "category": "science" } 
-    ] 
-  } 
-}
-""";
+using System.Text.Json.Nodes;
+using Hyperbee.Json.Pointer;
 
-var node = JsonNode.Parse(json);
-var value = JsonPointer<JsonNode>.FromPointer(node, "/store/book/1/category")
+var node = JsonNode.Parse( """{ "store": { "book": [ { "category": "fiction" }, { "category": "science" } ] } }""" );
 
-Console.WriteLine(value.GetValue<string>()); // Output: "science"
+var value = JsonPointer<JsonNode>.FromPointer( node, "/store/book/1/category" );
+
+Console.WriteLine( value.GetValue<string>() );
+// Output: science
 ```
+
+## Learn More
+
+- [Pointer Syntax](jsonpointer/syntax.html) covers escaping, arrays, and missing values.
+- [JSONPath Pointers](jsonpointer/jsonpath-pointer.html) finds a single value using JSONPath notation.
+- [Converting Paths](jsonpointer/converting.html) translates between JSON Pointer and JSONPath.

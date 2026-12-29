@@ -294,7 +294,7 @@ Hyperbee.Json is built upon the great work of several open-source projects. Spec
 - Atif Aziz's C# port of Goessner's JSONPath library [.NET JSONPath](https://github.com/atifaziz/JSONPath).  
 - [JSONPath Compliance Test Suite Team](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite).
 - Christoph Burgmer [JSONPath consensus effort](https://cburgmer.github.io/json-path-comparison).
-- [Just The Docs](https://github.com/just-the-docs/just-the-docs) for the documentation theme.
+- [Starlight](https://starlight.astro.build/) for the documentation theme.
 
 ## Contributing
 

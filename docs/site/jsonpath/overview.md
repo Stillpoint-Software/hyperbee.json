@@ -32,6 +32,8 @@ performance and usability goals, we may deviate. Our goal is to provide a robust
 ### Selecting Elements
 
 ```csharp
+using System.Text.Json;
+using Hyperbee.Json.Extensions;
 
 var json = """
 { 
@@ -45,17 +47,21 @@ var json = """
 """;
 
 var root = JsonDocument.Parse(json);
-var result = JsonPath.Select(root, "$.store.book[*].category");
+var result = root.Select("$.store.book[*].category");
 
 foreach (var item in result)
 {
-    Console.WriteLine(item); // Output: "fiction" and "science"
+    Console.WriteLine(item);
 }
+// Output: fiction
+// Output: science
 ```
 
 ### Selecting Nodes
 
 ```csharp
+using System.Text.Json.Nodes;
+using Hyperbee.Json.Extensions;
 
 var json = """
 { 
@@ -69,14 +75,16 @@ var json = """
 """;
 
 var root = JsonNode.Parse(json);
-var result = JsonPath.Select(root, "$.store.book[0].category");
+var result = root.Select("$.store.book[0].category");
 
-Console.WriteLine(result.First()); // Output: "fiction"
+Console.WriteLine(result.First()); // Output: fiction
 ```
 
 ### Selecting Elements with Path
 
 ```csharp
+using System.Text.Json;
+using Hyperbee.Json.Extensions;
 
 var json = """
 { 
@@ -90,10 +98,9 @@ var json = """
 """;
 
 var root = JsonDocument.Parse(json);
-var (element, path) = JsonPath.SelectPath(root, "$.store.book[*].category").First();
+var (element, path) = root.SelectPath("$.store.book[*].category").First();
 
-Console.WriteLine(element); // Output: "fiction" 
-Console.WriteLine(path);    // Output: "$.store.book[0].category"
-
+Console.WriteLine(element); // Output: fiction
+Console.WriteLine(path);    // Output: $.store.book[0].category
 ```
 

@@ -48,13 +48,11 @@ internal class ElementActions : INodeActions<JsonElement>
         {
             case JsonValueKind.Array:
                 {
-                    var length = value.GetArrayLength();
-                    results = new List<JsonElement>( length );
+                    results = new List<JsonElement>( value.GetArrayLength() );
 
-                    for ( var index = 0; index < length; index++ )
+                    // enumerate, because the JsonElement indexer walks the array from its start
+                    foreach ( var child in value.EnumerateArray() )
                     {
-                        var child = value[index];
-
                         if ( complexTypesOnly && child.ValueKind is not (JsonValueKind.Array or JsonValueKind.Object) )
                             continue;
 
@@ -97,12 +95,13 @@ internal class ElementActions : INodeActions<JsonElement>
         {
             case JsonValueKind.Array:
                 {
-                    var length = value.GetArrayLength();
-                    results = new List<(JsonElement, string)>( length );
+                    results = new List<(JsonElement, string)>( value.GetArrayLength() );
+                    var index = -1;
 
-                    for ( var index = 0; index < length; index++ )
+                    // enumerate, because the JsonElement indexer walks the array from its start
+                    foreach ( var child in value.EnumerateArray() )
                     {
-                        var child = value[index];
+                        index++;
 
                         if ( complexTypesOnly && child.ValueKind is not (JsonValueKind.Array or JsonValueKind.Object) )
                             continue;

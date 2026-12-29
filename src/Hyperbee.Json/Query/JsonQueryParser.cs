@@ -16,7 +16,8 @@ public record JsonQuery( string Query, JsonSegment Segments, bool Normalized );
 
 internal static class JsonQueryParser
 {
-    private static readonly ConcurrentDictionary<string, JsonQuery> JsonPathQueries = new();
+    // The options are part of the key, because the same text can be valid under one standard and not another
+    private static readonly ConcurrentDictionary<(string Query, JsonQueryParserOptions Options), JsonQuery> JsonPathQueries = new();
 
     internal static void Clear() => JsonPathQueries.Clear();
 
@@ -27,20 +28,20 @@ internal static class JsonQueryParser
 
     internal static JsonQuery Parse( string query, JsonQueryParserOptions options = JsonQueryParserOptions.Rfc9535 )
     {
-        return JsonPathQueries.GetOrAdd( query, x =>
+        return JsonPathQueries.GetOrAdd( (query, options), static key =>
         {
-            switch ( options )
+            switch ( key.Options )
             {
                 case JsonQueryParserOptions.Rfc9535:
                 case JsonQueryParserOptions.Rfc9535AllowDotWhitespace:
-                    return Rfc9535QueryFactory.Parse( x.AsSpan(), options );
+                    return Rfc9535QueryFactory.Parse( key.Query.AsSpan(), key.Options );
 
                 case JsonQueryParserOptions.Rfc6901:
                 case JsonQueryParserOptions.Rfc6902:
-                    return Rfc6901QueryFactory.Parse( x.AsSpan(), options );
+                    return Rfc6901QueryFactory.Parse( key.Query.AsSpan(), key.Options );
 
                 default:
-                    throw new ArgumentOutOfRangeException( nameof( options ) );
+                    throw new ArgumentOutOfRangeException( nameof( options ), key.Options, null );
             }
         } );
     }

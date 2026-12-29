@@ -255,25 +255,11 @@ ProcessArgs:
                     // wildcard
                     case SelectorKind.Wildcard:
                         {
-                            var childKind = GetSelectorKind( nodeKind );
-
                             foreach ( var (childValue, childKey) in Descriptor.NodeActions.GetChildrenWithName( value, ChildEnumerationOptions.Reverse ) )
                             {
-                                // optimization: quicker return for final 
-                                //
-                                // the parser will work without this check, but we would be forcing it
-                                // to push and pop values onto the stack that we know will not be used.
-                                if ( segmentNext.IsFinal )
-                                {
-                                    // if we didn't care about RFC order, we could just yield here. to
-                                    // order of the results as per the RFC we need to push the current
-                                    // value onto the stack without prepending the childKey or childKind
-                                    // to set up for an immediate return on the next iteration.
-                                    stack.Push( value, childValue, childKey, segmentNext );
-                                    continue;
-                                }
-
-                                stack.Push( parent, value, childKey, segmentNext.Prepend( childKey, childKind ) ); // (Name | Index)
+                                // push the child itself, so that it is not looked up again by its key.
+                                // yielding here would not preserve the order of the results as per the RFC.
+                                stack.Push( value, childValue, childKey, segmentNext );
                             }
 
                             continue;
@@ -282,22 +268,14 @@ ProcessArgs:
                     // [?exp]
                     case SelectorKind.Filter:
                         {
-                            var childKind = GetSelectorKind( nodeKind );
-
                             foreach ( var (childValue, childKey) in Descriptor.NodeActions.GetChildrenWithName( value, ChildEnumerationOptions.Reverse ) )
                             {
                                 if ( !FilterRuntime.Evaluate( selector[1..], childValue, root ) ) // remove the leading '?' character
                                     continue;
 
-                                // optimization: quicker return for tail values
-                                if ( segmentNext.IsFinal )
-                                {
-                                    // yielding would not preserve the order of the results as per the RFC.
-                                    stack.Push( value, childValue, childKey, segmentNext );
-                                    continue;
-                                }
-
-                                stack.Push( parent, value, childKey, segmentNext.Prepend( childKey, childKind ) ); // (Name | Index)
+                                // push the child itself, so that it is not looked up again by its key.
+                                // yielding here would not preserve the order of the results as per the RFC.
+                                stack.Push( value, childValue, childKey, segmentNext );
                             }
 
                             continue;
@@ -407,17 +385,6 @@ ProcessArgs:
             (lower, upper) = (upper, lower);
 
         return (upper, lower, step);
-    }
-
-    [MethodImpl( MethodImplOptions.AggressiveInlining )]
-    private static SelectorKind GetSelectorKind( NodeKind nodeKind )
-    {
-        return nodeKind switch
-        {
-            NodeKind.Object => SelectorKind.Name,
-            NodeKind.Array => SelectorKind.Index,
-            _ => throw new ArgumentOutOfRangeException( nameof( nodeKind ), nodeKind, $"{nameof( NodeKind )} must be an object or an array." )
-        };
     }
 
     private readonly record struct NodeArgs( in TNode Parent, in TNode Value, string Key, JsonSegment Segment, NodeFlags Flags );

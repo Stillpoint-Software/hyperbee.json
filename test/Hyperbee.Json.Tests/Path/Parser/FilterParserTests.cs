@@ -203,6 +203,28 @@ public class FilterParserTests : JsonTestBase
         TestSupport.AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => GetExpression( filter, sourceType ) );
     }
 
+    [TestMethod]
+    [Timeout( 10_000 )]
+    [DataRow( "@.b == 2 *" )]
+    [DataRow( "@.b == 2 +" )]
+    [DataRow( "@.b == 2 -" )]
+    [DataRow( "@.b == 2 /" )]
+    [DataRow( "@.b == 2 %" )]
+    [DataRow( "@.b > 1 *" )]
+    [DataRow( "@.b == 2 !" )]
+    [DataRow( "@.b *" )]
+    [DataRow( "@.b ==" )]
+    [DataRow( "@.b == 2 &&" )]
+    [DataRow( "@.b == 2 ||" )]
+    [DataRow( "2 *" )]
+    [DataRow( "@.b == (2 *)" )]
+    [DataRow( "(@.b == 2 *) && @.a" )]
+    public void FailToParse_WhenAnOperatorHasNoRightOperand( string filter )
+    {
+        Assert.ThrowsExactly<NotSupportedException>( () => FilterParser<JsonElement>.Compile( filter ) );
+        Assert.ThrowsExactly<NotSupportedException>( () => FilterParser<JsonNode>.Compile( filter ) );
+    }
+
     // Helper methods
 
     public static T InvokeGenericMethod<T>( string methodName, Type sourceType, params object[] args )

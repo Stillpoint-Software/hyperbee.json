@@ -84,6 +84,12 @@ public class FilterParser<TNode> : FilterParser
             if ( state.EndOfBuffer && state.ParenDepth != 0 )
                 throw new NotSupportedException( $"Unbalanced parenthesis in filter: \"{state.Buffer.ToString()}\"." );
 
+            // an operator after the last item has no right operand, and would never merge
+            var trailing = items[count - 1].Operator;
+
+            if ( trailing.IsMath() || trailing.IsComparison() || trailing.IsLogical() )
+                throw new NotSupportedException( $"Missing right operand in filter: \"{state.Buffer.ToString()}\"." );
+
             // merge the expressions
             var head = 1;
             return Merge( in state, ref items[0], items, count, ref head );

@@ -421,6 +421,8 @@ public class JsonPatch : IEnumerable<PatchOperation>
             null => null,
             JsonNode node when node.Parent != null => node.DeepClone(),
             JsonNode node => node,
+            JsonElement { ValueKind: JsonValueKind.Object } element => JsonObject.Create( element ),
+            JsonElement { ValueKind: JsonValueKind.Array } element => JsonArray.Create( element ),
             _ => JsonValue.Create( patch.Value )
         };
     }

@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Nodes;
+﻿using System.Text.Json;
+using System.Text.Json.Nodes;
 using Hyperbee.Json.Patch;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -1470,4 +1471,78 @@ public class JsonPatchTests
         }
     }
 
+    [TestMethod]
+    [DataRow( PatchOperationType.Add, null, "x", """[{"op":"add","path":"/a","value":"x"}]""" )]
+    [DataRow( PatchOperationType.Replace, null, "x", """[{"op":"replace","path":"/a","value":"x"}]""" )]
+    [DataRow( PatchOperationType.Test, null, "x", """[{"op":"test","path":"/a","value":"x"}]""" )]
+    [DataRow( PatchOperationType.Test, null, null, """[{"op":"test","path":"/a","value":null}]""" )]
+    [DataRow( PatchOperationType.Copy, "/b", null, """[{"op":"copy","path":"/a","from":"/b"}]""" )]
+    [DataRow( PatchOperationType.Move, "/b", null, """[{"op":"move","path":"/a","from":"/b"}]""" )]
+    [DataRow( PatchOperationType.Remove, null, null, """[{"op":"remove","path":"/a"}]""" )]
+    public void Serialize_WritesOperationMembers( PatchOperationType operation, string from, string value, string expected )
+    {
+        var patch = new JsonPatch( new PatchOperation( operation, "/a", from, value ) );
+
+        Assert.AreEqual( expected, JsonSerializer.Serialize( patch ) );
+    }
+
+    [TestMethod]
+    [DataRow( "developer", """{"title":"developer"}""", true )]
+    [DataRow( "developer", """{"title":"manager"}""", false )]
+    [DataRow( 42, """{"title":42}""", true )]
+    [DataRow( 42, """{"title":43}""", false )]
+    public void Serialize_WhenTestRoundTrips_ComparesOriginalValue( object value, string json, bool matches )
+    {
+        var patch = new JsonPatch( new PatchOperation( PatchOperationType.Test, "/title", null, value ) );
+
+        var reloaded = JsonSerializer.Deserialize<JsonPatch>( JsonSerializer.Serialize( patch ) );
+        var source = JsonNode.Parse( json );
+
+        if ( matches )
+            reloaded!.Apply( source );
+        else
+            Assert.ThrowsExactly<JsonPatchException>( () => reloaded!.Apply( source ) );
+    }
+
+    [TestMethod]
+    [DataRow( """[{"op":"add","path":"/b","value":{"x":[1]}}]""", """{"a":1,"b":{"x":[1]}}""" )]
+    [DataRow( """[{"op":"add","path":"/b","value":[1,{"x":2}]}]""", """{"a":1,"b":[1,{"x":2}]}""" )]
+    [DataRow( """[{"op":"add","path":"/b","value":{}},{"op":"add","path":"/b/x","value":5}]""", """{"a":1,"b":{"x":5}}""" )]
+    [DataRow( """[{"op":"add","path":"/b","value":[]},{"op":"add","path":"/b/-","value":5}]""", """{"a":1,"b":[5]}""" )]
+    [DataRow( """[{"op":"replace","path":"/a","value":{"x":1}}]""", """{"a":{"x":1}}""" )]
+    [DataRow( """[{"op":"replace","path":"/a","value":[1]}]""", """{"a":[1]}""" )]
+    [DataRow( """[{"op":"add","path":"/b","value":"x"}]""", """{"a":1,"b":"x"}""" )]
+    [DataRow( """[{"op":"add","path":"/b","value":true}]""", """{"a":1,"b":true}""" )]
+    [DataRow( """[{"op":"add","path":"/b","value":null}]""", """{"a":1,"b":null}""" )]
+    public void Deserialize_AppliesValue( string json, string expected )
+    {
+        var patch = JsonSerializer.Deserialize<JsonPatch>( json );
+
+        // apply twice to verify that the patch does not share nodes between targets
+        for ( var i = 0; i < 2; i++ )
+        {
+            var source = JsonNode.Parse( """{"a":1}""" );
+            patch!.Apply( source );
+
+            Assert.AreEqual( expected, source!.ToJsonString() );
+        }
+    }
+
+    [TestMethod]
+    [DataRow( """{"title":"developer"}""", """{"title":"developer"}""", true )]
+    [DataRow( """{"title":"developer"}""", """{"title":"manager"}""", false )]
+    [DataRow( "[1,2]", "[1,2]", true )]
+    [DataRow( "[1,2]", "[2,1]", false )]
+    public void Serialize_WhenComplexTestRoundTrips_ComparesOriginalValue( string value, string actual, bool matches )
+    {
+        var patch = new JsonPatch( new PatchOperation( PatchOperationType.Test, "/a", null, JsonNode.Parse( value ) ) );
+
+        var reloaded = JsonSerializer.Deserialize<JsonPatch>( JsonSerializer.Serialize( patch ) );
+        var source = new JsonObject { ["a"] = JsonNode.Parse( actual ) };
+
+        if ( matches )
+            reloaded!.Apply( source );
+        else
+            Assert.ThrowsExactly<JsonPatchException>( () => reloaded!.Apply( source ) );
+    }
 }

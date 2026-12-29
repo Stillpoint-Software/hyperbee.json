@@ -79,6 +79,7 @@ public class PatchOperationConverter : JsonConverter<PatchOperation>
         {
             case PatchOperationType.Add:
             case PatchOperationType.Replace:
+            case PatchOperationType.Test:
                 writer.WritePropertyName( "value" );
                 JsonSerializer.Serialize( writer, value.Value, options );
                 break;
@@ -87,8 +88,6 @@ public class PatchOperationConverter : JsonConverter<PatchOperation>
                 writer.WriteString( "from", value.From );
                 break;
             case PatchOperationType.Remove:
-                break;
-            case PatchOperationType.Test:
                 break;
             default:
                 throw new JsonException( $"Invalid operation '{value.Operation}'." );

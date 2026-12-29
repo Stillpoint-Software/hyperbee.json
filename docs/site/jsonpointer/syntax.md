@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Pointer Syntax
+description: "JSON Pointer syntax reference: segments, array indexes, and escaping, with C# examples."
 parent: JsonPointer
 nav_order: 1
 ---

@@ -1,6 +1,7 @@
 ---
 layout: default
 title: JsonPointer
+description: "Introduction to JSON Pointer (RFC 6901) for System.Text.Json: find a single value in a JsonElement or JsonNode."
 nav_order: 3
 ---
 

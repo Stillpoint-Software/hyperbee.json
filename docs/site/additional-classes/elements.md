@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Element Helpers
+description: "Convert a JsonElement to a JsonNode, find the path of an element, and compare two elements by content."
 parent: Additional Classes
 nav_order: 1
 ---

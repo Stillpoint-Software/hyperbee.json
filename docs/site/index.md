@@ -1,6 +1,7 @@
 ---
 layout: default
 title: JSONPath, JsonPointer, and JsonPatch for .NET
+description: "Query, patch, and compare JSON in .NET with JSONPath, JSON Pointer, JSON Patch, and JSON Diff for System.Text.Json JsonElement and JsonNode."
 nav_order: 1
 tableOfContents: false
 hero:
@@ -48,7 +49,7 @@ foreach ( var title in document.Select( "$.book[?(@.price < 10)].title" ) )
 Hyperbee Json is a high-performance JSON library for .NET, providing robust support for JSONPath, JsonPointer, JsonPatch, and JsonDiff. 
 This library is optimized for speed and low memory allocations, and it adheres to relevant RFCs to ensure reliable and predictable behavior.
 
-Unlike other libraries that support only `JsonElement` or `JsonNode`, Hyperbee Json supports both types, and can be easily extended to 
+Hyperbee Json supports both `JsonElement` and `JsonNode`, and can be easily extended to 
 support additional document types and functions.
 
 ## Features
@@ -69,7 +70,7 @@ support additional document types and functions.
 
 JSONPath is a query language for JSON, allowing you to navigate and extract data from JSON documents using a set of path expressions. 
 Hyperbee.Json's JSONPath implementation is designed for optimal performance, ensuring low memory allocations and fast query execution. 
-It fully conforms to [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html).
+It follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), and the [overview](jsonpath/overview.html#jsonpath-rfc) lists where it differs.
 
 [Overview](jsonpath/overview.html) · [Syntax](jsonpath/syntax.html) · [Functions](jsonpath/functions.html) · [Comparison](jsonpath/comparison.html)
 

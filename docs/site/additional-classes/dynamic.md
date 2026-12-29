@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Dynamic Objects
+description: "Read and write JSON through C# dynamic objects with System.Text.Json."
 parent: Additional Classes
 nav_order: 2
 ---

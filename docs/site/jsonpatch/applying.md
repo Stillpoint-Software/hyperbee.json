@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Applying Patches
+description: "Apply a JSON Patch to a JsonNode or JsonElement in C#, and see what happens when an operation fails."
 parent: JsonPatch
 nav_order: 1
 ---

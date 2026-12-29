@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Operations
+description: "Reference for the JSON Patch operations add, remove, replace, move, copy, and test, with C# examples."
 parent: JsonPatch
 nav_order: 2
 ---

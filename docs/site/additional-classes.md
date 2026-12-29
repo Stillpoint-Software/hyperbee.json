@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Additional Classes
+description: "Helpers for converting, comparing, and locating System.Text.Json elements, and for reading JSON as dynamic objects."
 nav_order: 99
 ---
 

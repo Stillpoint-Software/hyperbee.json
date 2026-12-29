@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Functions
+description: "JSONPath filter functions length, count, match, search, and value, and how to register your own."
 parent: JsonPath
 nav_order: 3
 ---

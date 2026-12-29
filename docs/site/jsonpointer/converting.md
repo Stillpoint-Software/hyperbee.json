@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Converting Paths
+description: "Convert between JSON Pointer and JSONPath notation in C#."
 parent: JsonPointer
 nav_order: 3
 ---

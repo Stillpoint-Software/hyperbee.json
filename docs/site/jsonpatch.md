@@ -1,6 +1,7 @@
 ---
 layout: default
 title: JsonPatch
+description: "Introduction to JSON Patch (RFC 6902) for System.Text.Json: apply patches to JSON documents and create them from differences."
 nav_order: 2
 ---
 

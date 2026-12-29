@@ -1,6 +1,7 @@
 ---
 layout: default
 title: JSONPath Pointers
+description: "Find a single JSON value with a normalized JSONPath in place of a JSON Pointer."
 parent: JsonPointer
 nav_order: 2
 ---

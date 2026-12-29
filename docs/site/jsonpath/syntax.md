@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Syntax
+description: "JSONPath syntax reference with C# examples: selectors, wildcards, recursive descent, slices, unions, filters, and operators."
 parent: JsonPath
 nav_order: 2
 ---

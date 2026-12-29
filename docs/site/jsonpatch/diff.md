@@ -1,6 +1,7 @@
 ---
 layout: default
 title: JsonDiff
+description: "Compare two JSON documents in C# and get the JSON Patch operations that turn one into the other."
 parent: JsonPatch
 nav_order: 3
 ---

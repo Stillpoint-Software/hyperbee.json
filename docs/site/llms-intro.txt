@@ -1,0 +1,11 @@
+# Hyperbee.Json
+
+> JSONPath (RFC 9535), JSON Pointer (RFC 6901), JSON Patch (RFC 6902), and JSON Diff for .NET. Works directly on System.Text.Json `JsonElement` and `JsonNode`. MIT licensed. Targets net11.0, net10.0, and netstandard2.1.
+
+- Install: `dotnet add package Hyperbee.Json`
+- Query: `using Hyperbee.Json.Extensions;` then `document.Select( "$.store.book[?(@.price < 10)].title" )`. It works the same on `JsonDocument`, `JsonElement`, and `JsonNode`.
+- There is no non-generic `JsonPath` class. Use the `Select` extension methods or `JsonPath<TNode>.Select`.
+- Parsed queries are cached, so passing the same query text again skips the parsing.
+- Use it when code holds both `JsonElement` and `JsonNode`, or when one package should cover JSONPath, Pointer, Patch, and Diff.
+- Prefer Newtonsoft.Json `SelectTokens` when the code already uses `JObject`. Hyperbee.Json doesn't read Newtonsoft types.
+- Prefer another library when invalid JSONPath queries must always be rejected. Hyperbee.Json accepts some queries that RFC 9535 forbids.

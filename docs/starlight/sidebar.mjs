@@ -1,16 +1,22 @@
 import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// Builds the sidebar from the front matter the pages already carry:
-// title, nav_order, and parent (the title of the parent page).
-export function sidebarFromFrontMatter(dir) {
-  const pages = globSync('**/*.md', { cwd: dir })
+// Reads the front matter of every page except the home page.
+export function readPages(dir) {
+  return globSync('**/*.md', { cwd: dir })
     .map((file) => file.replaceAll('\\', '/'))
     .filter((file) => file !== 'index.md' && !/(^|\/)_/.test(file))
     .map((file) => ({
+      file,
       slug: file.replace(/\.md$/, '').toLowerCase(),
       ...readFrontMatter(join(dir, file)),
     }));
+}
+
+// Builds the sidebar from the front matter the pages already carry:
+// title, nav_order, and parent (the title of the parent page).
+export function sidebarFromFrontMatter(dir) {
+  const pages = readPages(dir);
 
   const titles = new Set(pages.map((page) => page.title));
   for (const page of pages) {
@@ -37,8 +43,10 @@ const order = (page) => Number(page.nav_order ?? Number.MAX_SAFE_INTEGER);
 
 function readFrontMatter(path) {
   const block = readFileSync(path, 'utf8').match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
-  const pairs = [...block.matchAll(/^(title|parent|nav_order):[ \t]*(.+?)[ \t]*$/gm)];
+  const pairs = [...block.matchAll(/^(title|description|parent|nav_order):[ \t]*(.+?)[ \t]*$/gm)];
   const data = Object.fromEntries(pairs.map(([, key, value]) => [key, value.replace(/^(["'])(.*)\1$/, '$2')]));
-  if (!data.title) throw new Error(`${path}: front matter needs a title`);
+  for (const key of ['title', 'description']) {
+    if (!data[key]) throw new Error(`${path}: front matter needs a ${key}`);
+  }
   return data;
 }

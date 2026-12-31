@@ -414,9 +414,9 @@ public class FilterParser<TNode> : FilterParser
         {
             return type switch // higher number means greater precedence
             {
-                Operator.Not => 1,
-                Operator.Or => 2,
-                Operator.And => 3,
+                Operator.Or => 1,
+                Operator.And => 2,
+                Operator.Not => 3, // binds tighter than `&&`, and looser than a comparison
                 Operator.Equals or
                     Operator.In or
                     Operator.NotEquals or

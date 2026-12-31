@@ -17,9 +17,6 @@ public class CountNodeFunction() : ExtensionFunction( CountMethod, CompareConstr
 
         var nodes = (NodeList<JsonNode>) argument;
 
-        if ( nodes.IsNormalized && !nodes.Any() )
-            return 1;
-
         return nodes.Count();
     }
 }

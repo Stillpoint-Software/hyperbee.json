@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using System.Text.Json;
+using Hyperbee.Json.Internal;
 using Hyperbee.Json.Path.Filters.Parser;
 using Hyperbee.Json.Path.Filters.Values;
 
@@ -14,10 +15,10 @@ public class LengthElementFunction() : ExtensionFunction( LengthMethod, CompareC
     {
         return argument.ValueKind switch
         {
-            ValueKind.Scalar when argument.TryGetValue<string>( out var value ) => value.Length,
+            ValueKind.Scalar when argument.TryGetValue<string>( out var value ) => StringEx.CountScalars( value ),
             ValueKind.NodeList when argument.TryGetNode<JsonElement>( out var node ) => node.ValueKind switch
             {
-                JsonValueKind.String => node.GetString()?.Length ?? 0,
+                JsonValueKind.String => StringEx.CountScalars( node.GetString() ),
                 JsonValueKind.Array => node.GetArrayLength(),
                 JsonValueKind.Object => node.EnumerateObject().Count(),
                 _ => Scalar.Nothing

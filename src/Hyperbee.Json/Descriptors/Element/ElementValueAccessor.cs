@@ -65,7 +65,7 @@ internal sealed class ElementValueAccessor : IValueAccessor<JsonElement>, ICompa
         if ( index < 0 ) // flip negative index to positive
             index = value.GetArrayLength() + index;
 
-        if ( index < value.GetArrayLength() )
+        if ( index >= 0 && index < value.GetArrayLength() )
         {
             item = value[index];
             return true;

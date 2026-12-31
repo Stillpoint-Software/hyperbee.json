@@ -30,6 +30,15 @@ foreach ( var title in document.Select( "$.book[?(@.price < 10)].title" ) )
 
 Targets `net11.0`, `net10.0`, and `netstandard2.1`. MIT licensed. [Read the documentation](https://stillpoint-software.github.io/hyperbee.json/).
 
+## New in 4.0
+
+- **About twice as fast as 3.5.** Across 31 queries, 4.0 is on average 1.9 times as fast as 3.5.2 on `JsonElement`, and 2.1 times as fast on `JsonNode`.
+- **Far less memory.** Most queries that have run before allocate about 100 bytes, even on large documents. `$..id` on 20,000 objects allocates 112 bytes. In 3.5.2 it allocated 20.6 MB.
+- **New filters are ready in microseconds.** The first use of a filter took over 6 ms in 3.5.2, and takes 2.2 µs in 4.0.
+- **Strict RFC 9535 conformance.** Some queries that 3.x accepted need a small change. See [Upgrading to 4.0](https://stillpoint-software.github.io/hyperbee.json/jsonpath/upgrading.html).
+
+[What's New in 4.0](https://stillpoint-software.github.io/hyperbee.json/jsonpath/whats-new.html) has the timings and how they were measured.
+
 ## When to use it
 
 **Use Hyperbee.Json when:**
@@ -55,7 +64,7 @@ Hyperbee.Json caches parsed queries, so passing the same query text again skips 
 
 | Feature      | Use it to                                                | Documentation |
 |--------------|----------------------------------------------------------|---------------|
-| JSONPath     | Select values with a query                               | [Overview](https://stillpoint-software.github.io/hyperbee.json/jsonpath/overview.html), [Syntax](https://stillpoint-software.github.io/hyperbee.json/jsonpath/syntax.html), [Functions](https://stillpoint-software.github.io/hyperbee.json/jsonpath/functions.html) |
+| JSONPath     | Select values with a query                               | [Overview](https://stillpoint-software.github.io/hyperbee.json/jsonpath/overview.html), [What's new](https://stillpoint-software.github.io/hyperbee.json/jsonpath/whats-new.html), [Syntax](https://stillpoint-software.github.io/hyperbee.json/jsonpath/syntax.html), [Functions](https://stillpoint-software.github.io/hyperbee.json/jsonpath/functions.html) |
 | JSON Pointer | Find one value by its exact location                     | [Introduction](https://stillpoint-software.github.io/hyperbee.json/jsonpointer.html), [Syntax](https://stillpoint-software.github.io/hyperbee.json/jsonpointer/syntax.html) |
 | JSON Patch   | Apply a list of changes to a document                    | [Applying Patches](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/applying.html), [Operations](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/operations.html) |
 | JSON Diff    | Get the changes that turn one document into another      | [JsonDiff](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/diff.html) |

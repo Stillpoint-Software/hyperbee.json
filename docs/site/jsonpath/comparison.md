@@ -23,6 +23,14 @@ each one. We are interested in growing our community, and invite participation i
 - **JsonCons.JsonPath:** you only use `JsonElement`, or already use other JsonCons packages.
 - **Newtonsoft.Json:** you already use `JObject`.
 
-## Query caching
+## Conformance
 
-Hyperbee.Json caches parsed queries, so passing the same query text again skips the parsing. You get this speed without managing query objects yourself.
+Hyperbee.Json passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite)
+as of 2026-12-31, for both `JsonElement` and `JsonNode`.
+
+## Speed and memory
+
+Hyperbee.Json selects a value such as `$.store.book[0].title` in under 200 ns. Most queries that have run before allocate about 100 bytes, even on a document with 20,000 objects.
+See [What's New in 4.0](whats-new.html) for the timings and how they were measured.
+
+Parsed queries are cached, so passing the same query text again skips the parsing. You get this speed without managing query objects yourself.

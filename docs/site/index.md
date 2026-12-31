@@ -49,15 +49,17 @@ foreach ( var title in document.Select( "$.book[?(@.price < 10)].title" ) )
 Hyperbee Json is a high-performance JSON library for .NET, providing robust support for JSONPath, JsonPointer, JsonPatch, and JsonDiff. 
 This library is optimized for speed and low memory allocations, and it adheres to relevant RFCs to ensure reliable and predictable behavior.
 
+**New in 4.0:** queries run about twice as fast as in 3.5, and most allocate only about 100 bytes, even on large documents. See [What's New in 4.0](jsonpath/whats-new.html).
+
 Hyperbee Json supports both `JsonElement` and `JsonNode`, and can be easily extended to 
 support additional document types and functions.
 
 ## Features
 
-- **High Performance:** Optimized for performance and efficiency.
-- **Low Memory Allocations:** Designed to minimize memory usage.
+- **High Performance:** Selects a value from a small document in about 150 ns. [See the timings](jsonpath/whats-new.html#faster-queries).
+- **Low Memory Allocations:** Most queries that have run before allocate about 100 bytes, even on a document with 20,000 objects. [See the numbers](jsonpath/whats-new.html#less-memory).
 - **Comprehensive JSON Support:** Supports JSONPath, JsonPointer, JsonPatch, and JsonDiff.
-- **Conformance:** Adheres to the JSONPath Specification [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), JSONPointer [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html), and JsonPatch [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html).
+- **Conformance:** Passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite). Adheres to the JSONPath Specification [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), JSONPointer [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html), and JsonPatch [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html).
 - **Supports both `JsonElement` and `JsonNode`:** Works seamlessly with both JSON document types.
 
 ## What is included
@@ -70,9 +72,9 @@ support additional document types and functions.
 
 JSONPath is a query language for JSON, allowing you to navigate and extract data from JSON documents using a set of path expressions. 
 Hyperbee.Json's JSONPath implementation is designed for optimal performance, ensuring low memory allocations and fast query execution. 
-It follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), and the [overview](jsonpath/overview.html#jsonpath-rfc) lists where it differs.
+It follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), and passes the whole [compliance test suite](jsonpath/overview.html#jsonpath-rfc).
 
-[Overview](jsonpath/overview.html) · [Syntax](jsonpath/syntax.html) · [Functions](jsonpath/functions.html) · [Comparison](jsonpath/comparison.html)
+[Overview](jsonpath/overview.html) · [What's new](jsonpath/whats-new.html) · [Syntax](jsonpath/syntax.html) · [Functions](jsonpath/functions.html) · [Comparison](jsonpath/comparison.html)
 
 </div>
 

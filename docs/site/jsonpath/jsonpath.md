@@ -13,8 +13,8 @@ The library is designed to be fast and extensible, allowing support for other JS
 
 ## Features
 
-- **High Performance:** Optimized for performance and low memory allocations.
+- **High Performance:** About twice as fast as 3.5, and most queries that have run before allocate about 100 bytes. See [What's New in 4.0](whats-new.html).
 - **Supports:** `JsonElement` and `JsonNode`.
 - **Extensible:** Easily extended to support additional JSON document types and functions.
 - **`IEnumerable` Results:** Deferred execution queries with `IEnumerable`.
-- **Standards based:** Follows the JSONPath specification, [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html). 
+- **Standards based:** Follows the JSONPath specification, [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), and passes its whole [compliance test suite](overview.html#jsonpath-rfc). 

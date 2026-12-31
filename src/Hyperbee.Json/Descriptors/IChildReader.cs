@@ -12,7 +12,7 @@ namespace Hyperbee.Json.Descriptors;
 
 internal interface IChildReader<TNode>
 {
-    void PushChildren( ref NodeStack<TNode> stack, in TNode value, JsonSegment segment, NodeFlags flags, bool complexTypesOnly, bool keys );
+    void PushChildren( ref NodeStack<TNode> stack, in TNode value, JsonSegment segment, bool complexTypesOnly, bool keys );
 
     // Pushes `count` items, from the item at `start`. A negative step goes back through the array.
     void PushItems( ref NodeStack<TNode> stack, in TNode value, JsonSegment segment, int start, int step, int count, bool keys );

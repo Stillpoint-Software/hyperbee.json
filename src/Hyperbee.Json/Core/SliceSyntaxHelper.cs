@@ -66,8 +66,10 @@ public static class SliceSyntaxHelper
 
         static int ParsePart( ReadOnlySpan<char> part, int defaultValue )
         {
-            if ( !part.IsEmpty && int.TryParse( part, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n ) )
-                return n;
+            // an array can't be longer than an int, so a larger bound has the same effect as the largest int
+
+            if ( !part.IsEmpty && long.TryParse( part, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n ) )
+                return (int) Math.Clamp( n, int.MinValue, int.MaxValue );
 
             return defaultValue;
         }

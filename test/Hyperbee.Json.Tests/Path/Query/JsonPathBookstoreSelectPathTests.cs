@@ -131,7 +131,7 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
     }
 
     [TestMethod]
-    [DataRow( "$..book['category','author']" )]
+    [DataRow( "$..book[*]['category','author']" )]
     public void TheCategoriesAndAuthorsOfAllBooks( string query )
     {
         var source = GetDocument<JsonElement>();
@@ -140,12 +140,12 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
         var expected = new[]
         {
             PathNodePair(source, "$.store.book[0].category"),
-            PathNodePair(source, "$.store.book[1].category"),
-            PathNodePair(source, "$.store.book[2].category"),
-            PathNodePair(source, "$.store.book[3].category"),
             PathNodePair(source, "$.store.book[0].author"),
+            PathNodePair(source, "$.store.book[1].category"),
             PathNodePair(source, "$.store.book[1].author"),
+            PathNodePair(source, "$.store.book[2].category"),
             PathNodePair(source, "$.store.book[2].author"),
+            PathNodePair(source, "$.store.book[3].category"),
             PathNodePair(source, "$.store.book[3].author")
         };
 

@@ -388,23 +388,10 @@ public class JsonPathFilterExpressionTests : JsonTestBase
     public void FilterExpressionWithEqualsBooleanExpressionValue( string query, Type sourceType )
     {
         // consensus: NOT_SUPPORTED
-        // deviation: [{"key":44}] as per rfc
 
-        var json =
-            """
-            [
-                {"key": 42},
-                {"key": 43},
-                {"key": 44}
-            ]
-            """;
+        var source = GetDocumentAdapter( sourceType, """[ {"key": 44} ]""" );
 
-        var source = GetDocumentAdapter( sourceType, json );
-
-        var matches = source.Select( query );
-        var expected = new[] { source.FromJsonPathPointer( "$[2]" ) };
-
-        Assert.IsTrue( expected.SequenceEqual( matches ) );
+        Assert.ThrowsExactly<NotSupportedException>( () => source.Select( query ).ToArray() );
     }
 
     [TestMethod]

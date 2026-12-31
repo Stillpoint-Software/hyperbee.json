@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -31,11 +30,8 @@ public class FilterParserTests : JsonTestBase
     [DataRow( "!('World' != 'World') && !(1 == 2 || 1 == 3)", true, typeof( JsonNode ) )]
     public void MatchExpectedResult_WhenUsingConstants( string filter, bool expected, Type sourceType )
     {
-        // arrange 
-        var (expression, param) = GetExpression( filter, sourceType );
-
-        // act
-        var result = ExecuteExpression( expression, param, sourceType );
+        // arrange & act
+        var result = CompileAndExecuteFilter( filter, sourceType );
 
         // assert
         Assert.AreEqual( expected, result );
@@ -51,11 +47,7 @@ public class FilterParserTests : JsonTestBase
         // arrange 
 
         // act & assert
-        Assert.ThrowsExactly<NotSupportedException>( () =>
-        {
-            var (expression, param) = GetExpression( filter, sourceType );
-            return ExecuteExpression( expression, param, sourceType );
-        } );
+        Assert.ThrowsExactly<NotSupportedException>( () => CompileAndExecuteFilter( filter, sourceType ) );
     }
 
     [TestMethod]
@@ -200,7 +192,7 @@ public class FilterParserTests : JsonTestBase
     [DataRow( "badMethod(1)", typeof( JsonElement ) )]
     public void FailToParse_WhenUsingInvalidFilters( string filter, Type sourceType )
     {
-        TestSupport.AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => GetExpression( filter, sourceType ) );
+        TestSupport.AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => CompileAndExecuteFilter( filter, sourceType ) );
     }
 
     [TestMethod]
@@ -256,27 +248,8 @@ public class FilterParserTests : JsonTestBase
         }
     }
 
-    public static (Expression, ParameterExpression) GetExpression( string filter, Type sourceType ) =>
-        InvokeGenericMethod<(Expression, ParameterExpression)>( nameof( GetExpression ), sourceType, filter );
-
     public static bool CompileAndExecuteFilter( string filter, Type sourceType ) =>
         InvokeGenericMethod<bool>( nameof( CompileAndExecuteFilter ), sourceType, filter );
-
-    public static bool ExecuteExpression( Expression expression, ParameterExpression param, Type sourceType ) =>
-        InvokeGenericMethod<bool>( nameof( ExecuteExpression ), sourceType, expression, param );
-
-    private static (Expression, ParameterExpression) GetExpression<T>( string filter )
-    {
-        var runtimeContext = Expression.Parameter( typeof( FilterRuntimeContext<T> ), "runtimeContext" );
-        return (FilterParser<T>.Parse( filter ), runtimeContext);
-    }
-
-    private static bool ExecuteExpression<T>( Expression expression, ParameterExpression param )
-    {
-        var filterFunc = Expression.Lambda<Func<FilterRuntimeContext<T>, bool>>( expression, param ).Compile();
-        var runtimeContext = new FilterRuntimeContext<T>( default, default ); // Initialize with default values
-        return filterFunc( runtimeContext );
-    }
 
     private static bool CompileAndExecuteFilter<T>( string filter )
     {

@@ -5,14 +5,7 @@ using Hyperbee.Json.Query;
 
 namespace Hyperbee.Json.Path;
 
-[Flags]
-internal enum NodeFlags
-{
-    Default = 0,
-    AfterDescent = 1
-}
-
-internal readonly record struct NodeArgs<TNode>( TNode Parent, TNode Value, string Key, JsonSegment Segment, NodeFlags Flags );
+internal readonly record struct NodeArgs<TNode>( TNode Parent, TNode Value, string Key, JsonSegment Segment );
 
 // The nodes that are still to be processed. The array is pooled, so growing the stack doesn't allocate.
 //
@@ -32,12 +25,12 @@ internal struct NodeStack<TNode>( int capacity )
     }
 
     [MethodImpl( MethodImplOptions.AggressiveInlining )]
-    public void Push( in TNode parent, in TNode value, string key, JsonSegment segment, NodeFlags flags = NodeFlags.Default )
+    public void Push( in TNode parent, in TNode value, string key, JsonSegment segment )
     {
         if ( _count == _array.Length )
             Grow( _count + 1 );
 
-        _array[_count++] = new NodeArgs<TNode>( parent, value, key, segment, flags );
+        _array[_count++] = new NodeArgs<TNode>( parent, value, key, segment );
     }
 
     // Adds entries at the top of the stack, for the caller to fill

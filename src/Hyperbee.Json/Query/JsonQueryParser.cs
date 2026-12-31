@@ -34,7 +34,7 @@ internal static class JsonQueryParser
             {
                 case JsonQueryParserOptions.Rfc9535:
                 case JsonQueryParserOptions.Rfc9535AllowDotWhitespace:
-                    return Rfc9535QueryFactory.Parse( key.Query.AsSpan(), key.Options );
+                    return Rfc9535QueryParser.Parse( key.Query.AsSpan() );
 
                 case JsonQueryParserOptions.Rfc6901:
                 case JsonQueryParserOptions.Rfc6902:

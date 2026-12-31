@@ -48,4 +48,51 @@ internal static class StringEx
 
         return count;
     }
+
+    /// <summary>
+    /// False when the string has a surrogate that is not a part of a pair.
+    /// </summary>
+    public static bool IsWellFormed( string value )
+    {
+        for ( var i = 0; i < value.Length; i++ )
+        {
+            if ( !char.IsSurrogate( value[i] ) )
+                continue;
+
+            if ( i + 1 == value.Length || !char.IsSurrogatePair( value[i], value[i + 1] ) )
+                return false;
+
+            i++;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Orders two strings by their Unicode scalar values, as RFC 9535 does.
+    /// </summary>
+    /// <remarks>
+    /// An ordinal comparison orders by UTF-16 unit, which puts the characters outside the basic plane before
+    /// U+E000 to U+FFFF.
+    /// </remarks>
+    public static int CompareScalars( string left, string right )
+    {
+        var length = Math.Min( left.Length, right.Length );
+
+        for ( var i = 0; i < length; i++ )
+        {
+            var (leftChar, rightChar) = (left[i], right[i]);
+
+            if ( leftChar == rightChar )
+                continue;
+
+            var leftSurrogate = char.IsSurrogate( leftChar );
+
+            return leftSurrogate == char.IsSurrogate( rightChar )
+                ? leftChar.CompareTo( rightChar )
+                : leftSurrogate ? 1 : -1;
+        }
+
+        return left.Length.CompareTo( right.Length );
+    }
 }

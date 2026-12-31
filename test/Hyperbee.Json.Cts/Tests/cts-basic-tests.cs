@@ -44,7 +44,7 @@ public class CtsBasicTest
     public void Test_no_leading_whitespace_2( Type documentType )
     {
         const string selector = " $";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
@@ -55,15 +55,26 @@ public class CtsBasicTest
     public void Test_no_trailing_whitespace_3( Type documentType )
     {
         const string selector = "$ ";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"name shorthand (4)" )]
+    [TestMethod( DisplayName = @"empty query (4)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_name_shorthand_4( Type documentType )
+    public void Test_empty_query_4( Type documentType )
+    {
+        const string selector = "";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"name shorthand (5)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_name_shorthand_5( Type documentType )
     {
         const string selector = "$.a";
         var document = TestHelper.Parse( documentType,
@@ -85,10 +96,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"name shorthand, extended unicode ☺ (5)" )]
+    [TestMethod( DisplayName = @"name shorthand, extended unicode ☺ (6)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_name_shorthand__extended_unicode___5( Type documentType )
+    public void Test_name_shorthand__extended_unicode___6( Type documentType )
     {
         const string selector = "$.☺";
         var document = TestHelper.Parse( documentType,
@@ -110,10 +121,35 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"name shorthand, underscore (6)" )]
+    [TestMethod( DisplayName = @"name shorthand, supplementary plane character (7)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_name_shorthand__underscore_6( Type documentType )
+    public void Test_name_shorthand__supplementary_plane_character_7( Type documentType )
+    {
+        const string selector = "$.😀";
+        var document = TestHelper.Parse( documentType,
+            """
+                {
+                  "😀": "A",
+                  "b": "B"
+                }
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "A"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"name shorthand, underscore (8)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_name_shorthand__underscore_8( Type documentType )
     {
         const string selector = "$._";
         var document = TestHelper.Parse( documentType,
@@ -135,32 +171,43 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"name shorthand, symbol (7)" )]
+    [TestMethod( DisplayName = @"name shorthand, symbol (9)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_name_shorthand__symbol_7( Type documentType )
+    public void Test_name_shorthand__symbol_9( Type documentType )
     {
         const string selector = "$.&";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"name shorthand, number (8)" )]
+    [TestMethod( DisplayName = @"name shorthand, number (10)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_name_shorthand__number_8( Type documentType )
+    public void Test_name_shorthand__number_10( Type documentType )
     {
         const string selector = "$.1";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"name shorthand, absent data (9)" )]
+    [TestMethod( DisplayName = @"name shorthand, hyphen (11)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_name_shorthand__absent_data_9( Type documentType )
+    public void Test_name_shorthand__hyphen_11( Type documentType )
+    {
+        const string selector = "$.a-b";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"name shorthand, absent data (12)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_name_shorthand__absent_data_12( Type documentType )
     {
         const string selector = "$.c";
         var document = TestHelper.Parse( documentType,
@@ -180,10 +227,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"name shorthand, array data (10)" )]
+    [TestMethod( DisplayName = @"name shorthand, array data (13)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_name_shorthand__array_data_10( Type documentType )
+    public void Test_name_shorthand__array_data_13( Type documentType )
     {
         const string selector = "$.a";
         var document = TestHelper.Parse( documentType,
@@ -203,10 +250,38 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"wildcard shorthand, object data (11)" )]
+    [TestMethod( DisplayName = @"name shorthand, object data, nested (14)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_wildcard_shorthand__object_data_11( Type documentType )
+    public void Test_name_shorthand__object_data__nested_14( Type documentType )
+    {
+        const string selector = "$.a.b.c";
+        var document = TestHelper.Parse( documentType,
+            """
+                {
+                  "a": {
+                    "b": {
+                      "c": "C"
+                    }
+                  }
+                }
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "C"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"wildcard shorthand, object data (15)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_wildcard_shorthand__object_data_15( Type documentType )
     {
         const string selector = "$.*";
         var document = TestHelper.Parse( documentType,
@@ -235,10 +310,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"wildcard shorthand, array data (12)" )]
+    [TestMethod( DisplayName = @"wildcard shorthand, array data (16)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_wildcard_shorthand__array_data_12( Type documentType )
+    public void Test_wildcard_shorthand__array_data_16( Type documentType )
     {
         const string selector = "$.*";
         var document = TestHelper.Parse( documentType,
@@ -261,10 +336,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"wildcard selector, array data (13)" )]
+    [TestMethod( DisplayName = @"wildcard selector, array data (17)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_wildcard_selector__array_data_13( Type documentType )
+    public void Test_wildcard_selector__array_data_17( Type documentType )
     {
         const string selector = "$[*]";
         var document = TestHelper.Parse( documentType,
@@ -287,10 +362,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"wildcard shorthand, then name shorthand (14)" )]
+    [TestMethod( DisplayName = @"wildcard shorthand, then name shorthand (18)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_wildcard_shorthand__then_name_shorthand_14( Type documentType )
+    public void Test_wildcard_shorthand__then_name_shorthand_18( Type documentType )
     {
         const string selector = "$.*.a";
         var document = TestHelper.Parse( documentType,
@@ -325,10 +400,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"multiple selectors (15)" )]
+    [TestMethod( DisplayName = @"multiple selectors (19)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_multiple_selectors_15( Type documentType )
+    public void Test_multiple_selectors_19( Type documentType )
     {
         const string selector = "$[0,2]";
         var document = TestHelper.Parse( documentType,
@@ -359,21 +434,54 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"multiple selectors, space instead of comma (16)" )]
+    [TestMethod( DisplayName = @"multiple selectors, space instead of comma (20)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_multiple_selectors__space_instead_of_comma_16( Type documentType )
+    public void Test_multiple_selectors__space_instead_of_comma_20( Type documentType )
     {
         const string selector = "$[0 2]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"multiple selectors, name and index, array data (17)" )]
+    [TestMethod( DisplayName = @"selector, leading comma (21)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_multiple_selectors__name_and_index__array_data_17( Type documentType )
+    public void Test_selector__leading_comma_21( Type documentType )
+    {
+        const string selector = "$[,0]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"selector, trailing comma (22)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_selector__trailing_comma_22( Type documentType )
+    {
+        const string selector = "$[0,]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"selector, trailing comma, space (23)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_selector__trailing_comma__space_23( Type documentType )
+    {
+        const string selector = "$[0, ]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"multiple selectors, name and index, array data (24)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_multiple_selectors__name_and_index__array_data_24( Type documentType )
     {
         const string selector = "$['a',1]";
         var document = TestHelper.Parse( documentType,
@@ -403,10 +511,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"multiple selectors, name and index, object data (18)" )]
+    [TestMethod( DisplayName = @"multiple selectors, name and index, object data (25)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_multiple_selectors__name_and_index__object_data_18( Type documentType )
+    public void Test_multiple_selectors__name_and_index__object_data_25( Type documentType )
     {
         const string selector = "$['a',1]";
         var document = TestHelper.Parse( documentType,
@@ -428,10 +536,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"multiple selectors, index and slice (19)" )]
+    [TestMethod( DisplayName = @"multiple selectors, index and slice (26)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_multiple_selectors__index_and_slice_19( Type documentType )
+    public void Test_multiple_selectors__index_and_slice_26( Type documentType )
     {
         const string selector = "$[1,5:7]";
         var document = TestHelper.Parse( documentType,
@@ -463,10 +571,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"multiple selectors, index and slice, overlapping (20)" )]
+    [TestMethod( DisplayName = @"multiple selectors, index and slice, overlapping (27)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_multiple_selectors__index_and_slice__overlapping_20( Type documentType )
+    public void Test_multiple_selectors__index_and_slice__overlapping_27( Type documentType )
     {
         const string selector = "$[1,0:3]";
         var document = TestHelper.Parse( documentType,
@@ -499,10 +607,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"multiple selectors, duplicate index (21)" )]
+    [TestMethod( DisplayName = @"multiple selectors, duplicate index (28)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_multiple_selectors__duplicate_index_21( Type documentType )
+    public void Test_multiple_selectors__duplicate_index_28( Type documentType )
     {
         const string selector = "$[1,1]";
         var document = TestHelper.Parse( documentType,
@@ -533,10 +641,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"multiple selectors, wildcard and index (22)" )]
+    [TestMethod( DisplayName = @"multiple selectors, wildcard and index (29)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_multiple_selectors__wildcard_and_index_22( Type documentType )
+    public void Test_multiple_selectors__wildcard_and_index_29( Type documentType )
     {
         const string selector = "$[*,1]";
         var document = TestHelper.Parse( documentType,
@@ -576,10 +684,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"multiple selectors, wildcard and name (23)" )]
+    [TestMethod( DisplayName = @"multiple selectors, wildcard and name (30)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_multiple_selectors__wildcard_and_name_23( Type documentType )
+    public void Test_multiple_selectors__wildcard_and_name_30( Type documentType )
     {
         const string selector = "$[*,'a']";
         var document = TestHelper.Parse( documentType,
@@ -610,10 +718,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"multiple selectors, wildcard and slice (24)" )]
+    [TestMethod( DisplayName = @"multiple selectors, wildcard and slice (31)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_multiple_selectors__wildcard_and_slice_24( Type documentType )
+    public void Test_multiple_selectors__wildcard_and_slice_31( Type documentType )
     {
         const string selector = "$[*,0:2]";
         var document = TestHelper.Parse( documentType,
@@ -654,10 +762,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"multiple selectors, multiple wildcards (25)" )]
+    [TestMethod( DisplayName = @"multiple selectors, multiple wildcards (32)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_multiple_selectors__multiple_wildcards_25( Type documentType )
+    public void Test_multiple_selectors__multiple_wildcards_32( Type documentType )
     {
         const string selector = "$[*,*]";
         var document = TestHelper.Parse( documentType,
@@ -685,21 +793,21 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"empty segment (26)" )]
+    [TestMethod( DisplayName = @"empty segment (33)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_empty_segment_26( Type documentType )
+    public void Test_empty_segment_33( Type documentType )
     {
         const string selector = "$[]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"descendant segment, index (27)" )]
+    [TestMethod( DisplayName = @"descendant segment, index (34)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_descendant_segment__index_27( Type documentType )
+    public void Test_descendant_segment__index_34( Type documentType )
     {
         const string selector = "$..[1]";
         var document = TestHelper.Parse( documentType,
@@ -728,10 +836,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"descendant segment, name shorthand (28)" )]
+    [TestMethod( DisplayName = @"descendant segment, name shorthand (35)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_descendant_segment__name_shorthand_28( Type documentType )
+    public void Test_descendant_segment__name_shorthand_35( Type documentType )
     {
         const string selector = "$..a";
         var document = TestHelper.Parse( documentType,
@@ -760,10 +868,85 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"descendant segment, wildcard shorthand, array data (29)" )]
+    [TestMethod( DisplayName = @"name shorthand, true (36)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_descendant_segment__wildcard_shorthand__array_data_29( Type documentType )
+    public void Test_name_shorthand__true_36( Type documentType )
+    {
+        const string selector = "$.true";
+        var document = TestHelper.Parse( documentType,
+            """
+                {
+                  "true": "A",
+                  "_foo": "B"
+                }
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "A"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"name shorthand, false (37)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_name_shorthand__false_37( Type documentType )
+    {
+        const string selector = "$.false";
+        var document = TestHelper.Parse( documentType,
+            """
+                {
+                  "false": "A",
+                  "_foo": "B"
+                }
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "A"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"name shorthand, null (38)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_name_shorthand__null_38( Type documentType )
+    {
+        const string selector = "$.null";
+        var document = TestHelper.Parse( documentType,
+            """
+                {
+                  "null": "A",
+                  "_foo": "B"
+                }
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "A"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"descendant segment, wildcard shorthand, array data (39)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_descendant_segment__wildcard_shorthand__array_data_39( Type documentType )
     {
         const string selector = "$..*";
         var document = TestHelper.Parse( documentType,
@@ -786,10 +969,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"descendant segment, wildcard selector, array data (30)" )]
+    [TestMethod( DisplayName = @"descendant segment, wildcard selector, array data (40)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_descendant_segment__wildcard_selector__array_data_30( Type documentType )
+    public void Test_descendant_segment__wildcard_selector__array_data_40( Type documentType )
     {
         const string selector = "$..[*]";
         var document = TestHelper.Parse( documentType,
@@ -812,10 +995,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"descendant segment, wildcard selector, nested arrays (31)" )]
+    [TestMethod( DisplayName = @"descendant segment, wildcard selector, nested arrays (41)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_descendant_segment__wildcard_selector__nested_arrays_31( Type documentType )
+    public void Test_descendant_segment__wildcard_selector__nested_arrays_41( Type documentType )
     {
         const string selector = "$..[*]";
         var document = TestHelper.Parse( documentType,
@@ -872,10 +1055,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"descendant segment, wildcard selector, nested objects (32)" )]
+    [TestMethod( DisplayName = @"descendant segment, wildcard selector, nested objects (42)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_descendant_segment__wildcard_selector__nested_objects_32( Type documentType )
+    public void Test_descendant_segment__wildcard_selector__nested_objects_42( Type documentType )
     {
         const string selector = "$..[*]";
         var document = TestHelper.Parse( documentType,
@@ -992,10 +1175,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"descendant segment, wildcard shorthand, object data (33)" )]
+    [TestMethod( DisplayName = @"descendant segment, wildcard shorthand, object data (43)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_descendant_segment__wildcard_shorthand__object_data_33( Type documentType )
+    public void Test_descendant_segment__wildcard_shorthand__object_data_43( Type documentType )
     {
         const string selector = "$..*";
         var document = TestHelper.Parse( documentType,
@@ -1016,10 +1199,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"descendant segment, wildcard shorthand, nested data (34)" )]
+    [TestMethod( DisplayName = @"descendant segment, wildcard shorthand, nested data (44)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_descendant_segment__wildcard_shorthand__nested_data_34( Type documentType )
+    public void Test_descendant_segment__wildcard_shorthand__nested_data_44( Type documentType )
     {
         const string selector = "$..*";
         var document = TestHelper.Parse( documentType,
@@ -1052,10 +1235,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"descendant segment, multiple selectors (35)" )]
+    [TestMethod( DisplayName = @"descendant segment, multiple selectors (45)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_descendant_segment__multiple_selectors_35( Type documentType )
+    public void Test_descendant_segment__multiple_selectors_45( Type documentType )
     {
         const string selector = "$..['a','d']";
         var document = TestHelper.Parse( documentType,
@@ -1086,10 +1269,10 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"descendant segment, object traversal, multiple selectors (36)" )]
+    [TestMethod( DisplayName = @"descendant segment, object traversal, multiple selectors (46)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_descendant_segment__object_traversal__multiple_selectors_36( Type documentType )
+    public void Test_descendant_segment__object_traversal__multiple_selectors_46( Type documentType )
     {
         const string selector = "$..['a','d']";
         var document = TestHelper.Parse( documentType,
@@ -1128,13 +1311,90 @@ public class CtsBasicTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"bald descendant segment (37)" )]
+    [TestMethod( DisplayName = @"bald descendant segment (47)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_bald_descendant_segment_37( Type documentType )
+    public void Test_bald_descendant_segment_47( Type documentType )
     {
         const string selector = "$..";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"current node identifier without filter selector (48)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_current_node_identifier_without_filter_selector_48( Type documentType )
+    {
+        const string selector = "$[@.a]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"root node identifier in brackets without filter selector (49)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_root_node_identifier_in_brackets_without_filter_selector_49( Type documentType )
+    {
+        const string selector = "$[$.a]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"root identifier followed by number (50)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_root_identifier_followed_by_number_50( Type documentType )
+    {
+        const string selector = "$1";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"wildcard shorthand without dot (51)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_wildcard_shorthand_without_dot_51( Type documentType )
+    {
+        const string selector = "$*";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"repeated root identifier (52)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_repeated_root_identifier_52( Type documentType )
+    {
+        const string selector = "$$";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"unclosed bracketed selection (53)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_unclosed_bracketed_selection_53( Type documentType )
+    {
+        const string selector = "$[*";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"function call outside filter selector (54)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_function_call_outside_filter_selector_54( Type documentType )
+    {
+        const string selector = "$.a.length()";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }

@@ -55,7 +55,7 @@ function Get-JsonContent {
     $jsonObject = $jsonContent | ConvertFrom-Json -AsHashtable
 
     # Use regex to extract all selector properties
-    $pattern = '"selector"\s*:\s*"(.*?[^\\])"'
+    $pattern = '"selector"\s*:\s*"((?:[^"\\]|\\.)*)"' # also matches an empty selector
     $match = [regex]::Matches($jsonContent, $pattern)
 
     # Iterate through all tests and collect the properties
@@ -209,6 +209,7 @@ function Get-UnitTestContent {
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Hyperbee.Json.Cts.TestSupport;
+using AssertExtensions = Hyperbee.Json.Cts.TestSupport.AssertExtensions;
 
 namespace Hyperbee.Json.Cts.Tests;
 
@@ -231,10 +232,6 @@ public class $className
         $testNumber++
         $selector = $test.selector
 
-        if ($selector.EndsWith('\')) {
-            $selector += '\'
-        }
-
         $invalidSelector = if ($test.invalid_selector) { $true } else { $false }
 
         $document = FormatJson -json $test.document -indentCount 8
@@ -244,9 +241,9 @@ public class $className
         # Replace placeholders in the template with actual test case data
         $unitTestContent += @"
         
-    [DataTestMethod( @`"$name ($testNumber)`" )]
-    [DataRow( typeof(JsonNode) )]
-    [DataRow(typeof(JsonElement))]
+    [TestMethod( DisplayName = @`"$name ($testNumber)`" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
     public void Test`_$methodName`_$testNumber( Type documentType )
     {
         const string selector = `"$selector`";`r`n
@@ -254,7 +251,7 @@ public class $className
         
         if ($invalidSelector) {
             $unitTestContent += @"
-        var document = TestHelper.Parse( documentType, `"[0]`" ); // Empty node
+        var document = TestHelper.Parse( documentType, `"[]`" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }`r`n

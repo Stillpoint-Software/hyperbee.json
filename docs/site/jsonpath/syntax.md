@@ -26,8 +26,8 @@ JSONPath operates on JSON documents:
 |:---------------------------------------------|:-------------------------------------------
 | `$`                                          | Root JSON node                                    
 | `@`                                          | Current JSON node                                 
-| `.<name>`, `.'<name>'`, or `."<name>"`       | Object member dot operator
-| `[<name>]`, or `['<name>']`, or `["<name>"]` | Object member subscript operator
+| `.<name>`                                    | Object member dot operator
+| `['<name>']`, or `["<name>"]`                | Object member subscript operator. Use it for a name with a hyphen, a space, or other punctuation
 | `[<index>]`                                  | Array access operator
 | `[,]`                                        | Union operator
 | `[start:end:step]`                           | Array slice operator
@@ -42,7 +42,7 @@ The library extends the JSONPath expression syntax to support additional feature
 | Operators           | Description                     | Example                                                
 |---------------------|---------------------------------|----------------------------------
 | `+` `-` `*` `/` `%` | Basic math operators.           | `$[?(@.a + @.b == 3)]`                
-| `in`                | Tests is a value is in a set.   | `$[?@.value in ['a', 'b', 'c'] ]`               
+| `in`                | Tests if a value is in a set.   | `$[?@.value in ['a', 'b', 'c'] ]`               
 
 
 ## JSONPath Operators

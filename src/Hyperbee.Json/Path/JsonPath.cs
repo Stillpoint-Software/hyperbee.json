@@ -33,6 +33,8 @@
 #endregion
 
 using System.Collections;
+using System.Collections.Concurrent;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using Hyperbee.Json.Core;
 using Hyperbee.Json.Descriptors;
@@ -53,6 +55,16 @@ internal static class IndexHelper
 
     [MethodImpl( MethodImplOptions.AggressiveInlining )]
     public static string GetIndexString( int index ) => index < 64 ? IndexLookup[index] : index.ToString();
+
+    // An index can be larger than an int, but an array can't be, so it is out of bounds
+
+    public static int ParseIndex( string index )
+    {
+        if ( int.TryParse( index, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value ) )
+            return value;
+
+        return index[0] == '-' ? int.MinValue : int.MaxValue;
+    }
 }
 
 public delegate void NodeProcessorDelegate<TNode>( in TNode parent, in TNode value, string key, in JsonSegment segment );
@@ -60,30 +72,31 @@ public delegate void NodeProcessorDelegate<TNode>( in TNode parent, in TNode val
 public static class JsonPath<TNode>
 {
     private static readonly ITypeDescriptor<TNode> Descriptor = JsonTypeDescriptorRegistry.GetDescriptor<TNode>();
-    private static readonly Func<string, Func<FilterRuntimeContext<TNode>, bool>> CompileFilter = FilterRuntime<TNode>.GetCompiled;
+    private static readonly ConcurrentDictionary<string, JsonQuery> Queries = new(); // the filters are bound to the node type
 
     public static IEnumerable<TNode> Select( in TNode value, string query, NodeProcessorDelegate<TNode> processor = null )
     {
-        var compiledQuery = JsonQueryParser.Parse( query );
+        var compiledQuery = Queries.GetOrAdd( query, static key => Compile( key ) );
         return EnumerateMatches( value, value, compiledQuery, processor );
+    }
+
+    private static JsonQuery Compile( string query )
+    {
+        var compiledQuery = Rfc9535QueryParser.Parse( query.AsSpan(), Descriptor.Functions );
+        FilterBinder<TNode>.Bind( compiledQuery );
+
+        return compiledQuery;
     }
 
     internal static IEnumerable<TNode> SelectInternal( in TNode value, in TNode root, JsonQuery compiledQuery, NodeProcessorDelegate<TNode> processor = null )
     {
         // entry point for filter recursive calls
 
-        // explicitly allow dot whitespace for function arguments. This is annoying
-        // because the RFC ABNF does not allow whitespace in the query for dot member
-        // notation, but it does allow it in the filter for function arguments.
-
         return EnumerateMatches( value, root, compiledQuery, processor );
     }
 
     private static IEnumerable<TNode> EnumerateMatches( in TNode value, in TNode root, JsonQuery compiledQuery, NodeProcessorDelegate<TNode> processor = null )
     {
-        if ( string.IsNullOrWhiteSpace( compiledQuery.Query ) ) // invalid per the RFC ABNF
-            return []; // Consensus: return empty array for empty query
-
         if ( compiledQuery.Query == "$" || compiledQuery.Query == "@" ) // quick out for everything
             return [value];
 
@@ -114,7 +127,6 @@ public static class JsonPath<TNode>
         private readonly TNode _root = root;
 
         private int _state;
-        private FilterRuntimeContext<TNode> _context;
         private NodeStack<TNode> _stack; // do not make this readonly; it is a mutable struct
 
         public TNode Current { get; private set; }
@@ -147,7 +159,7 @@ public static class JsonPath<TNode>
             {
                 case Started:
                     _stack = new NodeStack<TNode>( 32 );
-                    args = new NodeArgs<TNode>( default, _value, default, segment, NodeFlags.Default );
+                    args = new NodeArgs<TNode>( default, _value, default, segment );
                     break;
 
                 case Running when _stack.TryPop( out args ):
@@ -170,7 +182,7 @@ public static class JsonPath<TNode>
             {
                 // deconstruct next args
 
-                var (parent, value, key, segmentNext, flags) = args;
+                var (parent, value, key, segmentNext) = args;
 
 ProcessArgs:
 // call node processor if it exists and the `key` is not null.
@@ -221,7 +233,7 @@ ProcessArgs:
                     //
                     // replaces stack.Push( value, childValue, selector, segmentNext );
 
-                    (parent, value, key, flags) = (value, childValue, selector, NodeFlags.Default);
+                    (parent, value, key) = (value, childValue, selector);
                     goto ProcessArgs;
                 }
 
@@ -239,19 +251,14 @@ ProcessArgs:
                         // descendant
                         case SelectorKind.Descendant:
                             {
-                                PushChildren( actions, value, segmentCurrent, NodeFlags.AfterDescent, complexTypesOnly: true );
-
-                                // Union Processing After Descent: If a union operator immediately follows a
-                                // descendant operator, the union should only process simple values. This is
-                                // to prevent duplication of complex objects that would result from both the
-                                // current node and the union processing the same items.
+                                PushChildren( actions, value, segmentCurrent, complexTypesOnly: true );
 
                                 // optimization: avoid immediate push pop
                                 //
                                 // this is safe because descendant only ever has one selector.
                                 // replaces stack.Push( parent, value, null, segmentNext );
 
-                                (key, flags) = (null, NodeFlags.AfterDescent); // process the current value
+                                key = null; // process the current value
                                 goto ProcessArgs;
                             }
 
@@ -260,7 +267,7 @@ ProcessArgs:
                             {
                                 // push the children themselves, so that they are not looked up again by key.
                                 // yielding here would not preserve the order of the results as per the RFC.
-                                PushChildren( actions, value, segmentNext, NodeFlags.Default );
+                                PushChildren( actions, value, segmentNext );
                                 continue;
                             }
 
@@ -268,7 +275,7 @@ ProcessArgs:
                         case SelectorKind.Filter:
                             {
                                 var start = _stack.Count;
-                                PushChildren( actions, value, segmentNext, NodeFlags.Default );
+                                PushChildren( actions, value, segmentNext );
 
                                 // keep the children that match, in the same order
 
@@ -277,14 +284,11 @@ ProcessArgs:
 
                                 if ( children.Length > 0 )
                                 {
-                                    var filter = segmentCurrent.GetFilter( i, CompileFilter );
-                                    _context ??= new FilterRuntimeContext<TNode>( value, _root );
+                                    var filter = (FilterNode<TNode>) selectors[i].Evaluator;
 
                                     foreach ( ref readonly var child in children )
                                     {
-                                        _context.SetCurrent( child.Value );
-
-                                        if ( FilterRuntime<TNode>.Evaluate( filter, _context ) )
+                                        if ( filter.IsMatch( child.Value, _root ) )
                                             children[matched++] = child;
                                     }
                                 }
@@ -299,7 +303,7 @@ ProcessArgs:
                                 if ( nodeKind != NodeKind.Array )
                                     continue;
 
-                                if ( accessor.TryGetIndexAt( value, int.Parse( selector ), out var childValue ) )
+                                if ( accessor.TryGetIndexAt( value, IndexHelper.ParseIndex( selector ), out var childValue ) )
                                     _stack.Push( value, childValue, selector, segmentNext );
 
                                 continue;
@@ -324,37 +328,12 @@ ProcessArgs:
                                 continue;
                             }
 
-                        // Array: [name1,name2,...] Names over array
-                        case SelectorKind.Name when nodeKind == NodeKind.Array:
-                            {
-                                // after a descent only the simple values are processed, and they don't have members.
-                                // a processor still sees them.
-
-                                if ( flags == NodeFlags.AfterDescent && processor == null )
-                                    continue;
-
-                                var start = _stack.Count;
-                                PushChildren( actions, value, segmentNext.Prepend( selector, SelectorKind.Name ), NodeFlags.Default );
-
-                                if ( flags != NodeFlags.AfterDescent )
-                                    continue;
-
-                                var children = _stack.GetSpan( start );
-                                var matched = 0;
-
-                                foreach ( ref readonly var child in children )
-                                {
-                                    if ( accessor.GetNodeKind( child.Value ) == NodeKind.Value )
-                                        children[matched++] = child;
-                                }
-
-                                _stack.Truncate( start + matched );
-                                continue;
-                            }
-
                         // Object: [name1,name2,...] Names over object
-                        case SelectorKind.Name when nodeKind == NodeKind.Object:
+                        case SelectorKind.Name:
                             {
+                                if ( nodeKind != NodeKind.Object )
+                                    continue;
+
                                 if ( accessor.TryGetProperty( value, selector, out var childValue ) )
                                     _stack.Push( value, childValue, selector, segmentNext );
 
@@ -377,11 +356,11 @@ ProcessArgs:
 
         // The keys are only read when there is a processor
 
-        private void PushChildren( INodeActions<TNode> actions, in TNode value, JsonSegment segment, NodeFlags flags, bool complexTypesOnly = false )
+        private void PushChildren( INodeActions<TNode> actions, in TNode value, JsonSegment segment, bool complexTypesOnly = false )
         {
             if ( actions is IChildReader<TNode> reader )
             {
-                reader.PushChildren( ref _stack, value, segment, flags, complexTypesOnly, keys: processor != null );
+                reader.PushChildren( ref _stack, value, segment, complexTypesOnly, keys: processor != null );
                 return;
             }
 
@@ -390,7 +369,7 @@ ProcessArgs:
                 : ChildEnumerationOptions.Reverse;
 
             foreach ( var (child, key) in actions.GetChildrenWithName( value, options ) )
-                _stack.Push( value, child, key, segment, flags );
+                _stack.Push( value, child, key, segment );
         }
 
         private void PushItems( INodeActions<TNode> actions, IValueAccessor<TNode> accessor, in TNode value, JsonSegment segment, int start, int step, int count )
@@ -416,7 +395,7 @@ ProcessArgs:
                 break;
 
             case NodeKind.Array when selectorKind == SelectorKind.Index:
-                if ( int.TryParse( childSelector, out var index ) && accessor.TryGetIndexAt( value, index, out childValue ) )
+                if ( accessor.TryGetIndexAt( value, IndexHelper.ParseIndex( childSelector ), out childValue ) )
                     return true;
                 break;
         }

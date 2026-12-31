@@ -643,32 +643,133 @@ public class CtsSliceSelectorTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"too many colons (20)" )]
+    [TestMethod( DisplayName = @"in serial, on nested array (20)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_too_many_colons_20( Type documentType )
+    public void Test_in_serial__on_nested_array_20( Type documentType )
+    {
+        const string selector = "$[1:3][1:2]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  [
+                    "a",
+                    "b",
+                    "c"
+                  ],
+                  [
+                    "d",
+                    "e",
+                    "f"
+                  ],
+                  [
+                    "g",
+                    "h",
+                    "i"
+                  ]
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "e",
+                  "h"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"in serial, on flat array (21)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_in_serial__on_flat_array_21( Type documentType )
+    {
+        const string selector = "$[1:3][::]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                []
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"negative from, negative to, positive step (22)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_negative_from__negative_to__positive_step_22( Type documentType )
+    {
+        const string selector = "$[-5:-2]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  5,
+                  6,
+                  7
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"too many colons (23)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_too_many_colons_23( Type documentType )
     {
         const string selector = "$[1:2:3:4]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"non-integer array index (21)" )]
+    [TestMethod( DisplayName = @"non-integer array index (24)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_non_integer_array_index_21( Type documentType )
+    public void Test_non_integer_array_index_24( Type documentType )
     {
         const string selector = "$[1:2:a]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"zero step (22)" )]
+    [TestMethod( DisplayName = @"zero step (25)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_zero_step_22( Type documentType )
+    public void Test_zero_step_25( Type documentType )
     {
         const string selector = "$[1:2:0]";
         var document = TestHelper.Parse( documentType,
@@ -696,10 +797,10 @@ public class CtsSliceSelectorTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"empty range (23)" )]
+    [TestMethod( DisplayName = @"empty range (26)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_empty_range_23( Type documentType )
+    public void Test_empty_range_26( Type documentType )
     {
         const string selector = "$[2:2]";
         var document = TestHelper.Parse( documentType,
@@ -727,10 +828,10 @@ public class CtsSliceSelectorTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"slice selector with everything omitted with empty array (24)" )]
+    [TestMethod( DisplayName = @"slice selector with everything omitted with empty array (27)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_slice_selector_with_everything_omitted_with_empty_array_24( Type documentType )
+    public void Test_slice_selector_with_everything_omitted_with_empty_array_27( Type documentType )
     {
         const string selector = "$[:]";
         var document = TestHelper.Parse( documentType,
@@ -747,10 +848,10 @@ public class CtsSliceSelectorTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"negative step with empty array (25)" )]
+    [TestMethod( DisplayName = @"negative step with empty array (28)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_negative_step_with_empty_array_25( Type documentType )
+    public void Test_negative_step_with_empty_array_28( Type documentType )
     {
         const string selector = "$[::-1]";
         var document = TestHelper.Parse( documentType,
@@ -767,10 +868,10 @@ public class CtsSliceSelectorTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"maximal range with positive step (26)" )]
+    [TestMethod( DisplayName = @"maximal range with positive step (29)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_maximal_range_with_positive_step_26( Type documentType )
+    public void Test_maximal_range_with_positive_step_29( Type documentType )
     {
         const string selector = "$[0:10]";
         var document = TestHelper.Parse( documentType,
@@ -809,10 +910,10 @@ public class CtsSliceSelectorTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"maximal range with negative step (27)" )]
+    [TestMethod( DisplayName = @"maximal range with negative step (30)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_maximal_range_with_negative_step_27( Type documentType )
+    public void Test_maximal_range_with_negative_step_30( Type documentType )
     {
         const string selector = "$[9:0:-1]";
         var document = TestHelper.Parse( documentType,
@@ -850,10 +951,10 @@ public class CtsSliceSelectorTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"excessively large to value (28)" )]
+    [TestMethod( DisplayName = @"excessively large to value (31)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_excessively_large_to_value_28( Type documentType )
+    public void Test_excessively_large_to_value_31( Type documentType )
     {
         const string selector = "$[2:113667776004]";
         var document = TestHelper.Parse( documentType,
@@ -890,10 +991,10 @@ public class CtsSliceSelectorTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"excessively small from value (29)" )]
+    [TestMethod( DisplayName = @"excessively small from value (32)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_excessively_small_from_value_29( Type documentType )
+    public void Test_excessively_small_from_value_32( Type documentType )
     {
         const string selector = "$[-113667776004:1]";
         var document = TestHelper.Parse( documentType,
@@ -923,10 +1024,10 @@ public class CtsSliceSelectorTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"excessively large from value with negative step (30)" )]
+    [TestMethod( DisplayName = @"excessively large from value with negative step (33)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_excessively_large_from_value_with_negative_step_30( Type documentType )
+    public void Test_excessively_large_from_value_with_negative_step_33( Type documentType )
     {
         const string selector = "$[113667776004:0:-1]";
         var document = TestHelper.Parse( documentType,
@@ -964,10 +1065,10 @@ public class CtsSliceSelectorTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"excessively small to value with negative step (31)" )]
+    [TestMethod( DisplayName = @"excessively small to value with negative step (34)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_excessively_small_to_value_with_negative_step_31( Type documentType )
+    public void Test_excessively_small_to_value_with_negative_step_34( Type documentType )
     {
         const string selector = "$[3:-113667776004:-1]";
         var document = TestHelper.Parse( documentType,
@@ -1000,10 +1101,10 @@ public class CtsSliceSelectorTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"excessively large step (32)" )]
+    [TestMethod( DisplayName = @"excessively large step (35)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_excessively_large_step_32( Type documentType )
+    public void Test_excessively_large_step_35( Type documentType )
     {
         const string selector = "$[1:10:113667776004]";
         var document = TestHelper.Parse( documentType,
@@ -1033,10 +1134,10 @@ public class CtsSliceSelectorTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"excessively small step (33)" )]
+    [TestMethod( DisplayName = @"excessively small step (36)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_excessively_small_step_33( Type documentType )
+    public void Test_excessively_small_step_36( Type documentType )
     {
         const string selector = "$[-1:-10:-113667776004]";
         var document = TestHelper.Parse( documentType,
@@ -1066,70 +1167,518 @@ public class CtsSliceSelectorTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"overflowing to value (34)" )]
+    [TestMethod( DisplayName = @"start, min exact (37)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_overflowing_to_value_34( Type documentType )
+    public void Test_start__min_exact_37( Type documentType )
+    {
+        const string selector = "$[-9007199254740991::]";
+        var document = TestHelper.Parse( documentType,
+            """
+                []
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                []
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"start, max exact (38)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_start__max_exact_38( Type documentType )
+    {
+        const string selector = "$[9007199254740991::]";
+        var document = TestHelper.Parse( documentType,
+            """
+                []
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                []
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"start, min exact - 1 (39)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_start__min_exact___1_39( Type documentType )
+    {
+        const string selector = "$[-9007199254740992::]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"start, max exact + 1 (40)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_start__max_exact___1_40( Type documentType )
+    {
+        const string selector = "$[9007199254740992::]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"end, min exact (41)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_end__min_exact_41( Type documentType )
+    {
+        const string selector = "$[:-9007199254740991:]";
+        var document = TestHelper.Parse( documentType,
+            """
+                []
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                []
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"end, max exact (42)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_end__max_exact_42( Type documentType )
+    {
+        const string selector = "$[:9007199254740991:]";
+        var document = TestHelper.Parse( documentType,
+            """
+                []
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                []
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"end, min exact - 1 (43)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_end__min_exact___1_43( Type documentType )
+    {
+        const string selector = "$[:-9007199254740992:]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"end, max exact + 1 (44)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_end__max_exact___1_44( Type documentType )
+    {
+        const string selector = "$[:9007199254740992:]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"step, min exact (45)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_step__min_exact_45( Type documentType )
+    {
+        const string selector = "$[::-9007199254740991]";
+        var document = TestHelper.Parse( documentType,
+            """
+                []
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                []
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"step, max exact (46)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_step__max_exact_46( Type documentType )
+    {
+        const string selector = "$[::9007199254740991]";
+        var document = TestHelper.Parse( documentType,
+            """
+                []
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                []
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"step, min exact - 1 (47)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_step__min_exact___1_47( Type documentType )
+    {
+        const string selector = "$[::-9007199254740992]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"step, max exact + 1 (48)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_step__max_exact___1_48( Type documentType )
+    {
+        const string selector = "$[::9007199254740992]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"overflowing to value (49)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_overflowing_to_value_49( Type documentType )
     {
         const string selector = "$[2:231584178474632390847141970017375815706539969331281128078915168015826259279872]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"underflowing from value (35)" )]
+    [TestMethod( DisplayName = @"underflowing from value (50)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_underflowing_from_value_35( Type documentType )
+    public void Test_underflowing_from_value_50( Type documentType )
     {
         const string selector = "$[-231584178474632390847141970017375815706539969331281128078915168015826259279872:1]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"overflowing from value with negative step (36)" )]
+    [TestMethod( DisplayName = @"overflowing from value with negative step (51)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_overflowing_from_value_with_negative_step_36( Type documentType )
+    public void Test_overflowing_from_value_with_negative_step_51( Type documentType )
     {
         const string selector = "$[231584178474632390847141970017375815706539969331281128078915168015826259279872:0:-1]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"underflowing to value with negative step (37)" )]
+    [TestMethod( DisplayName = @"underflowing to value with negative step (52)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_underflowing_to_value_with_negative_step_37( Type documentType )
+    public void Test_underflowing_to_value_with_negative_step_52( Type documentType )
     {
         const string selector = "$[3:-231584178474632390847141970017375815706539969331281128078915168015826259279872:-1]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"overflowing step (38)" )]
+    [TestMethod( DisplayName = @"overflowing step (53)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_overflowing_step_38( Type documentType )
+    public void Test_overflowing_step_53( Type documentType )
     {
         const string selector = "$[1:10:231584178474632390847141970017375815706539969331281128078915168015826259279872]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"underflowing step (39)" )]
+    [TestMethod( DisplayName = @"underflowing step (54)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_underflowing_step_39( Type documentType )
+    public void Test_underflowing_step_54( Type documentType )
     {
         const string selector = "$[-1:-10:-231584178474632390847141970017375815706539969331281128078915168015826259279872]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"start, leading 0 (55)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_start__leading_0_55( Type documentType )
+    {
+        const string selector = "$[01::]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"start, decimal (56)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_start__decimal_56( Type documentType )
+    {
+        const string selector = "$[1.0::]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"start, plus (57)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_start__plus_57( Type documentType )
+    {
+        const string selector = "$[+1::]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"start, minus space (58)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_start__minus_space_58( Type documentType )
+    {
+        const string selector = "$[- 1::]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"start, -0 (59)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_start___0_59( Type documentType )
+    {
+        const string selector = "$[-0::]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"start, leading -0 (60)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_start__leading__0_60( Type documentType )
+    {
+        const string selector = "$[-01::]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"end, leading 0 (61)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_end__leading_0_61( Type documentType )
+    {
+        const string selector = "$[:01:]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"end, decimal (62)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_end__decimal_62( Type documentType )
+    {
+        const string selector = "$[:1.0:]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"end, plus (63)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_end__plus_63( Type documentType )
+    {
+        const string selector = "$[:+1:]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"end, minus space (64)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_end__minus_space_64( Type documentType )
+    {
+        const string selector = "$[:- 1:]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"end, -0 (65)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_end___0_65( Type documentType )
+    {
+        const string selector = "$[:-0:]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"end, leading -0 (66)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_end__leading__0_66( Type documentType )
+    {
+        const string selector = "$[:-01:]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"step, leading 0 (67)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_step__leading_0_67( Type documentType )
+    {
+        const string selector = "$[::01]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"step, decimal (68)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_step__decimal_68( Type documentType )
+    {
+        const string selector = "$[::1.0]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"step, plus (69)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_step__plus_69( Type documentType )
+    {
+        const string selector = "$[::+1]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"step, minus space (70)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_step__minus_space_70( Type documentType )
+    {
+        const string selector = "$[::- 1]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"step, -0 (71)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_step___0_71( Type documentType )
+    {
+        const string selector = "$[::-0]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"step, leading -0 (72)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_step__leading__0_72( Type documentType )
+    {
+        const string selector = "$[::-01]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"explicit start, omitted end and step (73)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_explicit_start__omitted_end_and_step_73( Type documentType )
+    {
+        const string selector = "$[9::]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  9
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"explicit start equal to length, omitted end and step (74)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_explicit_start_equal_to_length__omitted_end_and_step_74( Type documentType )
+    {
+        const string selector = "$[10::]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                []
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
     }
 }
 

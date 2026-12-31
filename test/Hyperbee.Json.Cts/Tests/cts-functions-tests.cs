@@ -155,7 +155,7 @@ public class CtsFunctionsTest
     public void Test_count__non_query_arg__number_4( Type documentType )
     {
         const string selector = "$[?count(1)>2]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
@@ -166,7 +166,7 @@ public class CtsFunctionsTest
     public void Test_count__non_query_arg__string_5( Type documentType )
     {
         const string selector = "$[?count('string')>2]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
@@ -177,7 +177,7 @@ public class CtsFunctionsTest
     public void Test_count__non_query_arg__true_6( Type documentType )
     {
         const string selector = "$[?count(true)>2]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
@@ -188,7 +188,7 @@ public class CtsFunctionsTest
     public void Test_count__non_query_arg__false_7( Type documentType )
     {
         const string selector = "$[?count(false)>2]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
@@ -199,7 +199,7 @@ public class CtsFunctionsTest
     public void Test_count__non_query_arg__null_8( Type documentType )
     {
         const string selector = "$[?count(null)>2]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
@@ -210,7 +210,7 @@ public class CtsFunctionsTest
     public void Test_count__result_must_be_compared_9( Type documentType )
     {
         const string selector = "$[?count(@..*)]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
@@ -221,7 +221,7 @@ public class CtsFunctionsTest
     public void Test_count__no_params_10( Type documentType )
     {
         const string selector = "$[?count()==1]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
@@ -232,7 +232,7 @@ public class CtsFunctionsTest
     public void Test_count__too_many_params_11( Type documentType )
     {
         const string selector = "$[?count(@.a,@.b)==1]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
@@ -302,10 +302,34 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"length, array data (14)" )]
+    [TestMethod( DisplayName = @"length, length counts a supplementary Unicode character once (14)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_length__array_data_14( Type documentType )
+    public void Test_length__length_counts_a_supplementary_Unicode_character_once_14( Type documentType )
+    {
+        const string selector = "$[?length(@) == 1]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  "😀"
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "😀"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"length, array data (15)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_length__array_data_15( Type documentType )
     {
         const string selector = "$[?length(@.a)>=2]";
         var document = TestHelper.Parse( documentType,
@@ -343,10 +367,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"length, missing data (15)" )]
+    [TestMethod( DisplayName = @"length, missing data (16)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_length__missing_data_15( Type documentType )
+    public void Test_length__missing_data_16( Type documentType )
     {
         const string selector = "$[?length(@.a)>=2]";
         var document = TestHelper.Parse( documentType,
@@ -367,10 +391,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"length, number arg (16)" )]
+    [TestMethod( DisplayName = @"length, number arg (17)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_length__number_arg_16( Type documentType )
+    public void Test_length__number_arg_17( Type documentType )
     {
         const string selector = "$[?length(1)>=2]";
         var document = TestHelper.Parse( documentType,
@@ -391,10 +415,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"length, true arg (17)" )]
+    [TestMethod( DisplayName = @"length, true arg (18)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_length__true_arg_17( Type documentType )
+    public void Test_length__true_arg_18( Type documentType )
     {
         const string selector = "$[?length(true)>=2]";
         var document = TestHelper.Parse( documentType,
@@ -415,10 +439,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"length, false arg (18)" )]
+    [TestMethod( DisplayName = @"length, false arg (19)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_length__false_arg_18( Type documentType )
+    public void Test_length__false_arg_19( Type documentType )
     {
         const string selector = "$[?length(false)>=2]";
         var document = TestHelper.Parse( documentType,
@@ -439,10 +463,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"length, null arg (19)" )]
+    [TestMethod( DisplayName = @"length, null arg (20)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_length__null_arg_19( Type documentType )
+    public void Test_length__null_arg_20( Type documentType )
     {
         const string selector = "$[?length(null)>=2]";
         var document = TestHelper.Parse( documentType,
@@ -463,54 +487,54 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"length, result must be compared (20)" )]
+    [TestMethod( DisplayName = @"length, result must be compared (21)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_length__result_must_be_compared_20( Type documentType )
+    public void Test_length__result_must_be_compared_21( Type documentType )
     {
         const string selector = "$[?length(@.a)]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"length, no params (21)" )]
+    [TestMethod( DisplayName = @"length, no params (22)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_length__no_params_21( Type documentType )
+    public void Test_length__no_params_22( Type documentType )
     {
         const string selector = "$[?length()==1]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"length, too many params (22)" )]
+    [TestMethod( DisplayName = @"length, too many params (23)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_length__too_many_params_22( Type documentType )
+    public void Test_length__too_many_params_23( Type documentType )
     {
         const string selector = "$[?length(@.a,@.b)==1]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"length, non-singular query arg (23)" )]
+    [TestMethod( DisplayName = @"length, non-singular query arg (24)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_length__non_singular_query_arg_23( Type documentType )
+    public void Test_length__non_singular_query_arg_24( Type documentType )
     {
         const string selector = "$[?length(@.*)<3]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"length, arg is a function expression (24)" )]
+    [TestMethod( DisplayName = @"length, arg is a function expression (25)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_length__arg_is_a_function_expression_24( Type documentType )
+    public void Test_length__arg_is_a_function_expression_25( Type documentType )
     {
         const string selector = "$.values[?length(@.a)==length(value($..c))]";
         var document = TestHelper.Parse( documentType,
@@ -541,10 +565,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"length, arg is special nothing (25)" )]
+    [TestMethod( DisplayName = @"length, arg is special nothing (26)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_length__arg_is_special_nothing_25( Type documentType )
+    public void Test_length__arg_is_special_nothing_26( Type documentType )
     {
         const string selector = "$[?length(value(@.a))>0]";
         var document = TestHelper.Parse( documentType,
@@ -575,10 +599,32 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, found match (26)" )]
+    [TestMethod( DisplayName = @"length, non-singular query arg, multiple index selectors (27)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__found_match_26( Type documentType )
+    public void Test_length__non_singular_query_arg__multiple_index_selectors_27( Type documentType )
+    {
+        const string selector = "$[?length(@[1, 2])<3]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"length, non-singular query arg, multiple name selectors (28)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_length__non_singular_query_arg__multiple_name_selectors_28( Type documentType )
+    {
+        const string selector = "$[?length(@['a', 'b'])<3]";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"match, found match (29)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_match__found_match_29( Type documentType )
     {
         const string selector = "$[?match(@.a, 'a.*')]";
         var document = TestHelper.Parse( documentType,
@@ -603,10 +649,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, double quotes (27)" )]
+    [TestMethod( DisplayName = @"match, double quotes (30)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__double_quotes_27( Type documentType )
+    public void Test_match__double_quotes_30( Type documentType )
     {
         const string selector = "$[?match(@.a, \"a.*\")]";
         var document = TestHelper.Parse( documentType,
@@ -631,10 +677,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, regex from the document (28)" )]
+    [TestMethod( DisplayName = @"match, regex from the document (31)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__regex_from_the_document_28( Type documentType )
+    public void Test_match__regex_from_the_document_31( Type documentType )
     {
         const string selector = "$.values[?match(@, $.regex)]";
         var document = TestHelper.Parse( documentType,
@@ -666,10 +712,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, don't select match (29)" )]
+    [TestMethod( DisplayName = @"match, don't select match (32)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__don_t_select_match_29( Type documentType )
+    public void Test_match__don_t_select_match_32( Type documentType )
     {
         const string selector = "$[?!match(@.a, 'a.*')]";
         var document = TestHelper.Parse( documentType,
@@ -690,10 +736,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, not a match (30)" )]
+    [TestMethod( DisplayName = @"match, not a match (33)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__not_a_match_30( Type documentType )
+    public void Test_match__not_a_match_33( Type documentType )
     {
         const string selector = "$[?match(@.a, 'a.*')]";
         var document = TestHelper.Parse( documentType,
@@ -714,10 +760,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, select non-match (31)" )]
+    [TestMethod( DisplayName = @"match, select non-match (34)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__select_non_match_31( Type documentType )
+    public void Test_match__select_non_match_34( Type documentType )
     {
         const string selector = "$[?!match(@.a, 'a.*')]";
         var document = TestHelper.Parse( documentType,
@@ -742,10 +788,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, non-string first arg (32)" )]
+    [TestMethod( DisplayName = @"match, non-string first arg (35)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__non_string_first_arg_32( Type documentType )
+    public void Test_match__non_string_first_arg_35( Type documentType )
     {
         const string selector = "$[?match(1, 'a.*')]";
         var document = TestHelper.Parse( documentType,
@@ -766,10 +812,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, non-string second arg (33)" )]
+    [TestMethod( DisplayName = @"match, non-string second arg (36)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__non_string_second_arg_33( Type documentType )
+    public void Test_match__non_string_second_arg_36( Type documentType )
     {
         const string selector = "$[?match(@.a, 1)]";
         var document = TestHelper.Parse( documentType,
@@ -790,10 +836,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, filter, match function, unicode char class, uppercase (34)" )]
+    [TestMethod( DisplayName = @"match, filter, match function, unicode char class, uppercase (37)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__filter__match_function__unicode_char_class__uppercase_34( Type documentType )
+    public void Test_match__filter__match_function__unicode_char_class__uppercase_37( Type documentType )
     {
         const string selector = "$[?match(@, '\\\\p{Lu}')]";
         var document = TestHelper.Parse( documentType,
@@ -820,10 +866,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, filter, match function, unicode char class negated, uppercase (35)" )]
+    [TestMethod( DisplayName = @"match, filter, match function, unicode char class negated, uppercase (38)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__filter__match_function__unicode_char_class_negated__uppercase_35( Type documentType )
+    public void Test_match__filter__match_function__unicode_char_class_negated__uppercase_38( Type documentType )
     {
         const string selector = "$[?match(@, '\\\\P{Lu}')]";
         var document = TestHelper.Parse( documentType,
@@ -850,10 +896,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, filter, match function, unicode, surrogate pair (36)" )]
+    [TestMethod( DisplayName = @"match, filter, match function, unicode, surrogate pair (39)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__filter__match_function__unicode__surrogate_pair_36( Type documentType )
+    public void Test_match__filter__match_function__unicode__surrogate_pair_39( Type documentType )
     {
         const string selector = "$[?match(@, 'a.b')]";
         var document = TestHelper.Parse( documentType,
@@ -879,10 +925,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, dot matcher on \u2028 (37)" )]
+    [TestMethod( DisplayName = @"match, dot matcher on \u2028 (40)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__dot_matcher_on__u2028_37( Type documentType )
+    public void Test_match__dot_matcher_on__u2028_40( Type documentType )
     {
         const string selector = "$[?match(@, '.')]";
         var document = TestHelper.Parse( documentType,
@@ -908,10 +954,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, dot matcher on \u2029 (38)" )]
+    [TestMethod( DisplayName = @"match, dot matcher on \u2029 (41)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__dot_matcher_on__u2029_38( Type documentType )
+    public void Test_match__dot_matcher_on__u2029_41( Type documentType )
     {
         const string selector = "$[?match(@, '.')]";
         var document = TestHelper.Parse( documentType,
@@ -937,43 +983,54 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, result cannot be compared (39)" )]
+    [TestMethod( DisplayName = @"match, result cannot be compared (42)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__result_cannot_be_compared_39( Type documentType )
+    public void Test_match__result_cannot_be_compared_42( Type documentType )
     {
         const string selector = "$[?match(@.a, 'a.*')==true]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"match, too few params (40)" )]
+    [TestMethod( DisplayName = @"match, too few params (43)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__too_few_params_40( Type documentType )
+    public void Test_match__too_few_params_43( Type documentType )
     {
         const string selector = "$[?match(@.a)==1]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"match, too many params (41)" )]
+    [TestMethod( DisplayName = @"match, too many params (44)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__too_many_params_41( Type documentType )
+    public void Test_match__too_many_params_44( Type documentType )
     {
         const string selector = "$[?match(@.a,@.b,@.c)==1]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"match, arg is a function expression (42)" )]
+    [TestMethod( DisplayName = @"match, missing closing parenthesis (45)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__arg_is_a_function_expression_42( Type documentType )
+    public void Test_match__missing_closing_parenthesis_45( Type documentType )
+    {
+        const string selector = "$[?match(@.a, 'a.*']";
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
+
+        AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
+    }
+
+    [TestMethod( DisplayName = @"match, arg is a function expression (46)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_match__arg_is_a_function_expression_46( Type documentType )
     {
         const string selector = "$.values[?match(@.a, value($..['regex']))]";
         var document = TestHelper.Parse( documentType,
@@ -1004,10 +1061,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, dot in character class (43)" )]
+    [TestMethod( DisplayName = @"match, dot in character class (47)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__dot_in_character_class_43( Type documentType )
+    public void Test_match__dot_in_character_class_47( Type documentType )
     {
         const string selector = "$[?match(@, 'a[.b]c')]";
         var document = TestHelper.Parse( documentType,
@@ -1031,10 +1088,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, escaped dot (44)" )]
+    [TestMethod( DisplayName = @"match, escaped dot (48)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__escaped_dot_44( Type documentType )
+    public void Test_match__escaped_dot_48( Type documentType )
     {
         const string selector = "$[?match(@, 'a\\\\.c')]";
         var document = TestHelper.Parse( documentType,
@@ -1057,10 +1114,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, escaped backslash before dot (45)" )]
+    [TestMethod( DisplayName = @"match, escaped backslash before dot (49)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__escaped_backslash_before_dot_45( Type documentType )
+    public void Test_match__escaped_backslash_before_dot_49( Type documentType )
     {
         const string selector = "$[?match(@, 'a\\\\\\\\.c')]";
         var document = TestHelper.Parse( documentType,
@@ -1084,10 +1141,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, escaped left square bracket (46)" )]
+    [TestMethod( DisplayName = @"match, escaped left square bracket (50)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__escaped_left_square_bracket_46( Type documentType )
+    public void Test_match__escaped_left_square_bracket_50( Type documentType )
     {
         const string selector = "$[?match(@, 'a\\\\[.c')]";
         var document = TestHelper.Parse( documentType,
@@ -1110,10 +1167,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, escaped right square bracket (47)" )]
+    [TestMethod( DisplayName = @"match, escaped right square bracket (51)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__escaped_right_square_bracket_47( Type documentType )
+    public void Test_match__escaped_right_square_bracket_51( Type documentType )
     {
         const string selector = "$[?match(@, 'a[\\\\].]c')]";
         var document = TestHelper.Parse( documentType,
@@ -1138,26 +1195,48 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, explicit caret (48)" )]
+    [TestMethod( DisplayName = @"match, anchored at the start (52)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__explicit_caret_48( Type documentType )
+    public void Test_match__anchored_at_the_start_52( Type documentType )
     {
-        const string selector = "$[?match(@, '^ab.*')]";
+        const string selector = "$[?match(@, 'bc')]";
         var document = TestHelper.Parse( documentType,
             """
                 [
                   "abc",
-                  "axc",
-                  "ab",
-                  "xab"
+                  "bc"
                 ]
             """ );
         var results = document.Select( selector );
         var expect = TestHelper.Parse( documentType,
             """
                 [
+                  "bc"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"match, anchored at the end (53)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_match__anchored_at_the_end_53( Type documentType )
+    {
+        const string selector = "$[?match(@, 'ab')]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
                   "abc",
+                  "ab"
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
                   "ab"
                 ]
             """ ).Root;
@@ -1166,10 +1245,179 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"match, explicit dollar (49)" )]
+    [TestMethod( DisplayName = @"match, not matched before a trailing newline (54)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_match__explicit_dollar_49( Type documentType )
+    public void Test_match__not_matched_before_a_trailing_newline_54( Type documentType )
+    {
+        const string selector = "$[?match(@, 'ab')]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  "ab\n",
+                  "ab"
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "ab"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"match, alternation (55)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_match__alternation_55( Type documentType )
+    {
+        const string selector = "$[?match(@, 'ab|cd')]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  "ab",
+                  "cd",
+                  "ac",
+                  "abcd"
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "ab",
+                  "cd"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"match, alternation, anchored at the start (56)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_match__alternation__anchored_at_the_start_56( Type documentType )
+    {
+        const string selector = "$[?match(@, 'ab|cd')]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  "xcd",
+                  "ab"
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "ab"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"match, alternation, anchored at the end (57)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_match__alternation__anchored_at_the_end_57( Type documentType )
+    {
+        const string selector = "$[?match(@, 'ab|cd')]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  "abx",
+                  "cd"
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "cd"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"match, single-char escapes in character class (58)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_match__single_char_escapes_in_character_class_58( Type documentType )
+    {
+        const string selector = "$[?match(@, '[\\\\n\\\\r\\\\t\\\\-\\\\^]')]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  "\n",
+                  "\r",
+                  "\t",
+                  "-",
+                  "^",
+                  "n",
+                  "r",
+                  "t",
+                  "\\"
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "\n",
+                  "\r",
+                  "\t",
+                  "-",
+                  "^"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"match, caret is an ordinary character (59)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_match__caret_is_an_ordinary_character_59( Type documentType )
+    {
+        const string selector = "$[?match(@, '^ab.*')]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  "abc",
+                  "axc",
+                  "ab",
+                  "xab",
+                  "^abc",
+                  "^ab"
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "^abc",
+                  "^ab"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"match, dollar is an ordinary character (60)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_match__dollar_is_an_ordinary_character_60( Type documentType )
     {
         const string selector = "$[?match(@, '.*bc$')]";
         var document = TestHelper.Parse( documentType,
@@ -1178,14 +1426,17 @@ public class CtsFunctionsTest
                   "abc",
                   "axc",
                   "ab",
-                  "abcx"
+                  "abcx",
+                  "abc$",
+                  "xbc$"
                 ]
             """ );
         var results = document.Select( selector );
         var expect = TestHelper.Parse( documentType,
             """
                 [
-                  "abc"
+                  "abc$",
+                  "xbc$"
                 ]
             """ ).Root;
 
@@ -1193,10 +1444,62 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, at the end (50)" )]
+    [TestMethod( DisplayName = @"match, caret in the middle (61)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__at_the_end_50( Type documentType )
+    public void Test_match__caret_in_the_middle_61( Type documentType )
+    {
+        const string selector = "$[?match(@, 'a^b')]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  "a^b",
+                  "ab",
+                  "b"
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "a^b"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"match, dollar in the middle (62)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_match__dollar_in_the_middle_62( Type documentType )
+    {
+        const string selector = "$[?match(@, 'a$b')]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  "a$b",
+                  "ab",
+                  "a"
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "a$b"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"search, at the end (63)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_search__at_the_end_63( Type documentType )
     {
         const string selector = "$[?search(@.a, 'a.*')]";
         var document = TestHelper.Parse( documentType,
@@ -1221,10 +1524,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, double quotes (51)" )]
+    [TestMethod( DisplayName = @"search, double quotes (64)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__double_quotes_51( Type documentType )
+    public void Test_search__double_quotes_64( Type documentType )
     {
         const string selector = "$[?search(@.a, \"a.*\")]";
         var document = TestHelper.Parse( documentType,
@@ -1249,10 +1552,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, at the start (52)" )]
+    [TestMethod( DisplayName = @"search, at the start (65)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__at_the_start_52( Type documentType )
+    public void Test_search__at_the_start_65( Type documentType )
     {
         const string selector = "$[?search(@.a, 'a.*')]";
         var document = TestHelper.Parse( documentType,
@@ -1277,10 +1580,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, in the middle (53)" )]
+    [TestMethod( DisplayName = @"search, in the middle (66)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__in_the_middle_53( Type documentType )
+    public void Test_search__in_the_middle_66( Type documentType )
     {
         const string selector = "$[?search(@.a, 'a.*')]";
         var document = TestHelper.Parse( documentType,
@@ -1305,10 +1608,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, regex from the document (54)" )]
+    [TestMethod( DisplayName = @"search, regex from the document (67)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__regex_from_the_document_54( Type documentType )
+    public void Test_search__regex_from_the_document_67( Type documentType )
     {
         const string selector = "$.values[?search(@, $.regex)]";
         var document = TestHelper.Parse( documentType,
@@ -1342,10 +1645,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, don't select match (55)" )]
+    [TestMethod( DisplayName = @"search, don't select match (68)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__don_t_select_match_55( Type documentType )
+    public void Test_search__don_t_select_match_68( Type documentType )
     {
         const string selector = "$[?!search(@.a, 'a.*')]";
         var document = TestHelper.Parse( documentType,
@@ -1366,10 +1669,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, not a match (56)" )]
+    [TestMethod( DisplayName = @"search, not a match (69)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__not_a_match_56( Type documentType )
+    public void Test_search__not_a_match_69( Type documentType )
     {
         const string selector = "$[?search(@.a, 'a.*')]";
         var document = TestHelper.Parse( documentType,
@@ -1390,10 +1693,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, select non-match (57)" )]
+    [TestMethod( DisplayName = @"search, select non-match (70)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__select_non_match_57( Type documentType )
+    public void Test_search__select_non_match_70( Type documentType )
     {
         const string selector = "$[?!search(@.a, 'a.*')]";
         var document = TestHelper.Parse( documentType,
@@ -1418,10 +1721,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, non-string first arg (58)" )]
+    [TestMethod( DisplayName = @"search, non-string first arg (71)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__non_string_first_arg_58( Type documentType )
+    public void Test_search__non_string_first_arg_71( Type documentType )
     {
         const string selector = "$[?search(1, 'a.*')]";
         var document = TestHelper.Parse( documentType,
@@ -1442,10 +1745,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, non-string second arg (59)" )]
+    [TestMethod( DisplayName = @"search, non-string second arg (72)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__non_string_second_arg_59( Type documentType )
+    public void Test_search__non_string_second_arg_72( Type documentType )
     {
         const string selector = "$[?search(@.a, 1)]";
         var document = TestHelper.Parse( documentType,
@@ -1466,10 +1769,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, filter, search function, unicode char class, uppercase (60)" )]
+    [TestMethod( DisplayName = @"search, filter, search function, unicode char class, uppercase (73)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__filter__search_function__unicode_char_class__uppercase_60( Type documentType )
+    public void Test_search__filter__search_function__unicode_char_class__uppercase_73( Type documentType )
     {
         const string selector = "$[?search(@, '\\\\p{Lu}')]";
         var document = TestHelper.Parse( documentType,
@@ -1497,10 +1800,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, filter, search function, unicode char class negated, uppercase (61)" )]
+    [TestMethod( DisplayName = @"search, filter, search function, unicode char class negated, uppercase (74)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__filter__search_function__unicode_char_class_negated__uppercase_61( Type documentType )
+    public void Test_search__filter__search_function__unicode_char_class_negated__uppercase_74( Type documentType )
     {
         const string selector = "$[?search(@, '\\\\P{Lu}')]";
         var document = TestHelper.Parse( documentType,
@@ -1527,10 +1830,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, filter, search function, unicode, surrogate pair (62)" )]
+    [TestMethod( DisplayName = @"search, filter, search function, unicode, surrogate pair (75)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__filter__search_function__unicode__surrogate_pair_62( Type documentType )
+    public void Test_search__filter__search_function__unicode__surrogate_pair_75( Type documentType )
     {
         const string selector = "$[?search(@, 'a.b')]";
         var document = TestHelper.Parse( documentType,
@@ -1556,10 +1859,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, dot matcher on \u2028 (63)" )]
+    [TestMethod( DisplayName = @"search, dot matcher on \u2028 (76)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__dot_matcher_on__u2028_63( Type documentType )
+    public void Test_search__dot_matcher_on__u2028_76( Type documentType )
     {
         const string selector = "$[?search(@, '.')]";
         var document = TestHelper.Parse( documentType,
@@ -1587,10 +1890,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, dot matcher on \u2029 (64)" )]
+    [TestMethod( DisplayName = @"search, dot matcher on \u2029 (77)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__dot_matcher_on__u2029_64( Type documentType )
+    public void Test_search__dot_matcher_on__u2029_77( Type documentType )
     {
         const string selector = "$[?search(@, '.')]";
         var document = TestHelper.Parse( documentType,
@@ -1618,43 +1921,43 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, result cannot be compared (65)" )]
+    [TestMethod( DisplayName = @"search, result cannot be compared (78)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__result_cannot_be_compared_65( Type documentType )
+    public void Test_search__result_cannot_be_compared_78( Type documentType )
     {
         const string selector = "$[?search(@.a, 'a.*')==true]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"search, too few params (66)" )]
+    [TestMethod( DisplayName = @"search, too few params (79)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__too_few_params_66( Type documentType )
+    public void Test_search__too_few_params_79( Type documentType )
     {
         const string selector = "$[?search(@.a)]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"search, too many params (67)" )]
+    [TestMethod( DisplayName = @"search, too many params (80)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__too_many_params_67( Type documentType )
+    public void Test_search__too_many_params_80( Type documentType )
     {
         const string selector = "$[?search(@.a,@.b,@.c)]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"search, arg is a function expression (68)" )]
+    [TestMethod( DisplayName = @"search, arg is a function expression (81)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__arg_is_a_function_expression_68( Type documentType )
+    public void Test_search__arg_is_a_function_expression_81( Type documentType )
     {
         const string selector = "$.values[?search(@, value($..['regex']))]";
         var document = TestHelper.Parse( documentType,
@@ -1688,10 +1991,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, dot in character class (69)" )]
+    [TestMethod( DisplayName = @"search, dot in character class (82)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__dot_in_character_class_69( Type documentType )
+    public void Test_search__dot_in_character_class_82( Type documentType )
     {
         const string selector = "$[?search(@, 'a[.b]c')]";
         var document = TestHelper.Parse( documentType,
@@ -1715,10 +2018,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, escaped dot (70)" )]
+    [TestMethod( DisplayName = @"search, escaped dot (83)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__escaped_dot_70( Type documentType )
+    public void Test_search__escaped_dot_83( Type documentType )
     {
         const string selector = "$[?search(@, 'a\\\\.c')]";
         var document = TestHelper.Parse( documentType,
@@ -1741,10 +2044,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, escaped backslash before dot (71)" )]
+    [TestMethod( DisplayName = @"search, escaped backslash before dot (84)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__escaped_backslash_before_dot_71( Type documentType )
+    public void Test_search__escaped_backslash_before_dot_84( Type documentType )
     {
         const string selector = "$[?search(@, 'a\\\\\\\\.c')]";
         var document = TestHelper.Parse( documentType,
@@ -1768,10 +2071,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, escaped left square bracket (72)" )]
+    [TestMethod( DisplayName = @"search, escaped left square bracket (85)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__escaped_left_square_bracket_72( Type documentType )
+    public void Test_search__escaped_left_square_bracket_85( Type documentType )
     {
         const string selector = "$[?search(@, 'a\\\\[.c')]";
         var document = TestHelper.Parse( documentType,
@@ -1794,10 +2097,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"search, escaped right square bracket (73)" )]
+    [TestMethod( DisplayName = @"search, escaped right square bracket (86)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_search__escaped_right_square_bracket_73( Type documentType )
+    public void Test_search__escaped_right_square_bracket_86( Type documentType )
     {
         const string selector = "$[?search(@, 'a[\\\\].]c')]";
         var document = TestHelper.Parse( documentType,
@@ -1822,10 +2125,123 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"value, single-value nodelist (74)" )]
+    [TestMethod( DisplayName = @"search, caret is an ordinary character (87)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_value__single_value_nodelist_74( Type documentType )
+    public void Test_search__caret_is_an_ordinary_character_87( Type documentType )
+    {
+        const string selector = "$[?search(@, '^b')]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  "abc",
+                  "bc",
+                  "a^bc"
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "a^bc"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"search, dollar is an ordinary character (88)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_search__dollar_is_an_ordinary_character_88( Type documentType )
+    {
+        const string selector = "$[?search(@, 'b$')]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  "ab",
+                  "ab$c",
+                  "b"
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "ab$c"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"search, alternation (89)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_search__alternation_89( Type documentType )
+    {
+        const string selector = "$[?search(@, 'ab|cd')]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  "xabx",
+                  "xcdx",
+                  "xacx"
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "xabx",
+                  "xcdx"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"search, single-char escapes in character class (90)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_search__single_char_escapes_in_character_class_90( Type documentType )
+    {
+        const string selector = "$[?search(@, '[\\\\n\\\\r\\\\t\\\\-\\\\^]')]";
+        var document = TestHelper.Parse( documentType,
+            """
+                [
+                  "a\nb",
+                  "a\rb",
+                  "a\tb",
+                  "a-b",
+                  "a^b",
+                  "anrtb",
+                  "a\\b"
+                ]
+            """ );
+        var results = document.Select( selector );
+        var expect = TestHelper.Parse( documentType,
+            """
+                [
+                  "a\nb",
+                  "a\rb",
+                  "a\tb",
+                  "a-b",
+                  "a^b"
+                ]
+            """ ).Root;
+
+        var match = TestHelper.MatchOne( documentType, results, expect );
+        Assert.IsTrue( match );
+    }
+
+    [TestMethod( DisplayName = @"value, single-value nodelist (91)" )]
+    [DataRow( typeof( JsonNode ) )]
+    [DataRow( typeof( JsonElement ) )]
+    public void Test_value__single_value_nodelist_91( Type documentType )
     {
         const string selector = "$[?value(@.*)==4]";
         var document = TestHelper.Parse( documentType,
@@ -1863,10 +2279,10 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"value, multi-value nodelist (75)" )]
+    [TestMethod( DisplayName = @"value, multi-value nodelist (92)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_value__multi_value_nodelist_75( Type documentType )
+    public void Test_value__multi_value_nodelist_92( Type documentType )
     {
         const string selector = "$[?value(@.*)==4]";
         var document = TestHelper.Parse( documentType,
@@ -1892,35 +2308,35 @@ public class CtsFunctionsTest
         Assert.IsTrue( match );
     }
 
-    [TestMethod( DisplayName = @"value, too few params (76)" )]
+    [TestMethod( DisplayName = @"value, too few params (93)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_value__too_few_params_76( Type documentType )
+    public void Test_value__too_few_params_93( Type documentType )
     {
         const string selector = "$[?value()==4]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"value, too many params (77)" )]
+    [TestMethod( DisplayName = @"value, too many params (94)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_value__too_many_params_77( Type documentType )
+    public void Test_value__too_many_params_94( Type documentType )
     {
         const string selector = "$[?value(@.a,@.b)==4]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }
 
-    [TestMethod( DisplayName = @"value, result must be compared (78)" )]
+    [TestMethod( DisplayName = @"value, result must be compared (95)" )]
     [DataRow( typeof( JsonNode ) )]
     [DataRow( typeof( JsonElement ) )]
-    public void Test_value__result_must_be_compared_78( Type documentType )
+    public void Test_value__result_must_be_compared_95( Type documentType )
     {
         const string selector = "$[?value(@.a)]";
-        var document = TestHelper.Parse( documentType, "[0]" ); // Empty node
+        var document = TestHelper.Parse( documentType, "[]" ); // the error must not depend on the document
 
         AssertExtensions.ThrowsAny<NotSupportedException, ArgumentException>( () => { _ = document.Select( selector ).ToArray(); } );
     }

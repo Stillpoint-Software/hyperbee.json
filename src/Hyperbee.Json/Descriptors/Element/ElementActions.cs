@@ -130,7 +130,7 @@ internal class ElementActions : INodeActions<JsonElement>, IChildReader<JsonElem
         return [];
     }
 
-    public void PushChildren( ref NodeStack<JsonElement> stack, in JsonElement value, JsonSegment segment, NodeFlags flags, bool complexTypesOnly, bool keys )
+    public void PushChildren( ref NodeStack<JsonElement> stack, in JsonElement value, JsonSegment segment, bool complexTypesOnly, bool keys )
     {
         var start = stack.Count;
         var parent = keys ? value : default;
@@ -146,7 +146,7 @@ internal class ElementActions : INodeActions<JsonElement>, IChildReader<JsonElem
 
                     foreach ( var child in value.EnumerateArray() )
                     {
-                        children[^(index + 1)] = new NodeArgs<JsonElement>( parent, child, keys ? IndexHelper.GetIndexString( index ) : null, segment, flags );
+                        children[^(index + 1)] = new NodeArgs<JsonElement>( parent, child, keys ? IndexHelper.GetIndexString( index ) : null, segment );
                         index++;
                     }
 
@@ -160,7 +160,7 @@ internal class ElementActions : INodeActions<JsonElement>, IChildReader<JsonElem
                     var children = stack.PushSpan( index );
 
                     foreach ( var property in value.EnumerateObject() )
-                        children[--index] = new NodeArgs<JsonElement>( parent, property.Value, keys ? property.Name : null, segment, flags );
+                        children[--index] = new NodeArgs<JsonElement>( parent, property.Value, keys ? property.Name : null, segment );
 
                     return;
                 }
@@ -176,7 +176,7 @@ internal class ElementActions : INodeActions<JsonElement>, IChildReader<JsonElem
                     foreach ( var child in value.EnumerateArray() )
                     {
                         if ( !complexTypesOnly || child.ValueKind is JsonValueKind.Array or JsonValueKind.Object )
-                            stack.Push( parent, child, keys ? IndexHelper.GetIndexString( index ) : null, segment, flags );
+                            stack.Push( parent, child, keys ? IndexHelper.GetIndexString( index ) : null, segment );
 
                         index++;
                     }
@@ -191,7 +191,7 @@ internal class ElementActions : INodeActions<JsonElement>, IChildReader<JsonElem
                         var child = property.Value;
 
                         if ( !complexTypesOnly || child.ValueKind is JsonValueKind.Array or JsonValueKind.Object )
-                            stack.Push( parent, child, keys ? property.Name : null, segment, flags );
+                            stack.Push( parent, child, keys ? property.Name : null, segment );
                     }
 
                     break;
@@ -225,7 +225,7 @@ internal class ElementActions : INodeActions<JsonElement>, IChildReader<JsonElem
         {
             if ( index == next )
             {
-                items[(index - start) / step] = new NodeArgs<JsonElement>( parent, child, keys ? IndexHelper.GetIndexString( index ) : null, segment, NodeFlags.Default );
+                items[(index - start) / step] = new NodeArgs<JsonElement>( parent, child, keys ? IndexHelper.GetIndexString( index ) : null, segment );
 
                 if ( --count == 0 )
                     break;

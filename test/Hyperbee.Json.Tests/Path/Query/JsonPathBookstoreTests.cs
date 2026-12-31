@@ -142,8 +142,8 @@ public class JsonPathBookstoreTests : JsonTestBase
     }
 
     [TestMethod]
-    [DataRow( "$..book['category','author']", typeof( JsonDocument ) )]
-    [DataRow( "$..book['category','author']", typeof( JsonNode ) )]
+    [DataRow( "$..book[*]['category','author']", typeof( JsonDocument ) )]
+    [DataRow( "$..book[*]['category','author']", typeof( JsonNode ) )]
     public void TheCategoriesAndAuthorsOfAllBooks( string query, Type sourceType )
     {
         var source = GetDocumentAdapter( sourceType );
@@ -151,12 +151,12 @@ public class JsonPathBookstoreTests : JsonTestBase
         var expected = new[]
         {
             source.FromJsonPathPointer( "$.store.book[0].category" ),
-            source.FromJsonPathPointer( "$.store.book[1].category" ),
-            source.FromJsonPathPointer( "$.store.book[2].category" ),
-            source.FromJsonPathPointer( "$.store.book[3].category" ),
             source.FromJsonPathPointer( "$.store.book[0].author" ),
+            source.FromJsonPathPointer( "$.store.book[1].category" ),
             source.FromJsonPathPointer( "$.store.book[1].author" ),
+            source.FromJsonPathPointer( "$.store.book[2].category" ),
             source.FromJsonPathPointer( "$.store.book[2].author" ),
+            source.FromJsonPathPointer( "$.store.book[3].category" ),
             source.FromJsonPathPointer( "$.store.book[3].author" )
         };
 

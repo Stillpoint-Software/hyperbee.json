@@ -40,7 +40,7 @@ public class NodeTypeComparerTests : JsonTestBase
     [DataRow( true, true, true )]
     [DataRow( false, false, true )]
     [DataRow( false, true, false )]
-    [DataRow( true, false, true )]
+    [DataRow( true, false, false )] // booleans have no order
     [DataRow( "hello", "hello", true )]
     [DataRow( 10F, 10F, true )]
     [DataRow( 14F, 10F, true )]

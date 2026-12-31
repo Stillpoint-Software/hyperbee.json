@@ -28,9 +28,10 @@ Hyperbee.Json follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), a
 when the RFC is unopinionated. When the RFC is unopinionated, and where the consensus is ambiguous or not aligned with our 
 performance and usability goals, we may deviate. Our goal is to provide a robust and performant library while strengthening our alignment with the RFC and the community.
 
-It passes 700 of the 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite)
-as of 2026-12-29, for both `JsonElement` and `JsonNode`. In 39 of the other cases it accepts a query that the RFC forbids. The other 14
-cover regular expressions in `match` and `search`, characters outside the Basic Multilingual Plane, and array indexes beyond 32 bits.
+It passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite)
+as of 2026-12-31, for both `JsonElement` and `JsonNode`. An invalid query is rejected with a message that gives the position of the error.
+
+Upgrading from 3.x? See [Upgrading to 4.0](upgrading.md) for the queries that changed.
 
 ## Usage
 

@@ -7,7 +7,7 @@ using Hyperbee.Json.Path.Filters.Values;
 
 namespace Hyperbee.Json.Descriptors.Node.Functions;
 
-public class LengthNodeFunction() : ExtensionFunction( LengthMethod, CompareConstraint.MustCompare | CompareConstraint.ExpectNormalized )
+public class LengthNodeFunction() : ExtensionFunction( LengthMethod, CompareConstraint.MustCompare | CompareConstraint.ExpectNormalized, BuiltInFunction.Length )
 {
     public const string Name = "length";
     private static readonly MethodInfo LengthMethod = GetMethod<LengthNodeFunction>( nameof( Length ) );

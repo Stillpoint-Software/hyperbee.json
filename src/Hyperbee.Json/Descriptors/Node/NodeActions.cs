@@ -127,7 +127,7 @@ internal class NodeActions : INodeActions<JsonNode>, IChildReader<JsonNode>
         return [];
     }
 
-    public void PushChildren( ref NodeStack<JsonNode> stack, in JsonNode value, JsonSegment segment, NodeFlags flags, bool complexTypesOnly, bool keys )
+    public void PushChildren( ref NodeStack<JsonNode> stack, in JsonNode value, JsonSegment segment, bool complexTypesOnly, bool keys )
     {
         var parent = keys ? value : null;
 
@@ -140,7 +140,7 @@ internal class NodeActions : INodeActions<JsonNode>, IChildReader<JsonNode>
                         var child = jsonArray[index];
 
                         if ( !complexTypesOnly || child is JsonArray or JsonObject )
-                            stack.Push( parent, child, keys ? IndexHelper.GetIndexString( index ) : null, segment, flags );
+                            stack.Push( parent, child, keys ? IndexHelper.GetIndexString( index ) : null, segment );
                     }
 
                     break;
@@ -154,7 +154,7 @@ internal class NodeActions : INodeActions<JsonNode>, IChildReader<JsonNode>
                         var (key, child) = jsonObject.GetAt( index );
 
                         if ( !complexTypesOnly || child is JsonArray or JsonObject )
-                            stack.Push( parent, child, keys ? key : null, segment, flags );
+                            stack.Push( parent, child, keys ? key : null, segment );
                     }
 #else
                     var start = stack.Count;
@@ -162,7 +162,7 @@ internal class NodeActions : INodeActions<JsonNode>, IChildReader<JsonNode>
                     foreach ( var (key, child) in jsonObject )
                     {
                         if ( !complexTypesOnly || child is JsonArray or JsonObject )
-                            stack.Push( parent, child, keys ? key : null, segment, flags );
+                            stack.Push( parent, child, keys ? key : null, segment );
                     }
 
                     stack.GetSpan( start ).Reverse();

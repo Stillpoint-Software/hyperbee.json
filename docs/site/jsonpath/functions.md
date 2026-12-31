@@ -13,10 +13,13 @@ JsonPath expressions support basic method calls.
 | Method     | Description                                            | Example                                                
 |------------|--------------------------------------------------------|------------------------------------------------
 | `length()` | Returns the length of an array or string.              | `$.store.book[?(length(@.title) > 5)]`                
-| `count()`  | Returns the count of matching elements.                | `$.store.book[?(count(@.authors) > 1)]`               
-| `match()`  | Returns true if a string matches a regular expression. | `$.store.book[?(match(@.title,'.*Century.*'))]`   
-| `search()` | Searches for a string within another string.           | `$.store.book[?(search(@.title,'Sword'))]`             
-| `value()`  | Accesses the value of a key in the current object.     | `$.store.book[?(value(@.price) < 10)]`                
+| `count()`  | Returns the count of matching elements.                | `$.store.book[?(count(@.authors[*]) > 1)]`            
+| `match()`  | Returns true if a whole string matches a regular expression. | `$.store.book[?(match(@.title,'.*Century.*'))]`   
+| `search()` | Returns true if part of a string matches a regular expression. | `$.store.book[?(search(@.title,'Sword'))]`             
+| `value()`  | Returns the value of a query that selects one node.    | `$.store.book[?(value(@.price) < 10)]`                
+
+`match()` and `search()` use [I-Regexp](https://www.rfc-editor.org/rfc/rfc9485.html) patterns, which have no anchors: `^` and `$` are ordinary 
+characters. `match()` always covers the whole string, so `match(@.title, 'Sword.*')` finds the titles that start with "Sword".
 
 ## JSONPath Extensions Functions
 

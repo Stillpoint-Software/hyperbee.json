@@ -164,7 +164,8 @@ public static class JsonPath<TNode>
             switch ( _state )
             {
                 case Started:
-                    _stack = new NodeStack<TNode>( 32 );
+                    // most JsonElement queries only use frames, so the stack rents its array when it is first used
+                    _stack = new NodeStack<TNode>( typeof( TNode ) == typeof( JsonElement ) ? 0 : NodeStack<TNode>.DefaultCapacity );
                     args = new NodeArgs<TNode>( default, _value, default, segment );
                     break;
 
@@ -369,18 +370,20 @@ ProcessArgs:
         [MethodImpl( MethodImplOptions.AggressiveInlining )]
         private bool TryPop( out NodeArgs<TNode> args )
         {
-            if ( typeof( TNode ) == typeof( JsonElement ) && _frameCount > 0 )
-            {
-                ref var root = ref Unsafe.As<TNode, JsonElement>( ref Unsafe.AsRef( in _root ) );
-
-                if ( ElementFrame.TryRead( _frames, ref _frameCount, _stack.Count, root, out var child, out var next ) )
-                {
-                    args = new NodeArgs<TNode>( default, Unsafe.As<JsonElement, TNode>( ref child ), null, next );
-                    return true;
-                }
-            }
+            if ( typeof( TNode ) == typeof( JsonElement ) && _frameCount > 0 && TryReadFrame( out args ) )
+                return true;
 
             return _stack.TryPop( out args );
+        }
+
+        [MethodImpl( MethodImplOptions.NoInlining )] // keeps the locals out of MoveNext
+        private bool TryReadFrame( out NodeArgs<TNode> args )
+        {
+            ref var root = ref Unsafe.As<TNode, JsonElement>( ref Unsafe.AsRef( in _root ) );
+            var found = ElementFrame.TryRead( _frames, ref _frameCount, _stack.Count, root, out var child, out var next );
+
+            args = new NodeArgs<TNode>( default, Unsafe.As<JsonElement, TNode>( ref child ), null, next );
+            return found;
         }
 
         // Reads the children one at a time, where that is possible. A processor needs their keys, so it isn't then.

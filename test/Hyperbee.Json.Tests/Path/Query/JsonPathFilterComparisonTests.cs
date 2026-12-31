@@ -89,6 +89,30 @@ public class JsonPathFilterComparisonTests
         AssertSelect( query, "[{'a':1,'b':1},{'a':1},{'b':1},{}]", expected );
 
     [TestMethod]
+    // a group ends at its own closing paren, and not at the paren of a function or an inner group
+    [DataRow( "$[?((@.a || @.b) && @.c)]", "[{'b':1,'c':1}]" )]
+    [DataRow( "$[?(@.c && (@.a || @.b))]", "[{'b':1,'c':1}]" )]
+    [DataRow( "$[?((@.a)) && @.b]", "[{'a':1,'b':1}]" )]
+    [DataRow( "$[?!((@.a)) && @.b]", "[{'b':1,'c':1}]" )]
+    [DataRow( "$[?!( ( @.a ) ) && @.b]", "[{'b':1,'c':1}]" )]
+    [DataRow( "$[?!('b' == length(@.a)) && @.c]", "[{'b':1,'c':1},{'c':'x'}]" )]
+    [DataRow( "$[?(1 == length(@.c)) || @.a]", "[{'a':1,'b':1},{'a':1},{'c':'x'}]" )]
+    [DataRow( "$[?(1 == length(value(@.c))) || @.a]", "[{'a':1,'b':1},{'a':1},{'c':'x'}]" )]
+    [DataRow( "$[?(length(@.c) == 1) || @.a]", "[{'a':1,'b':1},{'a':1},{'c':'x'}]" )]
+    public void Group_ShouldEndAtItsClosingParen( string query, string expected ) =>
+        AssertSelect( query, "[{'a':1,'b':1},{'a':1},{'b':1,'c':1},{'c':'x'}]", expected );
+
+    [TestMethod]
+    // value() gives the value of the node, whatever its type
+    [DataRow( "$[?value(@.a) == null]", "[{'a':null}]" )]
+    [DataRow( "$[?value(@.a) == @.a]", "[{'a':null},{'a':[1]},{'a':{'x':1}},{'a':true},{}]" )]
+    [DataRow( "$[?value(@.a) == true]", "[{'a':true}]" )]
+    [DataRow( "$[?length(value(@.a)) == 1]", "[{'a':[1]},{'a':{'x':1}}]" )]
+    [DataRow( "$[?value(@.*) == @.b]", "[{}]" )]
+    public void Value_ShouldReturnTheNodeValue( string query, string expected ) =>
+        AssertSelect( query, "[{'a':null},{'a':[1]},{'a':{'x':1}},{'a':true},{}]", expected );
+
+    [TestMethod]
     public void Compare_ShouldReadNodesThatWereCreatedInCode()
     {
         var array = new JsonArray( 5, 5L, 5.5, 5.5F, 5.5M, (short) 5, 'x', "x", new DateTime( 2026, 1, 2, 0, 0, 0, DateTimeKind.Utc ) );

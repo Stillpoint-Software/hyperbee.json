@@ -11,6 +11,7 @@ internal ref struct ParserState
     public bool TrailingWhitespace { get; internal set; }
     public bool IsArgument { get; internal set; }
     public int BracketDepth { get; internal set; }
+    public int GroupDepth { get; init; } // the ParenDepth inside the current `( ... )` group
 
     public Operator Operator { get; set; }
     public char TerminalCharacter { get; init; }

@@ -84,7 +84,6 @@ public class JsonPathFilterComparisonTests
     [DataRow( "$[?!@.a && !@.b]", "[{}]" )]
     [DataRow( "$[?!@.a && @.b || @.a]", "[{'a':1,'b':1},{'a':1},{'b':1}]" )]
     [DataRow( "$[?!(@.a && @.b)]", "[{'a':1},{'b':1},{}]" )]
-    [DataRow( "$[?!@.a == 1 && @.b]", "[{'b':1}]" )]
     public void Not_ShouldBindTighterThanAndOr( string query, string expected ) =>
         AssertSelect( query, "[{'a':1,'b':1},{'a':1},{'b':1},{}]", expected );
 

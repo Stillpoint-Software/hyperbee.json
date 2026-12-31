@@ -43,12 +43,3 @@ public enum Operator
     Token = 0x2200 | NonOperator,
     Bracket = 0x2300 | NonOperator,
 }
-
-internal static class OperatorExtensions
-{
-    // Use direct bitwise operations instead of HasFlag() to avoid boxing allocations
-    public static bool IsNonOperator( this Operator op ) => (op & Operator.NonOperator) != 0;
-    public static bool IsComparison( this Operator op ) => (op & Operator.Comparison) != 0;
-    public static bool IsLogical( this Operator op ) => (op & Operator.Logical) != 0;
-    public static bool IsMath( this Operator op ) => (op & Operator.Math) != 0;
-}

@@ -13,16 +13,30 @@
           "first",
           "second"
         ]
+      ],
+      "result_paths": [
+        "$"
       ]
     },
     {
       "name": "basic, no leading whitespace",
       "selector": " $",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "basic, no trailing whitespace",
       "selector": "$ ",
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
+    },
+    {
+      "name": "basic, empty query",
+      "selector": "",
       "invalid_selector": true
     },
     {
@@ -34,6 +48,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['a']"
       ]
     },
     {
@@ -45,6 +62,23 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['☺']"
+      ]
+    },
+    {
+      "name": "basic, name shorthand, supplementary plane character",
+      "selector": "$.😀",
+      "document": {
+        "😀": "A",
+        "b": "B"
+      },
+      "result": [
+        "A"
+      ],
+      "result_paths": [
+        "$['😀']"
       ]
     },
     {
@@ -56,6 +90,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['_']"
       ]
     },
     {
@@ -69,13 +106,19 @@
       "invalid_selector": true
     },
     {
+      "name": "basic, name shorthand, hyphen",
+      "selector": "$.a-b",
+      "invalid_selector": true
+    },
+    {
       "name": "basic, name shorthand, absent data",
       "selector": "$.c",
       "document": {
         "a": "A",
         "b": "B"
       },
-      "result": []
+      "result": [],
+      "result_paths": []
     },
     {
       "name": "basic, name shorthand, array data",
@@ -84,7 +127,25 @@
         "first",
         "second"
       ],
-      "result": []
+      "result": [],
+      "result_paths": []
+    },
+    {
+      "name": "basic, name shorthand, object data, nested",
+      "selector": "$.a.b.c",
+      "document": {
+        "a": {
+          "b": {
+            "c": "C"
+          }
+        }
+      },
+      "result": [
+        "C"
+      ],
+      "result_paths": [
+        "$['a']['b']['c']"
+      ]
     },
     {
       "name": "basic, wildcard shorthand, object data",
@@ -102,6 +163,16 @@
           "B",
           "A"
         ]
+      ],
+      "results_paths": [
+        [
+          "$['a']",
+          "$['b']"
+        ],
+        [
+          "$['b']",
+          "$['a']"
+        ]
       ]
     },
     {
@@ -114,6 +185,10 @@
       "result": [
         "first",
         "second"
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -126,6 +201,10 @@
       "result": [
         "first",
         "second"
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -150,6 +229,16 @@
           "Ay",
           "Ax"
         ]
+      ],
+      "results_paths": [
+        [
+          "$['x']['a']",
+          "$['y']['a']"
+        ],
+        [
+          "$['y']['a']",
+          "$['x']['a']"
+        ]
       ]
     },
     {
@@ -170,11 +259,33 @@
       "result": [
         0,
         2
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[2]"
       ]
     },
     {
       "name": "basic, multiple selectors, space instead of comma",
       "selector": "$[0 2]",
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
+    },
+    {
+      "name": "basic, selector, leading comma",
+      "selector": "$[,0]",
+      "invalid_selector": true
+    },
+    {
+      "name": "basic, selector, trailing comma",
+      "selector": "$[0,]",
+      "invalid_selector": true
+    },
+    {
+      "name": "basic, selector, trailing comma, space",
+      "selector": "$[0, ]",
       "invalid_selector": true
     },
     {
@@ -194,6 +305,9 @@
       ],
       "result": [
         1
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -205,6 +319,9 @@
       },
       "result": [
         1
+      ],
+      "result_paths": [
+        "$['a']"
       ]
     },
     {
@@ -226,6 +343,11 @@
         1,
         5,
         6
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[5]",
+        "$[6]"
       ]
     },
     {
@@ -248,6 +370,12 @@
         0,
         1,
         2
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[0]",
+        "$[1]",
+        "$[2]"
       ]
     },
     {
@@ -268,6 +396,10 @@
       "result": [
         1,
         1
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[1]"
       ]
     },
     {
@@ -297,6 +429,19 @@
         8,
         9,
         1
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[2]",
+        "$[3]",
+        "$[4]",
+        "$[5]",
+        "$[6]",
+        "$[7]",
+        "$[8]",
+        "$[9]",
+        "$[1]"
       ]
     },
     {
@@ -316,6 +461,18 @@
           "B",
           "A",
           "A"
+        ]
+      ],
+      "results_paths": [
+        [
+          "$['a']",
+          "$['b']",
+          "$['a']"
+        ],
+        [
+          "$['b']",
+          "$['a']",
+          "$['a']"
         ]
       ]
     },
@@ -347,6 +504,20 @@
         9,
         0,
         1
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[2]",
+        "$[3]",
+        "$[4]",
+        "$[5]",
+        "$[6]",
+        "$[7]",
+        "$[8]",
+        "$[9]",
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -364,6 +535,14 @@
         0,
         1,
         2
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[2]",
+        "$[0]",
+        "$[1]",
+        "$[2]"
       ]
     },
     {
@@ -387,6 +566,10 @@
       "result": [
         1,
         3
+      ],
+      "result_paths": [
+        "$['o'][1]",
+        "$['o'][2][1]"
       ]
     },
     {
@@ -405,6 +588,61 @@
       "result": [
         "b",
         "c"
+      ],
+      "result_paths": [
+        "$['o'][0]['a']",
+        "$['o'][1]['a']"
+      ]
+    },
+    {
+      "name": "basic, name shorthand, true",
+      "selector": "$.true",
+      "document": {
+        "true": "A",
+        "_foo": "B"
+      },
+      "result": [
+        "A"
+      ],
+      "result_paths": [
+        "$['true']"
+      ],
+      "tags": [
+        "boundary"
+      ]
+    },
+    {
+      "name": "basic, name shorthand, false",
+      "selector": "$.false",
+      "document": {
+        "false": "A",
+        "_foo": "B"
+      },
+      "result": [
+        "A"
+      ],
+      "result_paths": [
+        "$['false']"
+      ],
+      "tags": [
+        "boundary"
+      ]
+    },
+    {
+      "name": "basic, name shorthand, null",
+      "selector": "$.null",
+      "document": {
+        "null": "A",
+        "_foo": "B"
+      },
+      "result": [
+        "A"
+      ],
+      "result_paths": [
+        "$['null']"
+      ],
+      "tags": [
+        "boundary"
       ]
     },
     {
@@ -417,6 +655,10 @@
       "result": [
         0,
         1
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -429,6 +671,10 @@
       "result": [
         0,
         1
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -474,6 +720,22 @@
           ],
           2,
           1
+        ]
+      ],
+      "results_paths": [
+        [
+          "$[0]",
+          "$[1]",
+          "$[0][0]",
+          "$[0][0][0]",
+          "$[1][0]"
+        ],
+        [
+          "$[0]",
+          "$[1]",
+          "$[0][0]",
+          "$[1][0]",
+          "$[0][0][0]"
         ]
       ]
     },
@@ -581,6 +843,50 @@
           },
           1
         ]
+      ],
+      "results_paths": [
+        [
+          "$['a']",
+          "$['b']",
+          "$['a']['c']",
+          "$['a']['c']['e']",
+          "$['b']['d']"
+        ],
+        [
+          "$['a']",
+          "$['b']",
+          "$['a']['c']",
+          "$['b']['d']",
+          "$['a']['c']['e']"
+        ],
+        [
+          "$['a']",
+          "$['b']",
+          "$['b']['d']",
+          "$['a']['c']",
+          "$['a']['c']['e']"
+        ],
+        [
+          "$['b']",
+          "$['a']",
+          "$['a']['c']",
+          "$['a']['c']['e']",
+          "$['b']['d']"
+        ],
+        [
+          "$['b']",
+          "$['a']",
+          "$['a']['c']",
+          "$['b']['d']",
+          "$['a']['c']['e']"
+        ],
+        [
+          "$['b']",
+          "$['a']",
+          "$['b']['d']",
+          "$['a']['c']",
+          "$['a']['c']['e']"
+        ]
       ]
     },
     {
@@ -591,6 +897,9 @@
       },
       "result": [
         "b"
+      ],
+      "result_paths": [
+        "$['a']"
       ]
     },
     {
@@ -613,6 +922,11 @@
           "a": "b"
         },
         "b"
+      ],
+      "result_paths": [
+        "$['o']",
+        "$['o'][0]",
+        "$['o'][0]['a']"
       ]
     },
     {
@@ -633,6 +947,12 @@
         "e",
         "c",
         "f"
+      ],
+      "result_paths": [
+        "$[0]['a']",
+        "$[0]['d']",
+        "$[1]['a']",
+        "$[1]['d']"
       ]
     },
     {
@@ -661,12 +981,64 @@
           "b",
           "e"
         ]
+      ],
+      "results_paths": [
+        [
+          "$['x']['a']",
+          "$['x']['d']",
+          "$['y']['a']",
+          "$['y']['d']"
+        ],
+        [
+          "$['y']['a']",
+          "$['y']['d']",
+          "$['x']['a']",
+          "$['x']['d']"
+        ]
       ]
     },
     {
       "name": "basic, bald descendant segment",
       "selector": "$..",
       "invalid_selector": true
+    },
+    {
+      "name": "basic, current node identifier without filter selector",
+      "selector": "$[@.a]",
+      "invalid_selector": true
+    },
+    {
+      "name": "basic, root node identifier in brackets without filter selector",
+      "selector": "$[$.a]",
+      "invalid_selector": true
+    },
+    {
+      "name": "basic, root identifier followed by number",
+      "selector": "$1",
+      "invalid_selector": true
+    },
+    {
+      "name": "basic, wildcard shorthand without dot",
+      "selector": "$*",
+      "invalid_selector": true
+    },
+    {
+      "name": "basic, repeated root identifier",
+      "selector": "$$",
+      "invalid_selector": true
+    },
+    {
+      "name": "basic, unclosed bracketed selection",
+      "selector": "$[*",
+      "invalid_selector": true
+    },
+    {
+      "name": "basic, function call outside filter selector",
+      "selector": "$.a.length()",
+      "invalid_selector": true,
+      "tags": [
+        "function"
+      ]
     },
     {
       "name": "filter, existence, without segments",
@@ -683,6 +1055,16 @@
         [
           null,
           1
+        ]
+      ],
+      "results_paths": [
+        [
+          "$['a']",
+          "$['b']"
+        ],
+        [
+          "$['b']",
+          "$['a']"
         ]
       ]
     },
@@ -704,6 +1086,9 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -724,6 +1109,65 @@
           "a": null,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ]
+    },
+    {
+      "name": "filter, absolute existence, without segments",
+      "selector": "$[?$]",
+      "document": {
+        "a": 1,
+        "b": null
+      },
+      "results": [
+        [
+          1,
+          null
+        ],
+        [
+          null,
+          1
+        ]
+      ],
+      "results_paths": [
+        [
+          "$['a']",
+          "$['b']"
+        ],
+        [
+          "$['b']",
+          "$['a']"
+        ]
+      ]
+    },
+    {
+      "name": "filter, absolute existence, with segments",
+      "selector": "$[?$.*.a]",
+      "document": [
+        {
+          "a": "b",
+          "d": "e"
+        },
+        {
+          "b": "c",
+          "d": "f"
+        }
+      ],
+      "result": [
+        {
+          "a": "b",
+          "d": "e"
+        },
+        {
+          "b": "c",
+          "d": "f"
+        }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -744,6 +1188,9 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -764,6 +1211,9 @@
           "a": "1",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -784,6 +1234,9 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -804,6 +1257,9 @@
           "a": "1",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -832,6 +1288,9 @@
           "a": 1,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -852,6 +1311,9 @@
           "a": null,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -866,7 +1328,8 @@
           "d": "f"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": []
     },
     {
       "name": "filter, equals true",
@@ -886,6 +1349,9 @@
           "a": true,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -906,6 +1372,9 @@
           "a": false,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -932,6 +1401,67 @@
         [
           false
         ]
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[2]",
+        "$[3]",
+        "$[4]"
+      ]
+    },
+    {
+      "name": "filter, absolute, equals self",
+      "selector": "$[?$==$]",
+      "document": [
+        1,
+        null,
+        true,
+        {
+          "a": "b"
+        },
+        [
+          false
+        ]
+      ],
+      "result": [
+        1,
+        null,
+        true,
+        {
+          "a": "b"
+        },
+        [
+          false
+        ]
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[2]",
+        "$[3]",
+        "$[4]"
+      ]
+    },
+    {
+      "name": "filter, equals, absent from index selector equals absent from name selector",
+      "selector": "$[?@.absent==@.list[9]]",
+      "document": [
+        {
+          "list": [
+            1
+          ]
+        }
+      ],
+      "result": [
+        {
+          "list": [
+            1
+          ]
+        }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -1017,6 +1547,9 @@
             ]
           ]
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -1115,6 +1648,10 @@
             "x": 1
           }
         }
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[2]"
       ]
     },
     {
@@ -1135,6 +1672,9 @@
           "a": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -1155,6 +1695,9 @@
           "a": 1,
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -1175,6 +1718,9 @@
           "a": 1,
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -1195,6 +1741,9 @@
           "a": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -1215,6 +1764,9 @@
           "a": 1,
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -1235,6 +1787,9 @@
           "a": 1,
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -1263,6 +1818,10 @@
           "a": "1",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[2]"
       ]
     },
     {
@@ -1283,6 +1842,9 @@
           "a": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -1303,6 +1865,9 @@
           "a": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -1325,6 +1890,10 @@
           "a": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -1345,6 +1914,9 @@
           "a": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -1365,6 +1937,9 @@
           "a": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -1385,6 +1960,9 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -1405,6 +1983,9 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -1433,6 +2014,9 @@
           "a": 1,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -1448,7 +2032,8 @@
           "d": "f"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": []
     },
     {
       "name": "filter, less than true",
@@ -1463,7 +2048,8 @@
           "d": "f"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": []
     },
     {
       "name": "filter, less than false",
@@ -1478,7 +2064,8 @@
           "d": "f"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": []
     },
     {
       "name": "filter, less than or equal to string, single quotes",
@@ -1502,6 +2089,10 @@
           "a": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -1526,6 +2117,10 @@
           "a": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -1558,6 +2153,10 @@
           "a": 10,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -1578,6 +2177,9 @@
           "a": null,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -1598,7 +2200,26 @@
           "a": true,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
+    },
+    {
+      "name": "filter, less than or equal to true, number",
+      "selector": "$[?@.a<=true]",
+      "document": [
+        {
+          "a": 0,
+          "d": "e"
+        },
+        {
+          "a": 1,
+          "d": "f"
+        }
+      ],
+      "result": [],
+      "result_paths": []
     },
     {
       "name": "filter, less than or equal to false",
@@ -1618,6 +2239,9 @@
           "a": false,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -1642,6 +2266,9 @@
           "a": "d",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[2]"
       ]
     },
     {
@@ -1666,6 +2293,9 @@
           "a": "d",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[2]"
       ]
     },
     {
@@ -1694,6 +2324,9 @@
           "a": 20,
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[3]"
       ]
     },
     {
@@ -1709,7 +2342,8 @@
           "d": "f"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": []
     },
     {
       "name": "filter, greater than true",
@@ -1724,7 +2358,8 @@
           "d": "f"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": []
     },
     {
       "name": "filter, greater than false",
@@ -1739,7 +2374,24 @@
           "d": "f"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": []
+    },
+    {
+      "name": "filter, greater than false, number",
+      "selector": "$[?@.a>false]",
+      "document": [
+        {
+          "a": 0,
+          "d": "e"
+        },
+        {
+          "a": 1,
+          "d": "f"
+        }
+      ],
+      "result": [],
+      "result_paths": []
     },
     {
       "name": "filter, greater than or equal to string, single quotes",
@@ -1767,6 +2419,10 @@
           "a": "d",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[2]"
       ]
     },
     {
@@ -1795,6 +2451,10 @@
           "a": "d",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[2]"
       ]
     },
     {
@@ -1827,6 +2487,10 @@
           "a": 20,
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
       ]
     },
     {
@@ -1847,6 +2511,9 @@
           "a": null,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -1867,6 +2534,9 @@
           "a": true,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -1887,6 +2557,9 @@
           "a": false,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -1906,6 +2579,9 @@
           "a": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -1928,6 +2604,9 @@
           "a": false,
           "b": false
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -1953,6 +2632,10 @@
         {
           "b": false
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -1977,6 +2660,9 @@
           "a": 5,
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -2009,6 +2695,10 @@
           "a": "d",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
       ]
     },
     {
@@ -2037,6 +2727,10 @@
           "a": "d",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[2]"
       ]
     },
     {
@@ -2059,6 +2753,9 @@
         {
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -2081,6 +2778,9 @@
         {
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
       ]
     },
     {
@@ -2104,6 +2804,10 @@
         {
           "a": 3
         }
+      ],
+      "result_paths": [
+        "$[2]",
+        "$[4]"
       ]
     },
     {
@@ -2145,6 +2849,12 @@
           "a": 3,
           "b": 4
         }
+      ],
+      "result_paths": [
+        "$[2]",
+        "$[3]",
+        "$[4]",
+        "$[6]"
       ]
     },
     {
@@ -2175,6 +2885,10 @@
           3,
           4
         ]
+      ],
+      "result_paths": [
+        "$[2]",
+        "$[3]"
       ]
     },
     {
@@ -2195,6 +2909,11 @@
         1,
         [],
         {}
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[3]"
       ]
     },
     {
@@ -2246,6 +2965,10 @@
         [
           42
         ]
+      ],
+      "result_paths": [
+        "$[2]",
+        "$[3]"
       ]
     },
     {
@@ -2254,7 +2977,8 @@
       "document": {
         "a": 1
       },
-      "result": []
+      "result": [],
+      "result_paths": []
     },
     {
       "name": "filter, name segment on array, selects nothing",
@@ -2265,7 +2989,8 @@
           6
         ]
       ],
-      "result": []
+      "result": [],
+      "result_paths": []
     },
     {
       "name": "filter, index segment on object, selects nothing",
@@ -2275,52 +3000,117 @@
           "0": 5
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": []
+    },
+    {
+      "name": "filter, followed by name selector",
+      "selector": "$[?@.a==1].b.x",
+      "document": [
+        {
+          "a": 1,
+          "b": {
+            "x": 2
+          }
+        }
+      ],
+      "result": [
+        2
+      ],
+      "result_paths": [
+        "$[0]['b']['x']"
+      ]
+    },
+    {
+      "name": "filter, followed by child segment that selects multiple elements",
+      "selector": "$[?@.z=='_']['x','y']",
+      "document": [
+        {
+          "x": 1,
+          "y": null,
+          "z": "_"
+        }
+      ],
+      "result": [
+        1,
+        null
+      ],
+      "result_paths": [
+        "$[0]['x']",
+        "$[0]['y']"
+      ]
     },
     {
       "name": "filter, relative non-singular query, index, equal",
       "selector": "$[?(@[0, 0]==42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, relative non-singular query, index, not equal",
       "selector": "$[?(@[0, 0]!=42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, relative non-singular query, index, less-or-equal",
       "selector": "$[?(@[0, 0]<=42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, relative non-singular query, name, equal",
       "selector": "$[?(@['a', 'a']==42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, relative non-singular query, name, not equal",
       "selector": "$[?(@['a', 'a']!=42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, relative non-singular query, name, less-or-equal",
       "selector": "$[?(@['a', 'a']<=42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, relative non-singular query, combined, equal",
       "selector": "$[?(@[0, '0']==42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, relative non-singular query, combined, not equal",
       "selector": "$[?(@[0, '0']!=42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, relative non-singular query, combined, less-or-equal",
       "selector": "$[?(@[0, '0']<=42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, relative non-singular query, wildcard, equal",
@@ -2355,47 +3145,74 @@
     {
       "name": "filter, absolute non-singular query, index, equal",
       "selector": "$[?($[0, 0]==42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, absolute non-singular query, index, not equal",
       "selector": "$[?($[0, 0]!=42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, absolute non-singular query, index, less-or-equal",
       "selector": "$[?($[0, 0]<=42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, absolute non-singular query, name, equal",
       "selector": "$[?($['a', 'a']==42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, absolute non-singular query, name, not equal",
       "selector": "$[?($['a', 'a']!=42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, absolute non-singular query, name, less-or-equal",
       "selector": "$[?($['a', 'a']<=42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, absolute non-singular query, combined, equal",
       "selector": "$[?($[0, '0']==42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, absolute non-singular query, combined, not equal",
       "selector": "$[?($[0, '0']!=42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, absolute non-singular query, combined, less-or-equal",
       "selector": "$[?($[0, '0']<=42)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, absolute non-singular query, wildcard, equal",
@@ -2449,6 +3266,10 @@
           "b": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -2469,6 +3290,9 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -2497,6 +3321,11 @@
           "b": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -2521,6 +3350,10 @@
           "b": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -2549,6 +3382,11 @@
           "b": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[0]",
+        "$[1]"
       ]
     },
     {
@@ -2579,6 +3417,11 @@
         {
           "g": "h"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[2]"
       ]
     },
     {
@@ -2607,10 +3450,45 @@
           "b": "c",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
       "name": "filter, equals number, zero and negative zero",
+      "selector": "$[?@.a==0]",
+      "document": [
+        {
+          "a": 0,
+          "d": "e"
+        },
+        {
+          "a": 0.1,
+          "d": "f"
+        },
+        {
+          "a": "0",
+          "d": "g"
+        }
+      ],
+      "result": [
+        {
+          "a": 0,
+          "d": "e"
+        }
+      ],
+      "result_paths": [
+        "$[0]"
+      ]
+    },
+    {
+      "name": "filter, equals number, negative zero and zero",
       "selector": "$[?@.a==-0]",
       "document": [
         {
@@ -2631,6 +3509,9 @@
           "a": 0,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -2655,6 +3536,9 @@
           "a": 1,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -2679,6 +3563,36 @@
           "a": 100,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ]
+    },
+    {
+      "name": "filter, equals number, exponent upper e",
+      "selector": "$[?@.a==1E2]",
+      "document": [
+        {
+          "a": 100,
+          "d": "e"
+        },
+        {
+          "a": 100.1,
+          "d": "f"
+        },
+        {
+          "a": "100",
+          "d": "g"
+        }
+      ],
+      "result": [
+        {
+          "a": 100,
+          "d": "e"
+        }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -2703,6 +3617,9 @@
           "a": 100,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -2727,6 +3644,144 @@
           "a": 0.01,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ]
+    },
+    {
+      "name": "filter, equals number, exponent 0",
+      "selector": "$[?@.a==1e0]",
+      "document": [
+        {
+          "a": 1,
+          "d": "e"
+        },
+        {
+          "a": 2,
+          "d": "f"
+        },
+        {
+          "a": "1",
+          "d": "g"
+        }
+      ],
+      "result": [
+        {
+          "a": 1,
+          "d": "e"
+        }
+      ],
+      "result_paths": [
+        "$[0]"
+      ]
+    },
+    {
+      "name": "filter, equals number, exponent -0",
+      "selector": "$[?@.a==1e-0]",
+      "document": [
+        {
+          "a": 1,
+          "d": "e"
+        },
+        {
+          "a": 2,
+          "d": "f"
+        },
+        {
+          "a": "1",
+          "d": "g"
+        }
+      ],
+      "result": [
+        {
+          "a": 1,
+          "d": "e"
+        }
+      ],
+      "result_paths": [
+        "$[0]"
+      ]
+    },
+    {
+      "name": "filter, equals number, exponent +0",
+      "selector": "$[?@.a==1e+0]",
+      "document": [
+        {
+          "a": 1,
+          "d": "e"
+        },
+        {
+          "a": 2,
+          "d": "f"
+        },
+        {
+          "a": "1",
+          "d": "g"
+        }
+      ],
+      "result": [
+        {
+          "a": 1,
+          "d": "e"
+        }
+      ],
+      "result_paths": [
+        "$[0]"
+      ]
+    },
+    {
+      "name": "filter, equals number, exponent leading -0",
+      "selector": "$[?@.a==1e-02]",
+      "document": [
+        {
+          "a": 0.01,
+          "d": "e"
+        },
+        {
+          "a": 0.02,
+          "d": "f"
+        },
+        {
+          "a": "0.01",
+          "d": "g"
+        }
+      ],
+      "result": [
+        {
+          "a": 0.01,
+          "d": "e"
+        }
+      ],
+      "result_paths": [
+        "$[0]"
+      ]
+    },
+    {
+      "name": "filter, equals number, exponent +00",
+      "selector": "$[?@.a==1e+00]",
+      "document": [
+        {
+          "a": 1,
+          "d": "e"
+        },
+        {
+          "a": 2,
+          "d": "f"
+        },
+        {
+          "a": "1",
+          "d": "g"
+        }
+      ],
+      "result": [
+        {
+          "a": 1,
+          "d": "e"
+        }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -2751,12 +3806,37 @@
           "a": 1.1,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
-      "name": "filter, equals number, decimal fraction, no fractional digit",
-      "selector": "$[?@.a==1.]",
-      "invalid_selector": true
+      "name": "filter, equals number, decimal fraction, trailing 0",
+      "selector": "$[?@.a==1.10]",
+      "document": [
+        {
+          "a": 1.1,
+          "d": "e"
+        },
+        {
+          "a": 1,
+          "d": "f"
+        },
+        {
+          "a": "1.1",
+          "d": "g"
+        }
+      ],
+      "result": [
+        {
+          "a": 1.1,
+          "d": "e"
+        }
+      ],
+      "result_paths": [
+        "$[0]"
+      ]
     },
     {
       "name": "filter, equals number, decimal fraction, exponent",
@@ -2780,6 +3860,9 @@
           "a": 110,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -2804,6 +3887,9 @@
           "a": 110,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -2828,7 +3914,105 @@
           "a": 0.011,
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
       ]
+    },
+    {
+      "name": "filter, equals number, invalid plus",
+      "selector": "$[?@.a==+1]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid minus space",
+      "selector": "$[?@.a==- 1]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid double minus",
+      "selector": "$[?@.a==--1]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, decimal literal with two minus signs is invalid",
+      "selector": "$[?@ == --1.5]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid no int digit",
+      "selector": "$[?@.a==.1]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid minus no int digit",
+      "selector": "$[?@.a==-.1]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid 00",
+      "selector": "$[?@.a==00]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid leading 0",
+      "selector": "$[?@.a==01]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, decimal literal with a leading zero is invalid",
+      "selector": "$[?@ == 01.5]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid no fractional digit",
+      "selector": "$[?@.a==1.]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid middle minus",
+      "selector": "$[?@.a==1.-1]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid no fractional digit e",
+      "selector": "$[?@.a==1.e1]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid no e digit",
+      "selector": "$[?@.a==1e]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid no e digit minus",
+      "selector": "$[?@.a==1e-]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid double e",
+      "selector": "$[?@.a==1eE1]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid e digit double minus",
+      "selector": "$[?@.a==1e--1]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid e digit plus minus",
+      "selector": "$[?@.a==1e+-1]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid e decimal",
+      "selector": "$[?@.a==1e2.3]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, equals number, invalid multi e",
+      "selector": "$[?@.a==1e2e3]",
+      "invalid_selector": true
     },
     {
       "name": "filter, equals, special nothing",
@@ -2854,6 +4038,13 @@
         {
           "a": null
         }
+      ],
+      "result_paths": [
+        "$['values'][1]",
+        "$['values'][2]"
+      ],
+      "tags": [
+        "function"
       ]
     },
     {
@@ -2874,6 +4065,9 @@
         {
           "c": 3
         }
+      ],
+      "result_paths": [
+        "$[2]"
       ]
     },
     {
@@ -2897,6 +4091,14 @@
         {
           "c": 3
         }
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[2]"
+      ],
+      "tags": [
+        "function",
+        "whitespace"
       ]
     },
     {
@@ -2916,6 +4118,282 @@
           2,
           1
         ]
+      ],
+      "results_paths": [
+        [
+          "$['a']",
+          "$['b']"
+        ],
+        [
+          "$['b']",
+          "$['a']"
+        ]
+      ]
+    },
+    {
+      "name": "filter, two consecutive ands",
+      "selector": "$[?@.a && @.b && @.c]",
+      "document": [
+        {
+          "a": 1,
+          "b": 2
+        },
+        {
+          "a": 1,
+          "c": 3
+        },
+        {
+          "b": 2,
+          "c": 3
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3
+        }
+      ],
+      "result": [
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3
+        }
+      ],
+      "result_paths": [
+        "$[3]"
+      ]
+    },
+    {
+      "name": "filter, two consecutive ors",
+      "selector": "$[?@.a || @.b || @.c]",
+      "document": [
+        {
+          "a": 1,
+          "b": 2
+        },
+        {
+          "a": 1,
+          "c": 3
+        },
+        {
+          "b": 2,
+          "c": 3
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3
+        }
+      ],
+      "result": [
+        {
+          "a": 1,
+          "b": 2
+        },
+        {
+          "a": 1,
+          "c": 3
+        },
+        {
+          "b": 2,
+          "c": 3
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3
+        }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[2]",
+        "$[3]"
+      ]
+    },
+    {
+      "name": "filter, multiple consecutive ands",
+      "selector": "$[?@.a && @.b && @.c && @.d && @.e]",
+      "document": [
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3,
+          "d": 4
+        },
+        {
+          "b": 2,
+          "c": 3,
+          "d": 4,
+          "e": 5
+        },
+        {
+          "a": 1,
+          "c": 3,
+          "e": 5
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3,
+          "d": 4,
+          "e": 5
+        }
+      ],
+      "result": [
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3,
+          "d": 4,
+          "e": 5
+        }
+      ],
+      "result_paths": [
+        "$[3]"
+      ]
+    },
+    {
+      "name": "filter, multiple consecutive ors",
+      "selector": "$[?@.a || @.b || @.c || @.d || @.e]",
+      "document": [
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3,
+          "d": 4
+        },
+        {
+          "b": 2,
+          "c": 3,
+          "d": 4,
+          "e": 5
+        },
+        {
+          "a": 1,
+          "c": 3,
+          "e": 5
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3,
+          "d": 4,
+          "e": 5
+        }
+      ],
+      "result": [
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3,
+          "d": 4
+        },
+        {
+          "b": 2,
+          "c": 3,
+          "d": 4,
+          "e": 5
+        },
+        {
+          "a": 1,
+          "c": 3,
+          "e": 5
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3,
+          "d": 4,
+          "e": 5
+        }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[2]",
+        "$[3]"
+      ]
+    },
+    {
+      "name": "filter, multiple consecutive ors and ands",
+      "selector": "$[?@.a && @.b && @.c || @.d || @.e]",
+      "document": [
+        {
+          "a": 1
+        },
+        {
+          "e": 5
+        },
+        {
+          "a": 1,
+          "b": 2
+        },
+        {
+          "d": 4,
+          "e": 5
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3
+        },
+        {
+          "c": 3,
+          "d": 4,
+          "e": 5
+        },
+        {
+          "a": 1,
+          "c": 3,
+          "e": 5
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3,
+          "d": 4,
+          "e": 5
+        }
+      ],
+      "result": [
+        {
+          "e": 5
+        },
+        {
+          "d": 4,
+          "e": 5
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3
+        },
+        {
+          "c": 3,
+          "d": 4,
+          "e": 5
+        },
+        {
+          "a": 1,
+          "c": 3,
+          "e": 5
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3,
+          "d": 4,
+          "e": 5
+        }
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]",
+        "$[4]",
+        "$[5]",
+        "$[6]",
+        "$[7]"
       ]
     },
     {
@@ -2954,6 +4432,14 @@
           "b": 2,
           "c": 3
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[4]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -3008,6 +4494,16 @@
           "b": 2,
           "c": 3
         }
+      ],
+      "result_paths": [
+        "$[2]",
+        "$[3]",
+        "$[4]",
+        "$[5]",
+        "$[6]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -3055,6 +4551,14 @@
           "b": 2,
           "c": 3
         }
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[2]",
+        "$[6]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -3098,6 +4602,14 @@
           "b": 2,
           "c": 3
         }
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[2]",
+        "$[5]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -3110,6 +4622,9 @@
       ],
       "result": [
         "quoted' literal"
+      ],
+      "result_paths": [
+        "$[0]"
       ]
     },
     {
@@ -3123,6 +4638,12 @@
       ],
       "result": [
         "quoted\" literal"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -3136,6 +4657,12 @@
       ],
       "result": [
         "quoted' literal"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -3149,6 +4676,12 @@
       ],
       "result": [
         "quoted\" literal"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -3184,32 +4717,305 @@
     {
       "name": "filter, and, literals must be compared",
       "selector": "$[?true && false]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, or, literals must be compared",
       "selector": "$[?true || false]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, and, right hand literal must be compared",
       "selector": "$[?true == false && false]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, or, right hand literal must be compared",
       "selector": "$[?true == false || false]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, and, left hand literal must be compared",
       "selector": "$[?false && true == false]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "filter, or, left hand literal must be compared",
       "selector": "$[?false || true == false]",
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
+    },
+    {
+      "name": "filter, unclosed filter selector, no expression",
+      "selector": "$[?",
       "invalid_selector": true
+    },
+    {
+      "name": "filter, unclosed filter selector",
+      "selector": "$[?@.a==1",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, empty filter expression",
+      "selector": "$[?]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, unclosed parenthesized expression",
+      "selector": "$[?(@.a==1]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, true, incorrectly capitalized",
+      "selector": "$[?@==True]",
+      "invalid_selector": true,
+      "tags": [
+        "case"
+      ]
+    },
+    {
+      "name": "filter, quoted True, double quotes",
+      "selector": "$[?@.a==\"True\"]",
+      "document": [
+        {
+          "a": "True"
+        },
+        {
+          "a": true
+        },
+        {
+          "a": "SomethingElse"
+        }
+      ],
+      "result": [
+        {
+          "a": "True"
+        }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "case"
+      ]
+    },
+    {
+      "name": "filter, quoted True, single quotes",
+      "selector": "$[?@.a=='True']",
+      "document": [
+        {
+          "a": "True"
+        },
+        {
+          "a": true
+        },
+        {
+          "a": "SomethingElse"
+        }
+      ],
+      "result": [
+        {
+          "a": "True"
+        }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "case"
+      ]
+    },
+    {
+      "name": "filter, false, incorrectly capitalized",
+      "selector": "$[?@==False]",
+      "invalid_selector": true,
+      "tags": [
+        "case"
+      ]
+    },
+    {
+      "name": "filter, quoted False, double quotes",
+      "selector": "$[?@.a==\"False\"]",
+      "document": [
+        {
+          "a": "False"
+        },
+        {
+          "a": false
+        },
+        {
+          "a": "SomethingElse"
+        }
+      ],
+      "result": [
+        {
+          "a": "False"
+        }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "case"
+      ]
+    },
+    {
+      "name": "filter, quoted False, single quotes",
+      "selector": "$[?@.a=='False']",
+      "document": [
+        {
+          "a": "False"
+        },
+        {
+          "a": false
+        },
+        {
+          "a": "SomethingElse"
+        }
+      ],
+      "result": [
+        {
+          "a": "False"
+        }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "case"
+      ]
+    },
+    {
+      "name": "filter, null, incorrectly capitalized",
+      "selector": "$[?@==Null]",
+      "invalid_selector": true,
+      "tags": [
+        "case"
+      ]
+    },
+    {
+      "name": "filter, quoted Null, double quotes",
+      "selector": "$[?@.a==\"Null\"]",
+      "document": [
+        {
+          "a": "Null"
+        },
+        {
+          "a": null
+        },
+        {
+          "a": "SomethingElse"
+        }
+      ],
+      "result": [
+        {
+          "a": "Null"
+        }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "case"
+      ]
+    },
+    {
+      "name": "filter, quoted Null, single quotes",
+      "selector": "$[?@.a=='Null']",
+      "document": [
+        {
+          "a": "Null"
+        },
+        {
+          "a": null
+        },
+        {
+          "a": "SomethingElse"
+        }
+      ],
+      "result": [
+        {
+          "a": "Null"
+        }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "case"
+      ]
+    },
+    {
+      "name": "filter, parenthesized expression is not comparable, left",
+      "selector": "$[?(@.a)==1]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, parenthesized expression is not comparable, right",
+      "selector": "$[?1==(@.a)]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, not not exists",
+      "selector": "$[?!!@.a]",
+      "invalid_selector": true
+    },
+    {
+      "name": "filter, unpaired high surrogate escape in a filter literal is invalid",
+      "selector": "$[?'\\uD800' == '\\uD800']",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "filter, strings are ordered by Unicode scalar value",
+      "selector": "$[?@ > '\\uE000']",
+      "document": [
+        "😀"
+      ],
+      "result": [
+        "😀"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "filter, filter literals accept a raw supplementary character",
+      "selector": "$[?@ == '😀']",
+      "document": [
+        "😀"
+      ],
+      "result": [
+        "😀"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "index selector, first element",
@@ -3220,6 +5026,12 @@
       ],
       "result": [
         "first"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "index"
       ]
     },
     {
@@ -3231,6 +5043,12 @@
       ],
       "result": [
         "second"
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "index"
       ]
     },
     {
@@ -3240,17 +5058,75 @@
         "first",
         "second"
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "boundary",
+        "index"
+      ]
+    },
+    {
+      "name": "index selector, min exact index",
+      "selector": "$[-9007199254740991]",
+      "document": [
+        "first",
+        "second"
+      ],
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "boundary",
+        "index"
+      ]
+    },
+    {
+      "name": "index selector, max exact index",
+      "selector": "$[9007199254740991]",
+      "document": [
+        "first",
+        "second"
+      ],
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "boundary",
+        "index"
+      ]
+    },
+    {
+      "name": "index selector, min exact index - 1",
+      "selector": "$[-9007199254740992]",
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "index"
+      ]
+    },
+    {
+      "name": "index selector, max exact index + 1",
+      "selector": "$[9007199254740992]",
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "index"
+      ]
     },
     {
       "name": "index selector, overflowing index",
       "selector": "$[231584178474632390847141970017375815706539969331281128078915168015826259279872]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "index"
+      ]
     },
     {
       "name": "index selector, not actually an index, overflowing index leads into general text",
       "selector": "$[231584178474632390847141970017375815706539969331281128078915168SomeRandomText]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "index"
+      ]
     },
     {
       "name": "index selector, negative",
@@ -3261,6 +5137,12 @@
       ],
       "result": [
         "second"
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "index"
       ]
     },
     {
@@ -3272,6 +5154,12 @@
       ],
       "result": [
         "first"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "index"
       ]
     },
     {
@@ -3281,7 +5169,12 @@
         "first",
         "second"
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "boundary",
+        "index"
+      ]
     },
     {
       "name": "index selector, on object",
@@ -3289,17 +5182,78 @@
       "document": {
         "foo": 1
       },
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "index"
+      ]
     },
     {
       "name": "index selector, leading 0",
       "selector": "$[01]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "index"
+      ]
+    },
+    {
+      "name": "index selector, decimal",
+      "selector": "$[1.0]",
+      "invalid_selector": true,
+      "tags": [
+        "index"
+      ]
+    },
+    {
+      "name": "index selector, plus",
+      "selector": "$[+1]",
+      "invalid_selector": true,
+      "tags": [
+        "index"
+      ]
+    },
+    {
+      "name": "index selector, minus space",
+      "selector": "$[- 1]",
+      "invalid_selector": true,
+      "tags": [
+        "index",
+        "whitespace"
+      ]
+    },
+    {
+      "name": "index selector, -0",
+      "selector": "$[-0]",
+      "invalid_selector": true,
+      "tags": [
+        "index"
+      ]
     },
     {
       "name": "index selector, leading -0",
       "selector": "$[-01]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "index"
+      ]
+    },
+    {
+      "name": "index selector, null element",
+      "selector": "$[1]",
+      "document": [
+        "first",
+        null,
+        "third"
+      ],
+      "result": [
+        null
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "index"
+      ]
     },
     {
       "name": "name selector, double quotes",
@@ -3310,6 +5264,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['a']"
       ]
     },
     {
@@ -3319,7 +5276,8 @@
         "a": "A",
         "b": "B"
       },
-      "result": []
+      "result": [],
+      "result_paths": []
     },
     {
       "name": "name selector, double quotes, array data",
@@ -3328,167 +5286,295 @@
         "first",
         "second"
       ],
-      "result": []
+      "result": [],
+      "result_paths": []
+    },
+    {
+      "name": "name selector, name, double quotes, contains single quote",
+      "selector": "$[\"a'\"]",
+      "document": {
+        "a'": "A",
+        "b": "B"
+      },
+      "result": [
+        "A"
+      ],
+      "result_paths": [
+        "$['a\\'']"
+      ]
+    },
+    {
+      "name": "name selector, name, double quotes, nested",
+      "selector": "$[\"a\"][\"b\"][\"c\"]",
+      "document": {
+        "a": {
+          "b": {
+            "c": "C"
+          }
+        }
+      },
+      "result": [
+        "C"
+      ],
+      "result_paths": [
+        "$['a']['b']['c']"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0000",
       "selector": "$[\"\u0000\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0001",
       "selector": "$[\"\u0001\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0002",
       "selector": "$[\"\u0002\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0003",
       "selector": "$[\"\u0003\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0004",
       "selector": "$[\"\u0004\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0005",
       "selector": "$[\"\u0005\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0006",
       "selector": "$[\"\u0006\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0007",
       "selector": "$[\"\u0007\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0008",
       "selector": "$[\"\b\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0009",
       "selector": "$[\"\t\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+000A",
       "selector": "$[\"\n\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+000B",
       "selector": "$[\"\u000b\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+000C",
       "selector": "$[\"\f\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+000D",
       "selector": "$[\"\r\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+000E",
       "selector": "$[\"\u000e\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+000F",
       "selector": "$[\"\u000f\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0010",
       "selector": "$[\"\u0010\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0011",
       "selector": "$[\"\u0011\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0012",
       "selector": "$[\"\u0012\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0013",
       "selector": "$[\"\u0013\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0014",
       "selector": "$[\"\u0014\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0015",
       "selector": "$[\"\u0015\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0016",
       "selector": "$[\"\u0016\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0017",
       "selector": "$[\"\u0017\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0018",
       "selector": "$[\"\u0018\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0019",
       "selector": "$[\"\u0019\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+001A",
       "selector": "$[\"\u001a\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+001B",
       "selector": "$[\"\u001b\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+001C",
       "selector": "$[\"\u001c\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+001D",
       "selector": "$[\"\u001d\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+001E",
       "selector": "$[\"\u001e\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+001F",
       "selector": "$[\"\u001f\"]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, double quotes, embedded U+0020",
@@ -3498,6 +5584,44 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$[' ']"
+      ],
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, embedded U+007F",
+      "selector": "$[\"\"]",
+      "document": {
+        "": "A"
+      },
+      "result": [
+        "A"
+      ],
+      "result_paths": [
+        "$['']"
+      ],
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, supplementary plane character",
+      "selector": "$[\"𝄞\"]",
+      "document": {
+        "𝄞": "A"
+      },
+      "result": [
+        "A"
+      ],
+      "result_paths": [
+        "$['𝄞']"
+      ],
+      "tags": [
+        "unicode"
       ]
     },
     {
@@ -3508,6 +5632,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['\"']"
       ]
     },
     {
@@ -3518,6 +5645,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['\\\\']"
       ]
     },
     {
@@ -3528,6 +5658,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['/']"
       ]
     },
     {
@@ -3538,6 +5671,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['\\b']"
       ]
     },
     {
@@ -3548,6 +5684,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['\\f']"
       ]
     },
     {
@@ -3558,6 +5697,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['\\n']"
       ]
     },
     {
@@ -3568,6 +5710,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['\\r']"
       ]
     },
     {
@@ -3578,6 +5723,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['\\t']"
       ]
     },
     {
@@ -3588,6 +5736,12 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['☺']"
+      ],
+      "tags": [
+        "unicode"
       ]
     },
     {
@@ -3598,6 +5752,44 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['☺']"
+      ],
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, escaped é, lower case hex e",
+      "selector": "$[\"\\u00e9\"]",
+      "document": {
+        "é": "A"
+      },
+      "result": [
+        "A"
+      ],
+      "result_paths": [
+        "$['é']"
+      ],
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, escaped control character",
+      "selector": "$[\"\\u001f\"]",
+      "document": {
+        "\u001f": "A"
+      },
+      "result": [
+        "A"
+      ],
+      "result_paths": [
+        "$['\\u001f']"
+      ],
+      "tags": [
+        "unicode"
       ]
     },
     {
@@ -3608,6 +5800,12 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['𝄞']"
+      ],
+      "tags": [
+        "unicode"
       ]
     },
     {
@@ -3618,6 +5816,44 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['😀']"
+      ],
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, before high surrogates",
+      "selector": "$[\"\\uD7FF\\uD7FF\"]",
+      "document": {
+        "퟿퟿": "A"
+      },
+      "result": [
+        "A"
+      ],
+      "result_paths": [
+        "$['퟿퟿']"
+      ],
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, after low surrogates",
+      "selector": "$[\"\\uE000\\uE000\"]",
+      "document": {
+        "": "A"
+      },
+      "result": [
+        "A"
+      ],
+      "result_paths": [
+        "$['']"
+      ],
+      "tags": [
+        "unicode"
       ]
     },
     {
@@ -3636,6 +5872,172 @@
       "invalid_selector": true
     },
     {
+      "name": "name selector, double quotes, escape at end of line",
+      "selector": "$[\"\\\n\"]",
+      "invalid_selector": true
+    },
+    {
+      "name": "name selector, double quotes, question mark escape",
+      "selector": "$[\"\\?\"]",
+      "invalid_selector": true
+    },
+    {
+      "name": "name selector, double quotes, bell escape",
+      "selector": "$[\"\\a\"]",
+      "invalid_selector": true
+    },
+    {
+      "name": "name selector, double quotes, vertical tab escape",
+      "selector": "$[\"\\v\"]",
+      "invalid_selector": true
+    },
+    {
+      "name": "name selector, double quotes, 0 escape",
+      "selector": "$[\"\\0\"]",
+      "invalid_selector": true
+    },
+    {
+      "name": "name selector, double quotes, x escape",
+      "selector": "$[\"\\x12\"]",
+      "invalid_selector": true
+    },
+    {
+      "name": "name selector, double quotes, n escape",
+      "selector": "$[\"\\N{LATIN CAPITAL LETTER A}\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, unicode escape no hex",
+      "selector": "$[\"\\u\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, unicode escape too few hex",
+      "selector": "$[\"\\u123\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, unicode escape upper u",
+      "selector": "$[\"\\U1234\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, unicode escape upper u long",
+      "selector": "$[\"\\U0010FFFF\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, unicode escape plus",
+      "selector": "$[\"\\u+1234\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, unicode escape brackets",
+      "selector": "$[\"\\u{1234}\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, unicode escape brackets long",
+      "selector": "$[\"\\u{10ffff}\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, single high surrogate",
+      "selector": "$[\"\\uD800\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, single low surrogate",
+      "selector": "$[\"\\uDC00\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, high high surrogate",
+      "selector": "$[\"\\uD800\\uD800\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, low low surrogate",
+      "selector": "$[\"\\uDC00\\uDC00\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, surrogate non-surrogate",
+      "selector": "$[\"\\uD800\\u1234\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, non-surrogate surrogate",
+      "selector": "$[\"\\u1234\\uDC00\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, surrogate supplementary",
+      "selector": "$[\"\\uD800𝄞\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, supplementary surrogate",
+      "selector": "$[\"𝄞\\uDC00\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, double quotes, surrogate incomplete low",
+      "selector": "$[\"\\uD800\\uDC0\"]",
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
       "name": "name selector, single quotes",
       "selector": "$['a']",
       "document": {
@@ -3644,6 +6046,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['a']"
       ]
     },
     {
@@ -3653,7 +6058,8 @@
         "a": "A",
         "b": "B"
       },
-      "result": []
+      "result": [],
+      "result_paths": []
     },
     {
       "name": "name selector, single quotes, array data",
@@ -3662,167 +6068,264 @@
         "first",
         "second"
       ],
-      "result": []
+      "result": [],
+      "result_paths": []
     },
     {
       "name": "name selector, single quotes, embedded U+0000",
       "selector": "$['\u0000']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0001",
       "selector": "$['\u0001']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0002",
       "selector": "$['\u0002']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0003",
       "selector": "$['\u0003']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0004",
       "selector": "$['\u0004']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0005",
       "selector": "$['\u0005']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0006",
       "selector": "$['\u0006']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0007",
       "selector": "$['\u0007']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0008",
       "selector": "$['\b']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0009",
       "selector": "$['\t']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+000A",
       "selector": "$['\n']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+000B",
       "selector": "$['\u000b']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+000C",
       "selector": "$['\f']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+000D",
       "selector": "$['\r']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+000E",
       "selector": "$['\u000e']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+000F",
       "selector": "$['\u000f']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0010",
       "selector": "$['\u0010']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0011",
       "selector": "$['\u0011']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0012",
       "selector": "$['\u0012']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0013",
       "selector": "$['\u0013']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0014",
       "selector": "$['\u0014']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0015",
       "selector": "$['\u0015']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0016",
       "selector": "$['\u0016']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0017",
       "selector": "$['\u0017']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0018",
       "selector": "$['\u0018']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0019",
       "selector": "$['\u0019']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+001A",
       "selector": "$['\u001a']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+001B",
       "selector": "$['\u001b']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+001C",
       "selector": "$['\u001c']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+001D",
       "selector": "$['\u001d']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+001E",
       "selector": "$['\u001e']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+001F",
       "selector": "$['\u001f']",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "unicode"
+      ]
     },
     {
       "name": "name selector, single quotes, embedded U+0020",
@@ -3832,6 +6335,12 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$[' ']"
+      ],
+      "tags": [
+        "unicode"
       ]
     },
     {
@@ -3842,6 +6351,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['\\'']"
       ]
     },
     {
@@ -3852,6 +6364,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['\\\\']"
       ]
     },
     {
@@ -3862,6 +6377,12 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['/']"
+      ],
+      "tags": [
+        "unicode"
       ]
     },
     {
@@ -3872,6 +6393,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['\\b']"
       ]
     },
     {
@@ -3882,6 +6406,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['\\f']"
       ]
     },
     {
@@ -3892,6 +6419,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['\\n']"
       ]
     },
     {
@@ -3902,6 +6432,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['\\r']"
       ]
     },
     {
@@ -3912,6 +6445,9 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['\\t']"
       ]
     },
     {
@@ -3922,6 +6458,12 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['☺']"
+      ],
+      "tags": [
+        "unicode"
       ]
     },
     {
@@ -3932,6 +6474,44 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['☺']"
+      ],
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, single quotes, escaped é, lower case hex e",
+      "selector": "$['\\u00e9']",
+      "document": {
+        "é": "A"
+      },
+      "result": [
+        "A"
+      ],
+      "result_paths": [
+        "$['é']"
+      ],
+      "tags": [
+        "unicode"
+      ]
+    },
+    {
+      "name": "name selector, single quotes, escaped control character",
+      "selector": "$['\\u001f']",
+      "document": {
+        "\u001f": "A"
+      },
+      "result": [
+        "A"
+      ],
+      "result_paths": [
+        "$['\\u001f']"
+      ],
+      "tags": [
+        "unicode"
       ]
     },
     {
@@ -3942,6 +6522,12 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['𝄞']"
+      ],
+      "tags": [
+        "unicode"
       ]
     },
     {
@@ -3952,6 +6538,12 @@
       },
       "result": [
         "A"
+      ],
+      "result_paths": [
+        "$['😀']"
+      ],
+      "tags": [
+        "unicode"
       ]
     },
     {
@@ -3979,6 +6571,9 @@
       },
       "result": [
         "C"
+      ],
+      "result_paths": [
+        "$['']"
       ]
     },
     {
@@ -3991,6 +6586,9 @@
       },
       "result": [
         "C"
+      ],
+      "result_paths": [
+        "$['']"
       ]
     },
     {
@@ -4011,6 +6609,13 @@
       "result": [
         1,
         2
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[2]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4032,6 +6637,14 @@
         1,
         3,
         5
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]",
+        "$[5]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4048,6 +6661,15 @@
         1,
         2,
         3
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[2]",
+        "$[3]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4064,6 +6686,15 @@
         1,
         2,
         3
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[2]",
+        "$[3]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4084,6 +6715,13 @@
       "result": [
         0,
         1
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4107,6 +6745,16 @@
         4,
         6,
         8
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[2]",
+        "$[4]",
+        "$[6]",
+        "$[8]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4123,6 +6771,15 @@
         2,
         1,
         0
+      ],
+      "result_paths": [
+        "$[3]",
+        "$[2]",
+        "$[1]",
+        "$[0]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4138,6 +6795,14 @@
         3,
         2,
         1
+      ],
+      "result_paths": [
+        "$[3]",
+        "$[2]",
+        "$[1]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4153,6 +6818,14 @@
         2,
         1,
         0
+      ],
+      "result_paths": [
+        "$[2]",
+        "$[1]",
+        "$[0]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4167,6 +6840,13 @@
       "result": [
         3,
         1
+      ],
+      "result_paths": [
+        "$[3]",
+        "$[1]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4184,7 +6864,11 @@
         8,
         9
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "slice"
+      ]
     },
     {
       "name": "slice selector, negative range with negative step",
@@ -4204,6 +6888,13 @@
       "result": [
         9,
         8
+      ],
+      "result_paths": [
+        "$[9]",
+        "$[8]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4225,6 +6916,14 @@
         9,
         7,
         5
+      ],
+      "result_paths": [
+        "$[9]",
+        "$[7]",
+        "$[5]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4246,6 +6945,14 @@
         9,
         7,
         5
+      ],
+      "result_paths": [
+        "$[9]",
+        "$[7]",
+        "$[5]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4266,6 +6973,13 @@
       "result": [
         5,
         6
+      ],
+      "result_paths": [
+        "$[5]",
+        "$[6]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4286,6 +7000,13 @@
       "result": [
         8,
         9
+      ],
+      "result_paths": [
+        "$[8]",
+        "$[9]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4312,6 +7033,19 @@
         6,
         7,
         8
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[2]",
+        "$[3]",
+        "$[4]",
+        "$[5]",
+        "$[6]",
+        "$[7]",
+        "$[8]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4338,6 +7072,19 @@
         4,
         3,
         2
+      ],
+      "result_paths": [
+        "$[9]",
+        "$[8]",
+        "$[7]",
+        "$[6]",
+        "$[5]",
+        "$[4]",
+        "$[3]",
+        "$[2]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4358,17 +7105,108 @@
       "result": [
         7,
         6
+      ],
+      "result_paths": [
+        "$[7]",
+        "$[6]"
+      ],
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, in serial, on nested array",
+      "selector": "$[1:3][1:2]",
+      "document": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        [
+          "d",
+          "e",
+          "f"
+        ],
+        [
+          "g",
+          "h",
+          "i"
+        ]
+      ],
+      "result": [
+        "e",
+        "h"
+      ],
+      "result_paths": [
+        "$[1][1]",
+        "$[2][1]"
+      ],
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, in serial, on flat array",
+      "selector": "$[1:3][::]",
+      "document": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, negative from, negative to, positive step",
+      "selector": "$[-5:-2]",
+      "document": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "result": [
+        5,
+        6,
+        7
+      ],
+      "result_paths": [
+        "$[5]",
+        "$[6]",
+        "$[7]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
       "name": "slice selector, too many colons",
       "selector": "$[1:2:3:4]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
     },
     {
       "name": "slice selector, non-integer array index",
       "selector": "$[1:2:a]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
     },
     {
       "name": "slice selector, zero step",
@@ -4385,7 +7223,11 @@
         8,
         9
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "slice"
+      ]
     },
     {
       "name": "slice selector, empty range",
@@ -4402,19 +7244,31 @@
         8,
         9
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "slice"
+      ]
     },
     {
       "name": "slice selector, slice selector with everything omitted with empty array",
       "selector": "$[:]",
       "document": [],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "slice"
+      ]
     },
     {
       "name": "slice selector, negative step with empty array",
       "selector": "$[::-1]",
       "document": [],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "slice"
+      ]
     },
     {
       "name": "slice selector, maximal range with positive step",
@@ -4442,6 +7296,21 @@
         7,
         8,
         9
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[2]",
+        "$[3]",
+        "$[4]",
+        "$[5]",
+        "$[6]",
+        "$[7]",
+        "$[8]",
+        "$[9]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4469,6 +7338,20 @@
         3,
         2,
         1
+      ],
+      "result_paths": [
+        "$[9]",
+        "$[8]",
+        "$[7]",
+        "$[6]",
+        "$[5]",
+        "$[4]",
+        "$[3]",
+        "$[2]",
+        "$[1]"
+      ],
+      "tags": [
+        "slice"
       ]
     },
     {
@@ -4495,6 +7378,20 @@
         7,
         8,
         9
+      ],
+      "result_paths": [
+        "$[2]",
+        "$[3]",
+        "$[4]",
+        "$[5]",
+        "$[6]",
+        "$[7]",
+        "$[8]",
+        "$[9]"
+      ],
+      "tags": [
+        "boundary",
+        "slice"
       ]
     },
     {
@@ -4514,6 +7411,13 @@
       ],
       "result": [
         0
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "boundary",
+        "slice"
       ]
     },
     {
@@ -4541,6 +7445,21 @@
         3,
         2,
         1
+      ],
+      "result_paths": [
+        "$[9]",
+        "$[8]",
+        "$[7]",
+        "$[6]",
+        "$[5]",
+        "$[4]",
+        "$[3]",
+        "$[2]",
+        "$[1]"
+      ],
+      "tags": [
+        "boundary",
+        "slice"
       ]
     },
     {
@@ -4563,6 +7482,16 @@
         2,
         1,
         0
+      ],
+      "result_paths": [
+        "$[3]",
+        "$[2]",
+        "$[1]",
+        "$[0]"
+      ],
+      "tags": [
+        "boundary",
+        "slice"
       ]
     },
     {
@@ -4582,6 +7511,13 @@
       ],
       "result": [
         1
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "boundary",
+        "slice"
       ]
     },
     {
@@ -4601,37 +7537,378 @@
       ],
       "result": [
         9
+      ],
+      "result_paths": [
+        "$[9]"
+      ],
+      "tags": [
+        "boundary",
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, start, min exact",
+      "selector": "$[-9007199254740991::]",
+      "document": [],
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "boundary",
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, start, max exact",
+      "selector": "$[9007199254740991::]",
+      "document": [],
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "boundary",
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, start, min exact - 1",
+      "selector": "$[-9007199254740992::]",
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, start, max exact + 1",
+      "selector": "$[9007199254740992::]",
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, end, min exact",
+      "selector": "$[:-9007199254740991:]",
+      "document": [],
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "boundary",
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, end, max exact",
+      "selector": "$[:9007199254740991:]",
+      "document": [],
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "boundary",
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, end, min exact - 1",
+      "selector": "$[:-9007199254740992:]",
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, end, max exact + 1",
+      "selector": "$[:9007199254740992:]",
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, step, min exact",
+      "selector": "$[::-9007199254740991]",
+      "document": [],
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "boundary",
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, step, max exact",
+      "selector": "$[::9007199254740991]",
+      "document": [],
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "boundary",
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, step, min exact - 1",
+      "selector": "$[::-9007199254740992]",
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, step, max exact + 1",
+      "selector": "$[::9007199254740992]",
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "slice"
       ]
     },
     {
       "name": "slice selector, overflowing to value",
       "selector": "$[2:231584178474632390847141970017375815706539969331281128078915168015826259279872]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "slice"
+      ]
     },
     {
       "name": "slice selector, underflowing from value",
       "selector": "$[-231584178474632390847141970017375815706539969331281128078915168015826259279872:1]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "slice"
+      ]
     },
     {
       "name": "slice selector, overflowing from value with negative step",
       "selector": "$[231584178474632390847141970017375815706539969331281128078915168015826259279872:0:-1]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "slice"
+      ]
     },
     {
       "name": "slice selector, underflowing to value with negative step",
       "selector": "$[3:-231584178474632390847141970017375815706539969331281128078915168015826259279872:-1]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "slice"
+      ]
     },
     {
       "name": "slice selector, overflowing step",
       "selector": "$[1:10:231584178474632390847141970017375815706539969331281128078915168015826259279872]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "slice"
+      ]
     },
     {
       "name": "slice selector, underflowing step",
       "selector": "$[-1:-10:-231584178474632390847141970017375815706539969331281128078915168015826259279872]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "boundary",
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, start, leading 0",
+      "selector": "$[01::]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, start, decimal",
+      "selector": "$[1.0::]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, start, plus",
+      "selector": "$[+1::]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, start, minus space",
+      "selector": "$[- 1::]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, start, -0",
+      "selector": "$[-0::]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, start, leading -0",
+      "selector": "$[-01::]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, end, leading 0",
+      "selector": "$[:01:]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, end, decimal",
+      "selector": "$[:1.0:]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, end, plus",
+      "selector": "$[:+1:]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, end, minus space",
+      "selector": "$[:- 1:]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, end, -0",
+      "selector": "$[:-0:]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, end, leading -0",
+      "selector": "$[:-01:]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, step, leading 0",
+      "selector": "$[::01]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, step, decimal",
+      "selector": "$[::1.0]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, step, plus",
+      "selector": "$[::+1]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, step, minus space",
+      "selector": "$[::- 1]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, step, -0",
+      "selector": "$[::-0]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, step, leading -0",
+      "selector": "$[::-01]",
+      "invalid_selector": true,
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, explicit start, omitted end and step",
+      "selector": "$[9::]",
+      "document": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "result": [
+        9
+      ],
+      "result_paths": [
+        "$[9]"
+      ],
+      "tags": [
+        "slice"
+      ]
+    },
+    {
+      "name": "slice selector, explicit start equal to length, omitted end and step",
+      "selector": "$[10::]",
+      "document": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "slice"
+      ]
     },
     {
       "name": "functions, count, count function",
@@ -4669,6 +7946,14 @@
           ],
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "count",
+        "function"
       ]
     },
     {
@@ -4693,7 +7978,12 @@
           "d": "f"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "count",
+        "function"
+      ]
     },
     {
       "name": "functions, count, multiple-selector arg",
@@ -4728,47 +8018,87 @@
           "a": 1,
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[2]"
+      ],
+      "tags": [
+        "count",
+        "function"
       ]
     },
     {
       "name": "functions, count, non-query arg, number",
       "selector": "$[?count(1)>2]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "count",
+        "function"
+      ]
     },
     {
       "name": "functions, count, non-query arg, string",
       "selector": "$[?count('string')>2]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "count",
+        "function"
+      ]
     },
     {
       "name": "functions, count, non-query arg, true",
       "selector": "$[?count(true)>2]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "count",
+        "function"
+      ]
     },
     {
       "name": "functions, count, non-query arg, false",
       "selector": "$[?count(false)>2]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "count",
+        "function"
+      ]
     },
     {
       "name": "functions, count, non-query arg, null",
       "selector": "$[?count(null)>2]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "count",
+        "function"
+      ]
     },
     {
       "name": "functions, count, result must be compared",
       "selector": "$[?count(@..*)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "count",
+        "function"
+      ]
     },
     {
       "name": "functions, count, no params",
       "selector": "$[?count()==1]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "count",
+        "function"
+      ]
     },
     {
       "name": "functions, count, too many params",
       "selector": "$[?count(@.a,@.b)==1]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "count",
+        "function"
+      ]
     },
     {
       "name": "functions, length, string data",
@@ -4785,6 +8115,13 @@
         {
           "a": "ab"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "length"
       ]
     },
     {
@@ -4805,6 +8142,33 @@
         "☺☺",
         "жж",
         "阿美"
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[4]",
+        "$[7]"
+      ],
+      "tags": [
+        "function",
+        "length"
+      ]
+    },
+    {
+      "name": "functions, length, length counts a supplementary Unicode character once",
+      "selector": "$[?length(@) == 1]",
+      "document": [
+        "😀"
+      ],
+      "result": [
+        "😀"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "length",
+        "unicode"
       ]
     },
     {
@@ -4832,6 +8196,13 @@
             3
           ]
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "length"
       ]
     },
     {
@@ -4842,7 +8213,12 @@
           "d": "f"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "function",
+        "length"
+      ]
     },
     {
       "name": "functions, length, number arg",
@@ -4852,7 +8228,12 @@
           "d": "f"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "function",
+        "length"
+      ]
     },
     {
       "name": "functions, length, true arg",
@@ -4862,7 +8243,12 @@
           "d": "f"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "function",
+        "length"
+      ]
     },
     {
       "name": "functions, length, false arg",
@@ -4872,7 +8258,12 @@
           "d": "f"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "function",
+        "length"
+      ]
     },
     {
       "name": "functions, length, null arg",
@@ -4882,27 +8273,48 @@
           "d": "f"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "function",
+        "length"
+      ]
     },
     {
       "name": "functions, length, result must be compared",
       "selector": "$[?length(@.a)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "length"
+      ]
     },
     {
       "name": "functions, length, no params",
       "selector": "$[?length()==1]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "length"
+      ]
     },
     {
       "name": "functions, length, too many params",
       "selector": "$[?length(@.a,@.b)==1]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "length"
+      ]
     },
     {
       "name": "functions, length, non-singular query arg",
       "selector": "$[?length(@.*)<3]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "length"
+      ]
     },
     {
       "name": "functions, length, arg is a function expression",
@@ -4922,6 +8334,14 @@
         {
           "a": "ab"
         }
+      ],
+      "result_paths": [
+        "$['values'][0]"
+      ],
+      "tags": [
+        "function",
+        "length",
+        "value"
       ]
     },
     {
@@ -4942,6 +8362,32 @@
         {
           "a": "ab"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "length",
+        "value"
+      ]
+    },
+    {
+      "name": "functions, length, non-singular query arg, multiple index selectors",
+      "selector": "$[?length(@[1, 2])<3]",
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "length"
+      ]
+    },
+    {
+      "name": "functions, length, non-singular query arg, multiple name selectors",
+      "selector": "$[?length(@['a', 'b'])<3]",
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "length"
       ]
     },
     {
@@ -4956,6 +8402,13 @@
         {
           "a": "ab"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
@@ -4970,6 +8423,13 @@
         {
           "a": "ab"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
@@ -4991,6 +8451,13 @@
       },
       "result": [
         "bab"
+      ],
+      "result_paths": [
+        "$['values'][2]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
@@ -5001,7 +8468,12 @@
           "a": "ab"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "function",
+        "match"
+      ]
     },
     {
       "name": "functions, match, not a match",
@@ -5011,7 +8483,12 @@
           "a": "bc"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "function",
+        "match"
+      ]
     },
     {
       "name": "functions, match, select non-match",
@@ -5025,6 +8502,13 @@
         {
           "a": "bc"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
@@ -5035,7 +8519,12 @@
           "a": "bc"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "function",
+        "match"
+      ]
     },
     {
       "name": "functions, match, non-string second arg",
@@ -5045,7 +8534,12 @@
           "a": "bc"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "function",
+        "match"
+      ]
     },
     {
       "name": "functions, match, filter, match function, unicode char class, uppercase",
@@ -5061,6 +8555,13 @@
       ],
       "result": [
         "Ж"
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
@@ -5077,6 +8578,14 @@
       "result": [
         "ж",
         "1"
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[2]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
@@ -5092,6 +8601,13 @@
       ],
       "result": [
         "a𐄁b"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
@@ -5107,6 +8623,13 @@
       ],
       "result": [
         "\u2028"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
@@ -5122,22 +8645,50 @@
       ],
       "result": [
         "\u2029"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
       "name": "functions, match, result cannot be compared",
       "selector": "$[?match(@.a, 'a.*')==true]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "match"
+      ]
     },
     {
       "name": "functions, match, too few params",
       "selector": "$[?match(@.a)==1]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "match"
+      ]
     },
     {
       "name": "functions, match, too many params",
       "selector": "$[?match(@.a,@.b,@.c)==1]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "match"
+      ]
+    },
+    {
+      "name": "functions, match, missing closing parenthesis",
+      "selector": "$[?match(@.a, 'a.*']",
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "match"
+      ]
     },
     {
       "name": "functions, match, arg is a function expression",
@@ -5157,6 +8708,14 @@
         {
           "a": "ab"
         }
+      ],
+      "result_paths": [
+        "$['values'][0]"
+      ],
+      "tags": [
+        "function",
+        "match",
+        "value"
       ]
     },
     {
@@ -5170,6 +8729,14 @@
       "result": [
         "abc",
         "a.c"
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
@@ -5182,6 +8749,13 @@
       ],
       "result": [
         "a.c"
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
@@ -5195,6 +8769,13 @@
       ],
       "result": [
         "a\\\u2028c"
+      ],
+      "result_paths": [
+        "$[3]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
@@ -5207,6 +8788,13 @@
       ],
       "result": [
         "a[\u2028c"
+      ],
+      "result_paths": [
+        "$[2]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
@@ -5221,33 +8809,245 @@
       "result": [
         "a.c",
         "a]c"
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
-      "name": "functions, match, explicit caret",
+      "name": "functions, match, anchored at the start",
+      "selector": "$[?match(@, 'bc')]",
+      "document": [
+        "abc",
+        "bc"
+      ],
+      "result": [
+        "bc"
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "match"
+      ]
+    },
+    {
+      "name": "functions, match, anchored at the end",
+      "selector": "$[?match(@, 'ab')]",
+      "document": [
+        "abc",
+        "ab"
+      ],
+      "result": [
+        "ab"
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "match"
+      ]
+    },
+    {
+      "name": "functions, match, not matched before a trailing newline",
+      "selector": "$[?match(@, 'ab')]",
+      "document": [
+        "ab\n",
+        "ab"
+      ],
+      "result": [
+        "ab"
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "match"
+      ]
+    },
+    {
+      "name": "functions, match, alternation",
+      "selector": "$[?match(@, 'ab|cd')]",
+      "document": [
+        "ab",
+        "cd",
+        "ac",
+        "abcd"
+      ],
+      "result": [
+        "ab",
+        "cd"
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "match"
+      ]
+    },
+    {
+      "name": "functions, match, alternation, anchored at the start",
+      "selector": "$[?match(@, 'ab|cd')]",
+      "document": [
+        "xcd",
+        "ab"
+      ],
+      "result": [
+        "ab"
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "match"
+      ]
+    },
+    {
+      "name": "functions, match, alternation, anchored at the end",
+      "selector": "$[?match(@, 'ab|cd')]",
+      "document": [
+        "abx",
+        "cd"
+      ],
+      "result": [
+        "cd"
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "match"
+      ]
+    },
+    {
+      "name": "functions, match, single-char escapes in character class",
+      "selector": "$[?match(@, '[\\\\n\\\\r\\\\t\\\\-\\\\^]')]",
+      "document": [
+        "\n",
+        "\r",
+        "\t",
+        "-",
+        "^",
+        "n",
+        "r",
+        "t",
+        "\\"
+      ],
+      "result": [
+        "\n",
+        "\r",
+        "\t",
+        "-",
+        "^"
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[2]",
+        "$[3]",
+        "$[4]"
+      ],
+      "tags": [
+        "function",
+        "match"
+      ]
+    },
+    {
+      "name": "functions, match, caret is an ordinary character",
       "selector": "$[?match(@, '^ab.*')]",
       "document": [
         "abc",
         "axc",
         "ab",
-        "xab"
+        "xab",
+        "^abc",
+        "^ab"
       ],
       "result": [
-        "abc",
-        "ab"
+        "^abc",
+        "^ab"
+      ],
+      "result_paths": [
+        "$[4]",
+        "$[5]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
-      "name": "functions, match, explicit dollar",
+      "name": "functions, match, dollar is an ordinary character",
       "selector": "$[?match(@, '.*bc$')]",
       "document": [
         "abc",
         "axc",
         "ab",
-        "abcx"
+        "abcx",
+        "abc$",
+        "xbc$"
       ],
       "result": [
-        "abc"
+        "abc$",
+        "xbc$"
+      ],
+      "result_paths": [
+        "$[4]",
+        "$[5]"
+      ],
+      "tags": [
+        "function",
+        "match"
+      ]
+    },
+    {
+      "name": "functions, match, caret in the middle",
+      "selector": "$[?match(@, 'a^b')]",
+      "document": [
+        "a^b",
+        "ab",
+        "b"
+      ],
+      "result": [
+        "a^b"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "match"
+      ]
+    },
+    {
+      "name": "functions, match, dollar in the middle",
+      "selector": "$[?match(@, 'a$b')]",
+      "document": [
+        "a$b",
+        "ab",
+        "a"
+      ],
+      "result": [
+        "a$b"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "match"
       ]
     },
     {
@@ -5262,6 +9062,13 @@
         {
           "a": "the end is ab"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5276,6 +9083,13 @@
         {
           "a": "the end is ab"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5290,6 +9104,13 @@
         {
           "a": "ab is at the start"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5304,6 +9125,13 @@
         {
           "a": "contains two matches"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5327,6 +9155,15 @@
         "bab",
         "bba",
         "bbab"
+      ],
+      "result_paths": [
+        "$['values'][2]",
+        "$['values'][3]",
+        "$['values'][4]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5337,7 +9174,12 @@
           "a": "contains two matches"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "function",
+        "search"
+      ]
     },
     {
       "name": "functions, search, not a match",
@@ -5347,7 +9189,12 @@
           "a": "bc"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "function",
+        "search"
+      ]
     },
     {
       "name": "functions, search, select non-match",
@@ -5361,6 +9208,13 @@
         {
           "a": "bc"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5371,7 +9225,12 @@
           "a": "bc"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "function",
+        "search"
+      ]
     },
     {
       "name": "functions, search, non-string second arg",
@@ -5381,7 +9240,12 @@
           "a": "bc"
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "function",
+        "search"
+      ]
     },
     {
       "name": "functions, search, filter, search function, unicode char class, uppercase",
@@ -5398,6 +9262,14 @@
       "result": [
         "Ж",
         "жЖ"
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5414,6 +9286,14 @@
       "result": [
         "ж",
         "1"
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[2]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5429,6 +9309,13 @@
       ],
       "result": [
         "a𐄁bc"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5446,6 +9333,14 @@
       "result": [
         "\u2028",
         "\r\u2028\n"
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5463,22 +9358,42 @@
       "result": [
         "\u2029",
         "\r\u2029\n"
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
       "name": "functions, search, result cannot be compared",
       "selector": "$[?search(@.a, 'a.*')==true]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "search"
+      ]
     },
     {
       "name": "functions, search, too few params",
       "selector": "$[?search(@.a)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "search"
+      ]
     },
     {
       "name": "functions, search, too many params",
       "selector": "$[?search(@.a,@.b,@.c)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "search"
+      ]
     },
     {
       "name": "functions, search, arg is a function expression",
@@ -5501,6 +9416,16 @@
         "bab",
         "bba",
         "bbab"
+      ],
+      "result_paths": [
+        "$['values'][2]",
+        "$['values'][3]",
+        "$['values'][4]"
+      ],
+      "tags": [
+        "function",
+        "search",
+        "value"
       ]
     },
     {
@@ -5514,6 +9439,14 @@
       "result": [
         "x abc y",
         "x a.c y"
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5526,6 +9459,13 @@
       ],
       "result": [
         "x a.c y"
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5539,6 +9479,13 @@
       ],
       "result": [
         "x a\\\u2028c y"
+      ],
+      "result_paths": [
+        "$[3]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5551,6 +9498,13 @@
       ],
       "result": [
         "x a[\u2028c y"
+      ],
+      "result_paths": [
+        "$[2]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5565,6 +9519,104 @@
       "result": [
         "x a.c y",
         "x a]c y"
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "function",
+        "search"
+      ]
+    },
+    {
+      "name": "functions, search, caret is an ordinary character",
+      "selector": "$[?search(@, '^b')]",
+      "document": [
+        "abc",
+        "bc",
+        "a^bc"
+      ],
+      "result": [
+        "a^bc"
+      ],
+      "result_paths": [
+        "$[2]"
+      ],
+      "tags": [
+        "function",
+        "search"
+      ]
+    },
+    {
+      "name": "functions, search, dollar is an ordinary character",
+      "selector": "$[?search(@, 'b$')]",
+      "document": [
+        "ab",
+        "ab$c",
+        "b"
+      ],
+      "result": [
+        "ab$c"
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "search"
+      ]
+    },
+    {
+      "name": "functions, search, alternation",
+      "selector": "$[?search(@, 'ab|cd')]",
+      "document": [
+        "xabx",
+        "xcdx",
+        "xacx"
+      ],
+      "result": [
+        "xabx",
+        "xcdx"
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "search"
+      ]
+    },
+    {
+      "name": "functions, search, single-char escapes in character class",
+      "selector": "$[?search(@, '[\\\\n\\\\r\\\\t\\\\-\\\\^]')]",
+      "document": [
+        "a\nb",
+        "a\rb",
+        "a\tb",
+        "a-b",
+        "a^b",
+        "anrtb",
+        "a\\b"
+      ],
+      "result": [
+        "a\nb",
+        "a\rb",
+        "a\tb",
+        "a-b",
+        "a^b"
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]",
+        "$[2]",
+        "$[3]",
+        "$[4]"
+      ],
+      "tags": [
+        "function",
+        "search"
       ]
     },
     {
@@ -5592,6 +9644,14 @@
         {
           "foo": 4
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "function",
+        "value"
       ]
     },
     {
@@ -5607,22 +9667,48 @@
           "bar": 4
         }
       ],
-      "result": []
+      "result": [],
+      "result_paths": [],
+      "tags": [
+        "function",
+        "value"
+      ]
     },
     {
       "name": "functions, value, too few params",
       "selector": "$[?value()==4]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "value"
+      ]
     },
     {
       "name": "functions, value, too many params",
       "selector": "$[?value(@.a,@.b)==4]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "value"
+      ]
     },
     {
       "name": "functions, value, result must be compared",
       "selector": "$[?value(@.a)]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "function",
+        "value"
+      ]
+    },
+    {
+      "name": "whitespace, filter, nonbreaking space before a segment is invalid",
+      "selector": "$ .a",
+      "invalid_selector": true,
+      "tags": [
+        "unicode",
+        "whitespace"
+      ]
     },
     {
       "name": "whitespace, filter, space between question mark and expression",
@@ -5642,6 +9728,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5662,6 +9754,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5682,6 +9780,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5702,6 +9806,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5722,6 +9832,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5742,6 +9858,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5762,6 +9884,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5782,6 +9910,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5802,6 +9936,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5822,6 +9962,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5842,6 +9988,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5862,6 +10014,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5882,6 +10040,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5902,6 +10066,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5922,6 +10092,12 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -5942,27 +10118,96 @@
           "a": "b",
           "d": "e"
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
+      ]
+    },
+    {
+      "name": "whitespace, filter, space before the closing parenthesis of a comparison",
+      "selector": "$[?(1 == 1 )]",
+      "document": [
+        0
+      ],
+      "result": [
+        0
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "filter",
+        "whitespace"
+      ]
+    },
+    {
+      "name": "whitespace, filter, trailing space after the final segment is invalid",
+      "selector": "$.a ",
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
+    },
+    {
+      "name": "whitespace, filter, space inside a singular index segment is invalid",
+      "selector": "$[?@[ 0 ] == 1]",
+      "invalid_selector": true,
+      "tags": [
+        "filter",
+        "whitespace"
+      ]
+    },
+    {
+      "name": "whitespace, filter, space inside a singular name segment is invalid",
+      "selector": "$[?@['a' ] == 1]",
+      "invalid_selector": true,
+      "tags": [
+        "filter",
+        "whitespace"
       ]
     },
     {
       "name": "whitespace, functions, space between function name and parenthesis",
       "selector": "$[?count (@.*)==1]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "count",
+        "function",
+        "whitespace"
+      ]
     },
     {
       "name": "whitespace, functions, newline between function name and parenthesis",
       "selector": "$[?count\n(@.*)==1]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "count",
+        "function",
+        "whitespace"
+      ]
     },
     {
       "name": "whitespace, functions, tab between function name and parenthesis",
       "selector": "$[?count\t(@.*)==1]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "count",
+        "function",
+        "whitespace"
+      ]
     },
     {
       "name": "whitespace, functions, return between function name and parenthesis",
       "selector": "$[?count\r(@.*)==1]",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "count",
+        "function",
+        "whitespace"
+      ]
     },
     {
       "name": "whitespace, functions, space between parenthesis and arg",
@@ -5986,6 +10231,15 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "count",
+        "function",
+        "whitespace"
       ]
     },
     {
@@ -6010,6 +10264,15 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "count",
+        "function",
+        "whitespace"
       ]
     },
     {
@@ -6034,6 +10297,15 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "count",
+        "function",
+        "whitespace"
       ]
     },
     {
@@ -6058,6 +10330,15 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "count",
+        "function",
+        "whitespace"
       ]
     },
     {
@@ -6069,6 +10350,14 @@
       ],
       "result": [
         "foo"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "search",
+        "whitespace"
       ]
     },
     {
@@ -6080,6 +10369,14 @@
       ],
       "result": [
         "foo"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "search",
+        "whitespace"
       ]
     },
     {
@@ -6091,6 +10388,14 @@
       ],
       "result": [
         "foo"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "search",
+        "whitespace"
       ]
     },
     {
@@ -6102,6 +10407,14 @@
       ],
       "result": [
         "foo"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "search",
+        "whitespace"
       ]
     },
     {
@@ -6113,6 +10426,14 @@
       ],
       "result": [
         "foo"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "search",
+        "whitespace"
       ]
     },
     {
@@ -6124,6 +10445,14 @@
       ],
       "result": [
         "foo"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "search",
+        "whitespace"
       ]
     },
     {
@@ -6135,6 +10464,14 @@
       ],
       "result": [
         "foo"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "search",
+        "whitespace"
       ]
     },
     {
@@ -6146,6 +10483,14 @@
       ],
       "result": [
         "foo"
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "search",
+        "whitespace"
       ]
     },
     {
@@ -6170,6 +10515,15 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "count",
+        "function",
+        "whitespace"
       ]
     },
     {
@@ -6194,6 +10548,15 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "count",
+        "function",
+        "whitespace"
       ]
     },
     {
@@ -6218,6 +10581,15 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "count",
+        "function",
+        "whitespace"
       ]
     },
     {
@@ -6242,6 +10614,15 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "count",
+        "function",
+        "whitespace"
       ]
     },
     {
@@ -6261,6 +10642,14 @@
             "b": "foo"
           }
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "length",
+        "whitespace"
       ]
     },
     {
@@ -6280,6 +10669,14 @@
             "b": "foo"
           }
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "length",
+        "whitespace"
       ]
     },
     {
@@ -6299,6 +10696,14 @@
             "b": "foo"
           }
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "length",
+        "whitespace"
       ]
     },
     {
@@ -6318,6 +10723,14 @@
             "b": "foo"
           }
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "function",
+        "length",
+        "whitespace"
       ]
     },
     {
@@ -6331,6 +10744,14 @@
       ],
       "result": [
         "foo"
+      ],
+      "result_paths": [
+        "$[0]['a']"
+      ],
+      "tags": [
+        "function",
+        "length",
+        "whitespace"
       ]
     },
     {
@@ -6344,6 +10765,14 @@
       ],
       "result": [
         "foo"
+      ],
+      "result_paths": [
+        "$[0]['a']"
+      ],
+      "tags": [
+        "function",
+        "length",
+        "whitespace"
       ]
     },
     {
@@ -6357,6 +10786,14 @@
       ],
       "result": [
         "foo"
+      ],
+      "result_paths": [
+        "$[0]['a']"
+      ],
+      "tags": [
+        "function",
+        "length",
+        "whitespace"
       ]
     },
     {
@@ -6370,6 +10807,14 @@
       ],
       "result": [
         "foo"
+      ],
+      "result_paths": [
+        "$[0]['a']"
+      ],
+      "tags": [
+        "function",
+        "length",
+        "whitespace"
       ]
     },
     {
@@ -6393,6 +10838,13 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6416,6 +10868,13 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6439,6 +10898,13 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6462,6 +10928,13 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6485,6 +10958,13 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6508,6 +10988,13 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6531,6 +11018,13 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6554,6 +11048,13 @@
         {
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6576,6 +11077,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[2]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6598,6 +11105,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[2]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6620,6 +11133,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[2]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6642,6 +11161,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[2]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6664,6 +11189,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[2]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6686,6 +11217,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[2]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6708,6 +11245,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[2]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6730,6 +11273,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[2]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6750,6 +11299,12 @@
           "a": 1,
           "b": 1
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6770,6 +11325,12 @@
           "a": 1,
           "b": 1
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6790,6 +11351,12 @@
           "a": 1,
           "b": 1
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6810,6 +11377,12 @@
           "a": 1,
           "b": 1
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6830,6 +11403,12 @@
           "a": 1,
           "b": 1
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6850,6 +11429,12 @@
           "a": 1,
           "b": 1
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6870,6 +11455,12 @@
           "a": 1,
           "b": 1
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6890,6 +11481,12 @@
           "a": 1,
           "b": 1
         }
+      ],
+      "result_paths": [
+        "$[0]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6910,6 +11507,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6930,6 +11533,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6950,6 +11559,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6970,6 +11585,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -6990,6 +11611,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7010,6 +11637,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7030,6 +11663,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7050,6 +11689,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7070,6 +11715,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7090,6 +11741,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7110,6 +11767,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7130,6 +11793,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7150,6 +11819,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7170,6 +11845,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7190,6 +11871,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7210,6 +11897,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7230,6 +11923,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7250,6 +11949,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7270,6 +11975,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7290,6 +12001,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7310,6 +12027,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7330,6 +12053,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7350,6 +12079,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7370,6 +12105,12 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7398,6 +12139,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7426,6 +12174,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7454,6 +12209,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7482,6 +12244,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7510,6 +12279,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7538,6 +12314,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7566,6 +12349,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7594,6 +12384,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7622,6 +12419,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7650,6 +12454,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7678,6 +12489,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7706,6 +12524,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7734,6 +12559,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7762,6 +12594,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7790,6 +12629,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7818,6 +12664,13 @@
           "a": 1,
           "b": 2
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7840,6 +12693,12 @@
         {
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7862,6 +12721,12 @@
         {
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7884,6 +12749,12 @@
         {
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7906,6 +12777,12 @@
         {
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[1]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7934,6 +12811,13 @@
           "a": "d",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[2]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7962,6 +12846,13 @@
           "a": "d",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[2]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -7990,6 +12881,13 @@
           "a": "d",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[2]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8018,6 +12916,13 @@
           "a": "d",
           "d": "f"
         }
+      ],
+      "result_paths": [
+        "$[0]",
+        "$[2]"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8028,6 +12933,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8038,6 +12949,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8048,6 +12965,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8058,6 +12981,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8070,10 +12999,16 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']['b']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
-      "name": "whitespace, selectors, newline between root and bracket",
+      "name": "whitespace, selectors, newline between bracket and bracket",
       "selector": "$['a'] \n['b']",
       "document": {
         "a": {
@@ -8082,10 +13017,16 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']['b']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
-      "name": "whitespace, selectors, tab between root and bracket",
+      "name": "whitespace, selectors, tab between bracket and bracket",
       "selector": "$['a'] \t['b']",
       "document": {
         "a": {
@@ -8094,10 +13035,16 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']['b']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
-      "name": "whitespace, selectors, return between root and bracket",
+      "name": "whitespace, selectors, return between bracket and bracket",
       "selector": "$['a'] \r['b']",
       "document": {
         "a": {
@@ -8106,6 +13053,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']['b']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8116,6 +13069,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8126,6 +13085,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8136,6 +13101,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8146,47 +13117,77 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
       "name": "whitespace, selectors, space between dot and name",
       "selector": "$. a",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "whitespace, selectors, newline between dot and name",
       "selector": "$.\na",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "whitespace, selectors, tab between dot and name",
       "selector": "$.\ta",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "whitespace, selectors, return between dot and name",
       "selector": "$.\ra",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "whitespace, selectors, space between recursive descent and name",
       "selector": "$.. a",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "whitespace, selectors, newline between recursive descent and name",
       "selector": "$..\na",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "whitespace, selectors, tab between recursive descent and name",
       "selector": "$..\ta",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "whitespace, selectors, return between recursive descent and name",
       "selector": "$..\ra",
-      "invalid_selector": true
+      "invalid_selector": true,
+      "tags": [
+        "whitespace"
+      ]
     },
     {
       "name": "whitespace, selectors, space between bracket and selector",
@@ -8196,6 +13197,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8206,6 +13213,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8216,6 +13229,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8226,6 +13245,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8236,6 +13261,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8246,6 +13277,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8256,6 +13293,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8266,6 +13309,12 @@
       },
       "result": [
         "ab"
+      ],
+      "result_paths": [
+        "$['a']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8278,6 +13327,13 @@
       "result": [
         "ab",
         "bc"
+      ],
+      "result_paths": [
+        "$['a']",
+        "$['b']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8290,6 +13346,13 @@
       "result": [
         "ab",
         "bc"
+      ],
+      "result_paths": [
+        "$['a']",
+        "$['b']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8302,6 +13365,13 @@
       "result": [
         "ab",
         "bc"
+      ],
+      "result_paths": [
+        "$['a']",
+        "$['b']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8314,6 +13384,13 @@
       "result": [
         "ab",
         "bc"
+      ],
+      "result_paths": [
+        "$['a']",
+        "$['b']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8326,6 +13403,13 @@
       "result": [
         "ab",
         "bc"
+      ],
+      "result_paths": [
+        "$['a']",
+        "$['b']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8338,6 +13422,13 @@
       "result": [
         "ab",
         "bc"
+      ],
+      "result_paths": [
+        "$['a']",
+        "$['b']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8350,6 +13441,13 @@
       "result": [
         "ab",
         "bc"
+      ],
+      "result_paths": [
+        "$['a']",
+        "$['b']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8362,6 +13460,13 @@
       "result": [
         "ab",
         "bc"
+      ],
+      "result_paths": [
+        "$['a']",
+        "$['b']"
+      ],
+      "tags": [
+        "whitespace"
       ]
     },
     {
@@ -8378,6 +13483,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8394,6 +13507,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8410,6 +13531,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8426,6 +13555,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8442,6 +13579,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8458,6 +13603,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8474,6 +13627,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8490,6 +13651,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8506,6 +13675,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8522,6 +13699,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8538,6 +13723,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8554,6 +13747,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8570,6 +13771,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8586,6 +13795,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8602,6 +13819,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     },
     {
@@ -8618,6 +13843,14 @@
       "result": [
         2,
         4
+      ],
+      "result_paths": [
+        "$[1]",
+        "$[3]"
+      ],
+      "tags": [
+        "index",
+        "whitespace"
       ]
     }
   ]

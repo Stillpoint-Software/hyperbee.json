@@ -5,7 +5,7 @@ using Hyperbee.Json.Path.Filters.Values;
 
 namespace Hyperbee.Json.Descriptors.Node.Functions;
 
-public class MatchNodeFunction() : ExtensionFunction( MatchMethod, CompareConstraint.MustNotCompare )
+public class MatchNodeFunction() : ExtensionFunction( MatchMethod, CompareConstraint.MustNotCompare, BuiltInFunction.Match )
 {
     public const string Name = "match";
     private static readonly MethodInfo MatchMethod = GetMethod<MatchNodeFunction>( nameof( Match ) );

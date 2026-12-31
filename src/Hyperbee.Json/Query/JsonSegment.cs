@@ -10,6 +10,9 @@ public record SelectorDescriptor
     public SelectorKind SelectorKind { get; internal set; }
     public string Value { get; init; }
 
+    internal FilterExpression Filter { get; init; } // the parsed filter, when the selector is a filter
+    internal object Evaluator { get; set; } // the filter bound to a node type: FilterNode<TNode>
+
     [MethodImpl( MethodImplOptions.AggressiveInlining )]
     public void Deconstruct( out string value, out SelectorKind selectorKind )
     {

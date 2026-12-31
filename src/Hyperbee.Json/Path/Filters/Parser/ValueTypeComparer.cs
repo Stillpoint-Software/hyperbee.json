@@ -23,8 +23,8 @@ public class ValueTypeComparer<TNode> : IValueTypeComparer
      *
      * 1. Compare Value to Value:
      *    - Two values are equal if they are of the same type and have the same value.
-     *    - Integers are compared exactly. Other numbers use a tolerance to handle precision issues.
-     *    - Numbers and strings have an order. As an extension to the RFC, false is less than true.
+     *    - Numbers are compared exactly.
+     *    - Only numbers and strings have an order.
      *    - Values of different types are unordered.
      *
      * 2. Compare Node to Node, or Node to Value:
@@ -68,7 +68,7 @@ public class ValueTypeComparer<TNode> : IValueTypeComparer
         var rightSingle = TryGetComparand( right, out var rightComparand );
 
         if ( leftSingle && rightSingle )
-            return Relate( leftComparand, rightComparand );
+            return ComparandComparer<TNode>.Relate( leftComparand, rightComparand );
 
         // at least one side is a list of more than one node
 
@@ -81,23 +81,6 @@ public class ValueTypeComparer<TNode> : IValueTypeComparer
         };
 
         return equal ? Relation.Equal : Relation.Unordered;
-    }
-
-    internal static Relation Relate( in Comparand<TNode> left, in Comparand<TNode> right )
-    {
-        if ( left.IsNumeric && right.IsNumeric )
-            return Comparand<TNode>.CompareNumbers( left, right );
-
-        if ( left.Kind != right.Kind )
-            return Relation.Unordered;
-
-        return left.Kind switch
-        {
-            ComparandKind.String => Comparand<TNode>.ToRelation( string.CompareOrdinal( left.Text, right.Text ) ),
-            ComparandKind.Boolean => Comparand<TNode>.ToRelation( left.Integer.CompareTo( right.Integer ) ), // extends the RFC: false < true
-            ComparandKind.Node => Descriptor.NodeActions.DeepEquals( left.Node, right.Node ) ? Relation.Equal : Relation.Unordered,
-            _ => Relation.Equal // Null or Nothing
-        };
     }
 
     public bool In( IValueType left, IValueType right )
@@ -115,7 +98,7 @@ public class ValueTypeComparer<TNode> : IValueTypeComparer
         {
             ThrowIfNotNormalized( left );
 
-            if ( TryGetComparand( left, out var comparand ) && Relate( comparand, ReadNode( rightChild ) ) == Relation.Equal )
+            if ( TryGetComparand( left, out var comparand ) && ComparandComparer<TNode>.AreEqual( comparand, ReadNode( rightChild ) ) )
                 return true;
         }
 
@@ -186,37 +169,21 @@ public class ValueTypeComparer<TNode> : IValueTypeComparer
                 : Comparand<TNode>.FromDouble( (double) literal );
     }
 
-    internal static Comparand<TNode> ReadNode( in TNode node )
+    internal static Comparand<TNode> ReadNode( in TNode node ) => ComparandReader<TNode>.Instance.ReadComparand( node );
+
+    // A list of more than one node has no value
+
+    internal static Comparand<TNode> ToComparand( IValueType value )
     {
-        var accessor = Descriptor.ValueAccessor;
-
-        if ( accessor is IComparandReader<TNode> reader )
-            return reader.ReadComparand( node );
-
-        if ( accessor.GetNodeKind( node ) != NodeKind.Value )
-            return Comparand<TNode>.FromNode( node );
-
-        if ( !accessor.TryGetValue( node, out var value ) )
-            throw new NotSupportedException( "Unsupported value type." );
-
-        return value switch
-        {
-            null => Comparand<TNode>.Null,
-            string stringValue => Comparand<TNode>.FromString( stringValue ),
-            bool boolValue => Comparand<TNode>.FromBoolean( boolValue ),
-            int intValue => Comparand<TNode>.FromInteger( intValue ),
-            long longValue => Comparand<TNode>.FromInteger( longValue ),
-            float floatValue => Comparand<TNode>.FromSingle( floatValue ),
-            double doubleValue => Comparand<TNode>.FromDouble( doubleValue ),
-            _ => throw new NotSupportedException( "Unsupported value type." )
-        };
+        ThrowIfNotNormalized( value );
+        return TryGetComparand( value, out var comparand ) ? comparand : Comparand<TNode>.Nothing;
     }
 
     private static bool ContainsValue( IEnumerable<TNode> nodes, Comparand<TNode> value )
     {
         foreach ( var node in nodes )
         {
-            if ( Relate( ReadNode( node ), value ) == Relation.Equal )
+            if ( ComparandComparer<TNode>.AreEqual( ReadNode( node ), value ) )
                 return true;
         }
 
@@ -233,7 +200,7 @@ public class ValueTypeComparer<TNode> : IValueTypeComparer
             if ( !rightEnumerator.MoveNext() )
                 return false;
 
-            if ( Relate( ReadNode( leftEnumerator.Current ), ReadNode( rightEnumerator.Current ) ) != Relation.Equal )
+            if ( !ComparandComparer<TNode>.AreEqual( ReadNode( leftEnumerator.Current ), ReadNode( rightEnumerator.Current ) ) )
                 return false;
         }
 

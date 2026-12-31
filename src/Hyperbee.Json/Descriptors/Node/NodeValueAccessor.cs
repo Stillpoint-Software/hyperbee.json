@@ -181,6 +181,16 @@ internal sealed class NodeValueAccessor : IValueAccessor<JsonNode>, IComparandRe
         // decimal, float, DateTime, Guid, and so on: read the value as it is written
 
         using var document = JsonDocument.Parse( node.ToJsonString() );
-        return ElementValueAccessor.ReadElement( document.RootElement, node );
+        var root = document.RootElement;
+
+        return root.ValueKind == JsonValueKind.String
+            ? Comparand<JsonNode>.FromString( root.GetString() )
+            : ElementValueAccessor.ReadElement( root, node );
     }
+
+    // only for a string that ReadComparand left in its node, which is backed by an element
+
+    public string GetText( in JsonNode node ) => node.GetValue<string>();
+
+    public bool TextEquals( in JsonNode node, string text ) => node.GetValue<JsonElement>().ValueEquals( text );
 }

@@ -12,11 +12,19 @@ internal static class CharEx
 {
 #if NETSTANDARD
     /// <summary>
+    /// True when <paramref name="value"/> is 0-9.
+    /// </summary>
+    public static bool IsAsciiDigit( char value ) => value is >= '0' and <= '9';
+
+    /// <summary>
     /// True when <paramref name="value"/> is 0-9, a-f or A-F.
     /// </summary>
     public static bool IsAsciiHexDigit( char value ) =>
         value is >= '0' and <= '9' or >= 'a' and <= 'f' or >= 'A' and <= 'F';
 #else
+    /// <inheritdoc cref="char.IsAsciiDigit(char)" />
+    public static bool IsAsciiDigit( char value ) => char.IsAsciiDigit( value );
+
     /// <inheritdoc cref="char.IsAsciiHexDigit(char)" />
     public static bool IsAsciiHexDigit( char value ) => char.IsAsciiHexDigit( value );
 #endif

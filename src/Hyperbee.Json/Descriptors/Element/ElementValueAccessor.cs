@@ -127,6 +127,10 @@ internal sealed class ElementValueAccessor : IValueAccessor<JsonElement>, ICompa
 
     public Comparand<JsonElement> ReadComparand( in JsonElement node ) => ReadElement<JsonElement>( node, node );
 
+    public string GetText( in JsonElement node ) => node.GetString();
+
+    public bool TextEquals( in JsonElement node, string text ) => node.ValueEquals( text );
+
     // shared with JsonNode, because a parsed JsonValue is backed by an element
 
     internal static Comparand<TNode> ReadElement<TNode>( in JsonElement element, in TNode node )
@@ -134,7 +138,7 @@ internal sealed class ElementValueAccessor : IValueAccessor<JsonElement>, ICompa
         switch ( element.ValueKind )
         {
             case JsonValueKind.String:
-                return Comparand<TNode>.FromString( element.GetString() );
+                return Comparand<TNode>.FromStringNode( node );
 
             case JsonValueKind.Number:
                 if ( element.TryGetInt64( out var longValue ) )

@@ -1,4 +1,5 @@
 ﻿using Hyperbee.Json.Descriptors;
+using Hyperbee.Json.Path;
 using Hyperbee.Json.Query;
 
 namespace Hyperbee.Json.Pointer;
@@ -63,7 +64,7 @@ public static class SegmentPointer<TNode>
 
                         var index = selectorValue == "-" // rfc6902 index append support
                             ? length
-                            : int.Parse( selectorValue );
+                            : IndexHelper.ParseIndex( selectorValue );
 
                         if ( index < 0 )
                             index = length + index;

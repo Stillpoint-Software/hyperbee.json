@@ -49,7 +49,7 @@ internal static class SpanHelper
         }
     }
 
-    private static int UnescapeQuotedString( ReadOnlySpan<char> span, char quoteChar, ref ValueStringBuilder builder )
+    internal static int UnescapeQuotedString( ReadOnlySpan<char> span, char quoteChar, ref ValueStringBuilder builder )
     {
         for ( var i = 0; i < span.Length; i++ )
         {

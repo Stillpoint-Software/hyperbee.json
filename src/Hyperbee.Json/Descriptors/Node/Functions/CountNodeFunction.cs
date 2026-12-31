@@ -5,7 +5,7 @@ using Hyperbee.Json.Path.Filters.Values;
 
 namespace Hyperbee.Json.Descriptors.Node.Functions;
 
-public class CountNodeFunction() : ExtensionFunction( CountMethod, CompareConstraint.MustCompare )
+public class CountNodeFunction() : ExtensionFunction( CountMethod, CompareConstraint.MustCompare, BuiltInFunction.Count )
 {
     public const string Name = "count";
     private static readonly MethodInfo CountMethod = GetMethod<CountNodeFunction>( nameof( Count ) );

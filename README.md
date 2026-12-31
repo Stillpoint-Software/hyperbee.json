@@ -41,7 +41,6 @@ Targets `net11.0`, `net10.0`, and `netstandard2.1`. MIT licensed. [Read the docu
 **Use something else when:**
 
 - **You already use `JObject`.** Newtonsoft.Json has `SelectTokens` built in, and Hyperbee.Json doesn't read Newtonsoft types.
-- **Invalid JSONPath queries must always be rejected.** Hyperbee.Json accepts some queries that the RFC forbids. See [conformance](#conformance).
 
 ## Compared with other libraries
 
@@ -63,9 +62,8 @@ Hyperbee.Json caches parsed queries, so passing the same query text again skips 
 
 ## Conformance
 
-It passes 700 of the 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite)
-as of 2026-12-29, for both `JsonElement` and `JsonNode`. In 39 of the other cases it accepts a query that the RFC forbids. The other 14
-cover regular expressions in `match` and `search`, characters outside the Basic Multilingual Plane, and array indexes beyond 32 bits.
+It passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite)
+as of 2026-12-31, for both `JsonElement` and `JsonNode`. An invalid query is rejected with a message that gives the position of the error.
 
 ## Target frameworks
 

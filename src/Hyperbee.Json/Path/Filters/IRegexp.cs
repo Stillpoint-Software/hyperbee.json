@@ -5,97 +5,84 @@ namespace Hyperbee.Json.Path.Filters;
 
 public static class IRegexp
 {
-    internal static bool IsMatch( string value, string pattern, bool entire )
-    {
-        var converted = ConvertToIRegexp( pattern );
+    // Returns null when the pattern is not valid, because RFC 9535 says that it then matches nothing
 
+    internal static Regex Create( string pattern, bool entire )
+    {
         try
         {
-            // the group makes the anchors apply to every alternative, and `$` would accept a trailing newline
-            return Regex.IsMatch( value, entire ? $@"\A(?:{converted})\z" : converted );
+            return new Regex( GetPattern( pattern, entire ) );
         }
         catch ( ArgumentException )
         {
-            return false; // RFC 9535: the result is false when the pattern is not valid
+            return null;
         }
+    }
+
+    internal static bool IsMatch( string value, string pattern, bool entire )
+    {
+        try
+        {
+            return Regex.IsMatch( value, GetPattern( pattern, entire ) );
+        }
+        catch ( ArgumentException )
+        {
+            return false;
+        }
+    }
+
+    private static string GetPattern( string pattern, bool entire )
+    {
+        var converted = ConvertToIRegexp( pattern );
+
+        // the group makes the anchors apply to every alternative, and `$` would accept a trailing newline
+        return entire ? $@"\A(?:{converted})\z" : converted;
     }
 
     public static string ConvertToIRegexp( ReadOnlySpan<char> pattern )
     {
         // RFC-9535 States that regular expressions must conform to the I-Regexp format (RFC-9485).
+        //
+        // A dot matches a whole Unicode character, but not a line break. I-Regexp has no anchors, so `^` and `$`
+        // are ordinary characters. None of them is special inside a character class, except for a leading `^`.
 
-        if ( pattern.IsEmpty )
-            return string.Empty;
-
-        // First loop: count the number of dots that need to be replaced
-        var inCharacterClass = false;
-        var dotCount = 0;
-
-        for ( var i = 0; i < pattern.Length; i++ )
-        {
-            var currentChar = pattern[i];
-
-            switch ( currentChar )
-            {
-                case '\\':
-                    i++; // Skip the next character
-                    break;
-                case '[':
-                    inCharacterClass = true;
-                    break;
-                case ']' when inCharacterClass:
-                    inCharacterClass = false;
-                    break;
-                case '.' when !inCharacterClass:
-                    dotCount++;
-                    break;
-            }
-        }
-
-        if ( dotCount == 0 )
+        if ( pattern.IndexOfAny( '.', '^', '$' ) < 0 )
             return pattern.ToString();
 
-        // The replacement pattern for dots
-        var replacement = @"(?:[^\r\n]|\p{Cs}\p{Cs})".AsSpan();
-        var replacementLength = replacement.Length - 1;
-
-        var newSize = pattern.Length + dotCount * replacementLength;
-
-        var builder = newSize <= 512
-            ? new ValueStringBuilder( stackalloc char[newSize] )
-            : new ValueStringBuilder( newSize );
-
-        // Second loop: process the pattern and build the result
-        inCharacterClass = false;
-        var start = 0;
+        var builder = new ValueStringBuilder( stackalloc char[256] );
+        var inCharacterClass = false;
 
         for ( var i = 0; i < pattern.Length; i++ )
         {
-            var currentChar = pattern[i];
+            var current = pattern[i];
 
-            switch ( currentChar )
+            switch ( current )
             {
-                case '\\':
-                    i++; // Skip the next character
-                    break;
+                case '\\' when i + 1 < pattern.Length:
+                    builder.Append( current );
+                    builder.Append( pattern[++i] ); // an escaped character is already ordinary
+                    continue;
+
                 case '[':
                     inCharacterClass = true;
                     break;
-                case ']' when inCharacterClass:
+
+                case ']':
                     inCharacterClass = false;
                     break;
-                case '.' when !inCharacterClass:
-                    if ( i > start )
-                        builder.Append( pattern.Slice( start, i - start ) );
 
-                    builder.Append( replacement );
-                    start = i + 1;
+                case '.' when !inCharacterClass:
+                    builder.Append( @"(?:[^\r\n]|\p{Cs}\p{Cs})" );
+                    continue;
+
+                case '^' when !inCharacterClass:
+                case '$' when !inCharacterClass:
+                    builder.Append( '\\' );
                     break;
             }
-        }
 
-        if ( start < pattern.Length ) // Append remaining
-            builder.Append( pattern[start..] );
+            builder.Append( current );
+        }
 
         return builder.ToString();
     }

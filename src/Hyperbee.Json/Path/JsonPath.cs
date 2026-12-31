@@ -33,7 +33,9 @@
 #endregion
 
 using System.Buffers;
+using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using Hyperbee.Json.Core;
 using Hyperbee.Json.Descriptors;
@@ -54,6 +56,16 @@ internal static class IndexHelper
 
     [MethodImpl( MethodImplOptions.AggressiveInlining )]
     public static string GetIndexString( int index ) => index < 64 ? IndexLookup[index] : index.ToString();
+
+    // An index can be larger than an int, but an array can't be, so it is out of bounds
+
+    public static int ParseIndex( string index )
+    {
+        if ( int.TryParse( index, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value ) )
+            return value;
+
+        return index[0] == '-' ? int.MinValue : int.MaxValue;
+    }
 }
 
 public delegate void NodeProcessorDelegate<TNode>( in TNode parent, in TNode value, string key, in JsonSegment segment );
@@ -61,28 +73,25 @@ public delegate void NodeProcessorDelegate<TNode>( in TNode parent, in TNode val
 public static class JsonPath<TNode>
 {
     private static readonly ITypeDescriptor<TNode> Descriptor = JsonTypeDescriptorRegistry.GetDescriptor<TNode>();
-    private static readonly FilterRuntime<TNode> FilterRuntime = new();
-
-    [Flags]
-    internal enum NodeFlags
-    {
-        Default = 0,
-        AfterDescent = 1
-    }
+    private static readonly ConcurrentDictionary<string, JsonQuery> Queries = new(); // the filters are bound to the node type
 
     public static IEnumerable<TNode> Select( in TNode value, string query, NodeProcessorDelegate<TNode> processor = null )
     {
-        var compiledQuery = JsonQueryParser.Parse( query );
+        var compiledQuery = Queries.GetOrAdd( query, static key => Compile( key ) );
         return EnumerateMatches( value, value, compiledQuery, processor );
+    }
+
+    private static JsonQuery Compile( string query )
+    {
+        var compiledQuery = Rfc9535QueryParser.Parse( query.AsSpan(), Descriptor.Functions );
+        FilterBinder<TNode>.Bind( compiledQuery );
+
+        return compiledQuery;
     }
 
     internal static IEnumerable<TNode> SelectInternal( in TNode value, in TNode root, JsonQuery compiledQuery, NodeProcessorDelegate<TNode> processor = null )
     {
         // entry point for filter recursive calls
-
-        // explicitly allow dot whitespace for function arguments. This is annoying
-        // because the RFC ABNF does not allow whitespace in the query for dot member
-        // notation, but it does allow it in the filter for function arguments.
 
         return EnumerateMatches( value, root, compiledQuery, processor );
     }
@@ -92,10 +101,7 @@ public static class JsonPath<TNode>
         var kind = Descriptor.ValueAccessor.GetNodeKind( node );
 
         if ( kind != NodeKind.Object && kind != NodeKind.Array )
-        {
-            yield return node;
-            yield break;
-        }
+            yield break; // a value has no descendants
 
         var stack = new Stack<TNode>( 8 );
         var current = node;
@@ -126,9 +132,6 @@ public static class JsonPath<TNode>
 
     private static IEnumerable<TNode> EnumerateMatches( in TNode value, in TNode root, JsonQuery compiledQuery, NodeProcessorDelegate<TNode> processor = null )
     {
-        if ( string.IsNullOrWhiteSpace( compiledQuery.Query ) ) // invalid per the RFC ABNF
-            return []; // Consensus: return empty array for empty query
-
         if ( compiledQuery.Query == "$" || compiledQuery.Query == "@" ) // quick out for everything
             return [value];
 
@@ -145,7 +148,7 @@ public static class JsonPath<TNode>
             return [];
         }
 
-        return EnumerateMatches( root, new NodeArgs( default, value, default, segmentNext, NodeFlags.Default ), processor );
+        return EnumerateMatches( root, new NodeArgs( default, value, default, segmentNext ), processor );
     }
 
     private static IEnumerable<TNode> EnumerateMatches( TNode root, NodeArgs args, NodeProcessorDelegate<TNode> processor = null )
@@ -157,7 +160,7 @@ public static class JsonPath<TNode>
         {
             // deconstruct next args
 
-            var (parent, value, key, segmentNext, flags) = args;
+            var (parent, value, key, segmentNext) = args;
 
 ProcessArgs:
 // call node processor if it exists and the `key` is not null.
@@ -214,7 +217,7 @@ ProcessArgs:
                     //
                     // replaces stack.Push( value, childValue, selector, segmentNext );
 
-                    (parent, value, key, segmentNext, flags) = (value, childValue, selector, segmentNext, NodeFlags.Default);
+                    (parent, value, key, segmentNext) = (value, childValue, selector, segmentNext);
                     goto ProcessArgs;
                 }
 
@@ -236,19 +239,14 @@ ProcessArgs:
                     case SelectorKind.Descendant:
                         {
                             var children = Descriptor.NodeActions.GetChildrenWithName( value, ChildEnumerationOptions.Reverse | ChildEnumerationOptions.ComplexTypesOnly );
-                            stack.PushMany( value, children, segmentCurrent, NodeFlags.AfterDescent );
-
-                            // Union Processing After Descent: If a union operator immediately follows a
-                            // descendant operator, the union should only process simple values. This is
-                            // to prevent duplication of complex objects that would result from both the
-                            // current node and the union processing the same items.
+                            stack.PushMany( value, children, segmentCurrent );
 
                             // optimization: avoid immediate push pop
                             //
                             // this is safe because descendant only ever has one selector.
                             // replaces stack.Push( value, childValue, selector, segmentNext );
 
-                            (parent, value, key, segmentNext, flags) = (parent, value, null, segmentNext, NodeFlags.AfterDescent); // process the current value
+                            (parent, value, key, segmentNext) = (parent, value, null, segmentNext); // process the current value
                             goto ProcessArgs;
                         }
 
@@ -268,9 +266,11 @@ ProcessArgs:
                     // [?exp]
                     case SelectorKind.Filter:
                         {
+                            var filter = (FilterNode<TNode>) selectors[i].Evaluator;
+
                             foreach ( var (childValue, childKey) in Descriptor.NodeActions.GetChildrenWithName( value, ChildEnumerationOptions.Reverse ) )
                             {
-                                if ( !FilterRuntime.Evaluate( selector[1..], childValue, root ) ) // remove the leading '?' character
+                                if ( !filter.IsMatch( childValue, root ) )
                                     continue;
 
                                 // push the child itself, so that it is not looked up again by its key.
@@ -287,7 +287,7 @@ ProcessArgs:
                             if ( nodeKind != NodeKind.Array )
                                 continue;
 
-                            if ( accessor.TryGetIndexAt( value, int.Parse( selector ), out var childValue ) )
+                            if ( accessor.TryGetIndexAt( value, IndexHelper.ParseIndex( selector ), out var childValue ) )
                             {
                                 stack.Push( value, childValue, selector, segmentNext );
                             }
@@ -312,28 +312,12 @@ ProcessArgs:
                             continue;
                         }
 
-                    // Array: [name1,name2,...] Names over array
-                    case SelectorKind.Name when nodeKind == NodeKind.Array:
-                        {
-                            var indexSegment = segmentNext.Prepend( selector, SelectorKind.Name );
-                            var length = accessor.GetArrayLength( value );
-
-                            for ( var index = length - 1; index >= 0; index-- )
-                            {
-                                var childValue = accessor.IndexAt( value, index );
-
-                                if ( flags == NodeFlags.AfterDescent && accessor.GetNodeKind( childValue ) != NodeKind.Value )
-                                    continue;
-
-                                stack.Push( value, childValue, index, indexSegment );
-                            }
-
-                            continue;
-                        }
-
                     // Object: [name1,name2,...] Names over object
-                    case SelectorKind.Name when nodeKind == NodeKind.Object:
+                    case SelectorKind.Name:
                         {
+                            if ( nodeKind != NodeKind.Object )
+                                continue;
+
                             if ( accessor.TryGetProperty( value, selector, out var childValue ) )
                             {
                                 stack.Push( value, childValue, selector, segmentNext );
@@ -363,7 +347,7 @@ ProcessArgs:
                 break;
 
             case NodeKind.Array when selectorKind == SelectorKind.Index:
-                if ( int.TryParse( childSelector, out var index ) && accessor.TryGetIndexAt( value, index, out childValue ) )
+                if ( accessor.TryGetIndexAt( value, IndexHelper.ParseIndex( childSelector ), out childValue ) )
                     return true;
                 break;
         }
@@ -387,7 +371,7 @@ ProcessArgs:
         return (upper, lower, step);
     }
 
-    private readonly record struct NodeArgs( in TNode Parent, in TNode Value, string Key, JsonSegment Segment, NodeFlags Flags );
+    private readonly record struct NodeArgs( in TNode Parent, in TNode Value, string Key, JsonSegment Segment );
 
     [DebuggerDisplay( "{_array}" )]
     private sealed class NodeArgsStack : IDisposable
@@ -405,28 +389,28 @@ ProcessArgs:
         }
 
         [MethodImpl( MethodImplOptions.AggressiveInlining )]
-        public void Push( in TNode parent, in TNode value, string key, in JsonSegment segment, NodeFlags flags = NodeFlags.Default )
+        public void Push( in TNode parent, in TNode value, string key, in JsonSegment segment )
         {
             EnsureNotDisposed();
 
             if ( _count == _array.Length )
                 Grow();
 
-            _array[_count++] = new NodeArgs( parent, value, key, segment, flags );
+            _array[_count++] = new NodeArgs( parent, value, key, segment );
         }
 
         [MethodImpl( MethodImplOptions.AggressiveInlining )]
-        public void Push( in TNode parent, in TNode value, int index, in JsonSegment segment, NodeFlags flags = NodeFlags.Default )
+        public void Push( in TNode parent, in TNode value, int index, in JsonSegment segment )
         {
-            Push( parent, value, IndexHelper.GetIndexString( index ), segment, flags );
+            Push( parent, value, IndexHelper.GetIndexString( index ), segment );
         }
 
-        public void PushMany( in TNode parent, in IEnumerable<(TNode Value, string Key)> items, in JsonSegment segment, NodeFlags flags = NodeFlags.Default )
+        public void PushMany( in TNode parent, in IEnumerable<(TNode Value, string Key)> items, in JsonSegment segment )
         {
             EnsureNotDisposed();
 
             foreach ( var (value, key) in items )
-                Push( parent, value, key, segment, flags );
+                Push( parent, value, key, segment );
         }
 
         [MethodImpl( MethodImplOptions.AggressiveInlining )]

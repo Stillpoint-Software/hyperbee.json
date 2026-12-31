@@ -137,7 +137,7 @@ public class ValueTypeComparer<TNode> : IValueTypeComparer
 
     // Unwraps a value, or a list that has at most one node. Returns false for a list of more than one node.
 
-    private static bool TryGetComparand( IValueType value, out Comparand<TNode> comparand )
+    internal static bool TryGetComparand( IValueType value, out Comparand<TNode> comparand )
     {
         if ( value is NodeList<TNode> nodes )
         {

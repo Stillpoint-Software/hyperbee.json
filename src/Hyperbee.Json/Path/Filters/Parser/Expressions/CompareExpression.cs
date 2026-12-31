@@ -10,16 +10,67 @@ internal static class CompareExpression<TNode>
 
     // Expressions
 
-    public static Expression Equal( Expression left, Expression right ) => Expression.Call( AreEqualMethod, left, right );
-    public static Expression NotEqual( Expression left, Expression right ) => Expression.Call( AreNotEqualMethod, left, right );
-    public static Expression LessThan( Expression left, Expression right ) => Expression.Call( IsLessThanMethod, left, right );
-    public static Expression LessThanOrEqual( Expression left, Expression right ) => Expression.Call( IsLessThanOrEqualMethod, left, right );
-    public static Expression GreaterThan( Expression left, Expression right ) => Expression.Call( IsGreaterThanMethod, left, right );
-    public static Expression GreaterThanOrEqual( Expression left, Expression right ) => Expression.Call( IsGreaterThanOrEqualMethod, left, right );
-    public static Expression In( Expression left, Expression right ) => Expression.Call( InMethod, left, right );
-    public static Expression And( Expression left, Expression right ) => Expression.Call( AndAlsoMethod, left, right );
-    public static Expression Or( Expression left, Expression right ) => Expression.Call( OrElseMethod, left, right );
-    public static Expression Not( Expression expression ) => Expression.Call( NotMethod, expression );
+    public static Expression Equal( Expression left, Expression right ) => Compare( Operator.Equals, AreEqualMethod, left, right );
+    public static Expression NotEqual( Expression left, Expression right ) => Compare( Operator.NotEquals, AreNotEqualMethod, left, right );
+    public static Expression LessThan( Expression left, Expression right ) => Compare( Operator.LessThan, IsLessThanMethod, left, right );
+    public static Expression LessThanOrEqual( Expression left, Expression right ) => Compare( Operator.LessThanOrEqual, IsLessThanOrEqualMethod, left, right );
+    public static Expression GreaterThan( Expression left, Expression right ) => Compare( Operator.GreaterThan, IsGreaterThanMethod, left, right );
+    public static Expression GreaterThanOrEqual( Expression left, Expression right ) => Compare( Operator.GreaterThanOrEqual, IsGreaterThanOrEqualMethod, left, right );
+    public static Expression In( Expression left, Expression right ) => Expression.Call( InMethod, ToValue( left ), ToValue( right ) );
+
+    public static Expression And( Expression left, Expression right )
+    {
+        return TryToBoolean( left ) is { } leftBoolean && TryToBoolean( right ) is { } rightBoolean
+            ? Expression.AndAlso( leftBoolean, rightBoolean )
+            : Expression.Call( AndAlsoMethod, ToValue( left ), ToValue( right ) );
+    }
+
+    public static Expression Or( Expression left, Expression right )
+    {
+        return TryToBoolean( left ) is { } leftBoolean && TryToBoolean( right ) is { } rightBoolean
+            ? Expression.OrElse( leftBoolean, rightBoolean )
+            : Expression.Call( OrElseMethod, ToValue( left ), ToValue( right ) );
+    }
+
+    public static Expression Not( Expression expression )
+    {
+        return TryToBoolean( expression ) is { } boolean
+            ? Expression.Not( boolean )
+            : Expression.Call( NotMethod, ToValue( expression ) );
+    }
+
+    private static Expression Compare( Operator operation, MethodInfo method, Expression left, Expression right )
+    {
+        return SingularExpression<TNode>.TryCompare( operation, left, right )
+            ?? Expression.Call( method, ToValue( left ), ToValue( right ) );
+    }
+
+    // A logical operand that can be evaluated as a bool. These operands don't throw, so it is safe for the
+    // logical operators to skip them. Others return null, and are always evaluated, because an operand that
+    // is not supported must be reported even when the other operand decides the result.
+
+    public static Expression TryToBoolean( Expression expression )
+    {
+        return expression.Type == typeof( bool )
+            ? expression
+            : SingularExpression<TNode>.TryExists( expression );
+    }
+
+    // The general form of an operand
+
+    public static Expression ToValue( Expression expression )
+    {
+        if ( expression == null )
+            return null;
+
+        if ( expression is ConstantExpression constant ) // box it once, and not for every node
+            return Expression.Constant( constant.Value, typeof( IValueType ) );
+
+        if ( expression.Type == typeof( bool ) )
+            expression = Expression.Convert( expression, typeof( ScalarValue<bool> ) );
+
+        return Expression.Convert( expression, typeof( IValueType ) );
+    }
 
     // MethodInfo
 

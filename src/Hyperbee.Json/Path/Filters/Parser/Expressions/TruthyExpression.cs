@@ -15,7 +15,7 @@ public static class TruthyExpression
             return expression;
 
         if ( expression.Type == typeof( ScalarValue<bool> ) )
-            expression = Expression.Convert( expression, typeof( IValueType ) );
+            return Expression.Property( expression, nameof( ScalarValue<bool>.Value ) );
 
         return Expression.Call( IsTruthyMethod, expression );
     }

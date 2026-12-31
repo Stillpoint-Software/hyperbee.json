@@ -1,5 +1,6 @@
 ﻿using System.Linq.Expressions;
 using System.Reflection;
+using Hyperbee.Json.Path.Filters.Parser.Expressions;
 using Hyperbee.Json.Path.Filters.Values;
 
 namespace Hyperbee.Json.Path.Filters.Parser;
@@ -58,11 +59,11 @@ public abstract class ExtensionFunction
             return Expression.Call(
                 ExpressionHelper<TNode>.ValidateArgumentMethod,
                 Expression.Constant( _methodInfo.Name ),
-                Expression.Convert( argument, typeof( IValueType ) )
+                CompareExpression<TNode>.ToValue( argument )
             );
         }
 
-        return Expression.Convert( argument, typeof( IValueType ) );
+        return CompareExpression<TNode>.ToValue( argument );
     }
 
     protected static MethodInfo GetMethod<T>( string methodName ) =>

@@ -8,11 +8,12 @@ namespace Hyperbee.Json.Benchmark.Helpers;
 
 public class FastestToSlowestByParamOrderer : IOrderer
 {
+    // The methods of one parameter run one after another, so that their numbers are from the same few seconds
     public IEnumerable<BenchmarkCase> GetExecutionOrder(
         ImmutableArray<BenchmarkCase> benchmarksCase,
         IEnumerable<BenchmarkLogicalGroupRule> order = null ) =>
         benchmarksCase
-            .OrderByDescending( benchmark => benchmark.Parameters["X"] )
+            .OrderBy( benchmark => benchmark.Parameters.DisplayInfo )
             .ThenBy( benchmark => benchmark.Descriptor.WorkloadMethodDisplayInfo );
 
     public IEnumerable<BenchmarkCase> GetSummaryOrder( ImmutableArray<BenchmarkCase> benchmarksCase, Summary summary ) =>

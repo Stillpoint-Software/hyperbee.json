@@ -28,5 +28,6 @@
     <None Include="$(MSBuildThisFileDirectory)jsonpointer\converting.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpointer\jsonpath-pointer.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpointer\syntax.md" />
+    <None Include="$(MSBuildThisFileDirectory)performance.md" />
   </ItemGroup>
 </Project>

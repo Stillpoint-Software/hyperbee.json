@@ -69,6 +69,21 @@ Hyperbee.Json caches parsed queries, so passing the same query text again skips 
 | JSON Patch   | Apply a list of changes to a document                    | [Applying Patches](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/applying.html), [Operations](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/operations.html) |
 | JSON Diff    | Get the changes that turn one document into another      | [JsonDiff](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/diff.html) |
 
+## Performance
+
+On average, Hyperbee.Json is 1.9 times as fast as JsonCons.JsonPath on `JsonElement`, and 12 times as fast as JsonPath.Net on `JsonNode`. These are 5 of the
+29 queries in the benchmark, with the time in nanoseconds:
+
+| Query                                 | Hyperbee `JsonElement` | Hyperbee `JsonNode` | JsonCons `JsonElement` | JsonPath.Net `JsonNode` | Newtonsoft `JObject` |
+|---------------------------------------|-----------------------:|--------------------:|-----------------------:|------------------------:|---------------------:|
+| `$.store.book[0].title`               |                    177 |                  97 |                    248 |                   1,758 |                  441 |
+| `$.store.book[*].author`              |                    450 |                 301 |                    491 |                   3,421 |                  510 |
+| `$..author`                           |                    869 |                 477 |                  2,043 |                  11,946 |                1,111 |
+| `$.store.book[?(@.price < 10)].title` |                    758 |                 659 |                  1,405 |                   6,591 |                1,311 |
+| `$..[?(@.price < 10)]`                |                  1,880 |               1,647 |                  7,716 |                  24,172 |                7,818 |
+
+[Performance](https://stillpoint-software.github.io/hyperbee.json/performance.html) has all the queries, the memory each one allocates, and how they were measured.
+
 ## Conformance
 
 It passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite)

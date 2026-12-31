@@ -22,6 +22,7 @@
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
     <PackageReference Include="JsonCons.JsonPath" />
+    <PackageReference Include="JsonCraft.JsonPath" />
     <PackageReference Include="JsonPatch.Net" />
     <PackageReference Include="JsonPath.Net" />
     <PackageReference Include="Microsoft.AspNetCore.JsonPatch" />
@@ -30,6 +31,27 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Hyperbee.Json\Hyperbee.Json.csproj" />
+  </ItemGroup>
+
+  <!--
+    Earlier releases of Hyperbee.Json, so that OutsideBenchmark measures them in the same run as the
+    current source. PackageDownload fetches a package without referencing it. The assemblies are copied
+    to releases/<version>, where ReleasedJsonPath loads each version in its own context. 3.3.2 still
+    depended on Hyperbee.Expressions.Compiler and its packages.
+  -->
+  <ItemGroup>
+    <PackageDownload Include="Hyperbee.Json" Version="[3.3.2];[3.5.1]" />
+    <PackageDownload Include="Hyperbee.Expressions.Compiler" Version="[1.5.1]" />
+    <PackageDownload Include="Hyperbee.Expressions" Version="[1.5.1]" />
+    <PackageDownload Include="Hyperbee.Collections" Version="[2.7.3]" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(NuGetPackageRoot)' != ''">
+    <Content Include="$(NuGetPackageRoot)hyperbee.json/3.3.2/lib/net10.0/*.dll" LinkBase="releases/3.3.2" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <Content Include="$(NuGetPackageRoot)hyperbee.expressions.compiler/1.5.1/lib/net10.0/*.dll" LinkBase="releases/3.3.2" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <Content Include="$(NuGetPackageRoot)hyperbee.expressions/1.5.1/lib/net10.0/*.dll" LinkBase="releases/3.3.2" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <Content Include="$(NuGetPackageRoot)hyperbee.collections/2.7.3/lib/net10.0/*.dll" LinkBase="releases/3.3.2" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <Content Include="$(NuGetPackageRoot)hyperbee.json/3.5.1/lib/$(TargetFramework)/*.dll" LinkBase="releases/3.5.1" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
   <!--

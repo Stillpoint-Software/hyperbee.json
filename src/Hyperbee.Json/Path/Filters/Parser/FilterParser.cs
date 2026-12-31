@@ -240,6 +240,12 @@ public class FilterParser<TNode> : FilterParser
             case '=' when Next( ref state, '=' ):
                 state.Operator = Operator.Equals;
                 break;
+            case '=' when state.BracketDepth == 0: // not RFC 9535: `=` or `=~`
+                {
+                    var length = !state.EndOfBuffer && state.Current == '~' ? 2 : 1;
+                    var token = state.Buffer.Slice( state.Pos - 1, length ).ToString();
+                    throw new NotSupportedException( $"Unsupported operator `{token}` at pos {state.Pos - 1} in filter: \"{state.Buffer.ToString()}\"." );
+                }
             case '!' when Next( ref state, '=' ):
                 state.Operator = Operator.NotEquals;
                 break;

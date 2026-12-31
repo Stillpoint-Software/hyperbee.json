@@ -225,6 +225,18 @@ public class FilterParserTests : JsonTestBase
         Assert.ThrowsExactly<NotSupportedException>( () => FilterParser<JsonNode>.Compile( filter ) );
     }
 
+    [TestMethod]
+    [DataRow( "(@.author =~ /.*Waugh/)", "=~" )]
+    [DataRow( "@.author = 'x'", "=" )]
+    public void FailToParse_NamesTheOperator_WhenItIsNotSupported( string filter, string token )
+    {
+        var elementException = Assert.ThrowsExactly<NotSupportedException>( () => FilterParser<JsonElement>.Compile( filter ) );
+        var nodeException = Assert.ThrowsExactly<NotSupportedException>( () => FilterParser<JsonNode>.Compile( filter ) );
+
+        Assert.Contains( $"Unsupported operator `{token}`", elementException.Message );
+        Assert.Contains( $"Unsupported operator `{token}`", nodeException.Message );
+    }
+
     // Helper methods
 
     public static T InvokeGenericMethod<T>( string methodName, Type sourceType, params object[] args )

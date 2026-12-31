@@ -21,8 +21,7 @@ public class ValueNodeFunction() : ExtensionFunction( ValueMethod, CompareConstr
 
         return node?.GetValueKind() switch
         {
-            JsonValueKind.Number when node.AsValue().TryGetValue<int>( out var value ) => Scalar.Value( value ),
-            JsonValueKind.Number => Scalar.Value( node.GetValue<float>() ),
+            JsonValueKind.Number => ValueTypeComparer<JsonNode>.ReadNode( node ).ToNumericScalar(),
             JsonValueKind.String => Scalar.Value( node.GetValue<string>() ),
             JsonValueKind.Object => Scalar.Value( node.AsObject().Count != 0 ),
             JsonValueKind.Array => Scalar.Value( node.AsArray().Count != 0 ),

@@ -1098,4 +1098,69 @@ public class JsonPathArrayTests : JsonTestBase
         Assert.AreEqual( expected, JsonDocument.Parse( source ).Select( query ).Count() );
         Assert.AreEqual( expected, JsonNode.Parse( source ).Select( query ).Count() );
     }
+
+    [TestMethod]
+    [DataRow( "$..*", "5" )]
+    [DataRow( "$..*", "'x'" )]
+    [DataRow( "$..*", "null" )]
+    [DataRow( "$..*", "[]" )]
+    [DataRow( "$.*", "5" )]
+    [DataRow( "$..[0]", "5" )]
+    public void Descendants_ShouldNotIncludeTheRoot( string query, string source )
+    {
+        source = source.Replace( '\'', '"' );
+
+        Assert.AreEqual( 0, JsonDocument.Parse( source ).Select( query ).Count() );
+        Assert.AreEqual( 0, JsonNode.Parse( source ).Select( query ).Count() );
+    }
+
+    [TestMethod]
+    [DataRow( "$[1:4]", "1,2,3" )]
+    [DataRow( "$[::2]", "0,2,4" )]
+    [DataRow( "$[::-1]", "5,4,3,2,1,0" )]
+    [DataRow( "$[4:0:-2]", "4,2" )]
+    [DataRow( "$[-2:]", "4,5" )]
+    [DataRow( "$[1:3,0,::3]", "1,2,0,0,3" )]
+    [DataRow( "$[::0]", "" )]
+    public void Slice_ShouldKeepTheOrder( string query, string expected )
+    {
+        const string source = "[0,1,2,3,4,5]";
+
+        Assert.AreEqual( expected, string.Join( ',', JsonDocument.Parse( source ).Select( query ) ) );
+        Assert.AreEqual( expected, string.Join( ',', JsonNode.Parse( source ).Select( query ) ) );
+    }
+
+    [TestMethod]
+    [DataRow( "$..a" )]
+    [DataRow( "$[?@.a > 1]" )]
+    [DataRow( "$[*][*]" )]
+    public void Select_ShouldEnumerateMoreThanOnce( string query )
+    {
+        using var document = JsonDocument.Parse( """[{"a":1},{"a":2},{"a":{"a":3}}]""" );
+
+        var matches = document.RootElement.Select( query );
+        var expected = matches.Select( x => x.GetRawText() ).ToArray();
+
+        Assert.AreNotEqual( 0, expected.Length );
+        CollectionAssert.AreEqual( expected, matches.Select( x => x.GetRawText() ).ToArray() );
+
+        // two enumerations of the same query, at the same time
+
+        var pairs = matches.Zip( matches, ( x, y ) => (x.GetRawText(), y.GetRawText()) ).ToArray();
+
+        Assert.AreEqual( expected.Length, pairs.Length );
+        Assert.IsTrue( pairs.All( x => x.Item1 == x.Item2 ) );
+    }
+
+    [TestMethod]
+    public void Select_ShouldStopEarly()
+    {
+        using var document = JsonDocument.Parse( """[{"a":1},{"a":2},{"a":3}]""" );
+
+        var matches = document.RootElement.Select( "$..a" );
+
+        Assert.AreEqual( 1, matches.First().GetInt32() );
+        Assert.AreEqual( 1, matches.First().GetInt32() );
+        Assert.AreEqual( 3, matches.Count() );
+    }
 }

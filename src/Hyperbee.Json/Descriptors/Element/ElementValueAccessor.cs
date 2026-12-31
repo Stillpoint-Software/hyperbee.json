@@ -127,6 +127,9 @@ internal sealed class ElementValueAccessor : IValueAccessor<JsonElement>, ICompa
 
     public Comparand<JsonElement> ReadComparand( in JsonElement node ) => ReadElement<JsonElement>( node, node );
 
+    public bool EqualsText( in JsonElement node, string text ) =>
+        node.ValueKind == JsonValueKind.String && node.ValueEquals( text );
+
     // shared with JsonNode, because a parsed JsonValue is backed by an element
 
     internal static Comparand<TNode> ReadElement<TNode>( in JsonElement element, in TNode node )

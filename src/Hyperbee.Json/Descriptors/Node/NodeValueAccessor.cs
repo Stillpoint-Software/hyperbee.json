@@ -148,6 +148,18 @@ internal sealed class NodeValueAccessor : IValueAccessor<JsonNode>, IComparandRe
         return true;
     }
 
+    public bool EqualsText( in JsonNode node, string text )
+    {
+        if ( node is not JsonValue value )
+            return false;
+
+        if ( value.TryGetValue( out JsonElement element ) )
+            return element.ValueKind == JsonValueKind.String && element.ValueEquals( text );
+
+        var comparand = ReadComparand( node );
+        return comparand.Kind == ComparandKind.String && comparand.Text == text;
+    }
+
     public Comparand<JsonNode> ReadComparand( in JsonNode node )
     {
         if ( node == null )

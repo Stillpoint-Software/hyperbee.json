@@ -50,7 +50,7 @@ public class FilterParser<TNode> : FilterParser
 
         var expression = Parse( ref state );
 
-        return TruthyExpression.IsTruthyExpression( expression );
+        return CompareExpression<TNode>.TryToBoolean( expression ) ?? TruthyExpression.IsTruthyExpression( expression );
     }
 
     internal static Expression Parse( ref ParserState state ) // recursion entrypoint
@@ -448,8 +448,8 @@ public class FilterParser<TNode> : FilterParser
 
     private static void MergeItems( ref ExprItem left, in ExprItem right )
     {
-        var leftExpr = ConvertOrDefault( left.Expression, typeof( IValueType ) );
-        var rightExpr = ConvertOrDefault( right.Expression, typeof( IValueType ) );
+        var leftExpr = left.Expression;
+        var rightExpr = right.Expression;
 
         left.Expression = left.Operator switch
         {
@@ -466,22 +466,17 @@ public class FilterParser<TNode> : FilterParser
 
             Operator.In => CompareExpression<TNode>.In( leftExpr, rightExpr ),
 
-            Operator.Add => MathExpression<TNode>.Add( leftExpr, rightExpr ),
-            Operator.Subtract => MathExpression<TNode>.Subtract( leftExpr, rightExpr ),
-            Operator.Multiply => MathExpression<TNode>.Multiply( leftExpr, rightExpr ),
-            Operator.Divide => MathExpression<TNode>.Divide( leftExpr, rightExpr ),
-            Operator.Modulus => MathExpression<TNode>.Modulus( leftExpr, rightExpr ),
+            Operator.Add => MathExpression<TNode>.Add( CompareExpression<TNode>.ToValue( leftExpr ), CompareExpression<TNode>.ToValue( rightExpr ) ),
+            Operator.Subtract => MathExpression<TNode>.Subtract( CompareExpression<TNode>.ToValue( leftExpr ), CompareExpression<TNode>.ToValue( rightExpr ) ),
+            Operator.Multiply => MathExpression<TNode>.Multiply( CompareExpression<TNode>.ToValue( leftExpr ), CompareExpression<TNode>.ToValue( rightExpr ) ),
+            Operator.Divide => MathExpression<TNode>.Divide( CompareExpression<TNode>.ToValue( leftExpr ), CompareExpression<TNode>.ToValue( rightExpr ) ),
+            Operator.Modulus => MathExpression<TNode>.Modulus( CompareExpression<TNode>.ToValue( leftExpr ), CompareExpression<TNode>.ToValue( rightExpr ) ),
 
             _ => throw new InvalidOperationException( $"Invalid operator {left.Operator}." )
         };
 
         left.Operator = right.Operator;
         left.CompareConstraint = CompareConstraint.None;
-
-        return;
-
-        static Expression ConvertOrDefault( Expression expression, Type type ) =>
-            expression == null ? null : Expression.Convert( expression, type );
     }
 
     // Throw helpers

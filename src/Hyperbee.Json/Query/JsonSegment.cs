@@ -25,6 +25,7 @@ public class JsonSegment : IEnumerable<JsonSegment>
     internal static readonly JsonSegment Final = new(); // special end node
 
     private readonly SelectorDescriptor[] _selectors;
+    private object[] _filters; // the compiled filter of each selector, see GetFilter
 
     public bool IsFinal
     {
@@ -71,6 +72,22 @@ public class JsonSegment : IEnumerable<JsonSegment>
         _selectors = selectors;
 
         IsSingular = SetIsSingular();
+    }
+
+    // Gets the compiled filter of a selector. The segment keeps it, so that the filter text is not looked up
+    // for every node. A query can be used with more than one node type. The last one that was used is kept.
+
+    internal TFilter GetFilter<TFilter>( int index, Func<string, TFilter> compile ) where TFilter : class
+    {
+        var filters = _filters ??= new object[Selectors.Length];
+
+        if ( filters[index] is TFilter filter )
+            return filter;
+
+        filter = compile( Selectors[index].Value[1..] ); // remove the leading '?' character
+        filters[index] = filter;
+
+        return filter;
     }
 
     [MethodImpl( MethodImplOptions.AggressiveInlining )]

@@ -11,12 +11,14 @@ namespace Hyperbee.Json.Benchmark.Helpers;
 
 public class Config : ManualConfig
 {
-    public Config()
+    public Config( bool addJob = true )
     {
-
-        AddJob( Job.ShortRun
-         .WithRuntime( CoreRuntime.Core10_0 )
-         .WithId( ".NET 10" ) );
+        if ( addJob )
+        {
+            AddJob( Job.ShortRun
+                .WithRuntime( CoreRuntime.Core10_0 )
+                .WithId( ".NET 10" ) );
+        }
 
         AddValidator( JitOptimizationsValidator.DontFailOnError );
         AddLogger( ConsoleLogger.Default );

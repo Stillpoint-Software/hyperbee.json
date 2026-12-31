@@ -5,8 +5,8 @@ namespace Hyperbee.Json.Descriptors.Element;
 
 public class ElementTypeDescriptor : ITypeDescriptor<JsonElement>
 {
-    public IValueAccessor<JsonElement> ValueAccessor => new ElementValueAccessor();
-    public INodeActions<JsonElement> NodeActions => new ElementActions();
+    public IValueAccessor<JsonElement> ValueAccessor { get; } = new ElementValueAccessor();
+    public INodeActions<JsonElement> NodeActions { get; } = new ElementActions();
 
     public FunctionRegistry Functions { get; } = new();
 

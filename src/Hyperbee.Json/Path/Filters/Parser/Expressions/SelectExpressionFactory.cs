@@ -23,9 +23,23 @@ internal class SelectExpressionFactory : IExpressionFactory
         return true;
     }
 
+    // Gets the constant arguments of an expression that this factory created
+
+    public static bool IsSelect<TNode>( Expression expression, out Expression query, out Expression fromRoot )
+    {
+        if ( expression is MethodCallExpression call && call.Method == ExpressionHelper<TNode>.SelectMethod )
+        {
+            (query, fromRoot) = (call.Arguments[0], call.Arguments[1]);
+            return true;
+        }
+
+        (query, fromRoot) = (null, null);
+        return false;
+    }
+
     private static class ExpressionHelper<TNode>
     {
-        private static readonly MethodInfo SelectMethod =
+        public static readonly MethodInfo SelectMethod =
             typeof( ExpressionHelper<TNode> )
                 .GetMethod( nameof( Select ), BindingFlags.NonPublic | BindingFlags.Static );
 

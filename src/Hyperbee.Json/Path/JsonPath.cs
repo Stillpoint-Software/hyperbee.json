@@ -60,7 +60,7 @@ public delegate void NodeProcessorDelegate<TNode>( in TNode parent, in TNode val
 public static class JsonPath<TNode>
 {
     private static readonly ITypeDescriptor<TNode> Descriptor = JsonTypeDescriptorRegistry.GetDescriptor<TNode>();
-    private static readonly FilterRuntime<TNode> FilterRuntime = new();
+    private static readonly Func<string, Func<FilterRuntimeContext<TNode>, bool>> CompileFilter = FilterRuntime<TNode>.GetCompiled;
 
     public static IEnumerable<TNode> Select( in TNode value, string query, NodeProcessorDelegate<TNode> processor = null )
     {
@@ -114,6 +114,7 @@ public static class JsonPath<TNode>
         private readonly TNode _root = root;
 
         private int _state;
+        private FilterRuntimeContext<TNode> _context;
         private NodeStack<TNode> _stack; // do not make this readonly; it is a mutable struct
 
         public TNode Current { get; private set; }
@@ -274,10 +275,18 @@ ProcessArgs:
                                 var children = _stack.GetSpan( start );
                                 var matched = 0;
 
-                                foreach ( ref readonly var child in children )
+                                if ( children.Length > 0 )
                                 {
-                                    if ( FilterRuntime.Evaluate( selector[1..], child.Value, _root ) ) // remove the leading '?' character
-                                        children[matched++] = child;
+                                    var filter = segmentCurrent.GetFilter( i, CompileFilter );
+                                    _context ??= new FilterRuntimeContext<TNode>( value, _root );
+
+                                    foreach ( ref readonly var child in children )
+                                    {
+                                        _context.SetCurrent( child.Value );
+
+                                        if ( FilterRuntime<TNode>.Evaluate( filter, _context ) )
+                                            children[matched++] = child;
+                                    }
                                 }
 
                                 _stack.Truncate( start + matched );

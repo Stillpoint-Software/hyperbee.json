@@ -4,7 +4,20 @@ using Microsoft.CSharp.RuntimeBinder;
 
 namespace Hyperbee.Json.Path.Filters;
 
-public record FilterRuntimeContext<TNode>( TNode Current, TNode Root );
+public record FilterRuntimeContext<TNode>( TNode Current, TNode Root )
+{
+    private TNode _current = Current;
+
+    public TNode Current
+    {
+        get => _current;
+        init => _current = value;
+    }
+
+    // lets one context evaluate a filter for many nodes
+
+    internal void SetCurrent( in TNode current ) => _current = current;
+}
 
 public sealed class FilterRuntime<TNode> : IFilterRuntime<TNode>
 {
@@ -12,11 +25,18 @@ public sealed class FilterRuntime<TNode> : IFilterRuntime<TNode>
 
     public bool Evaluate( string filter, TNode current, TNode root )
     {
-        var compiled = Compiled.GetOrAdd( filter, _ => FilterParser<TNode>.Compile( filter ) );
+        return Evaluate( GetCompiled( filter ), new FilterRuntimeContext<TNode>( current, root ) );
+    }
 
+    internal static Func<FilterRuntimeContext<TNode>, bool> GetCompiled( string filter )
+    {
+        return Compiled.GetOrAdd( filter, static key => FilterParser<TNode>.Compile( key ) );
+    }
+
+    internal static bool Evaluate( Func<FilterRuntimeContext<TNode>, bool> compiled, FilterRuntimeContext<TNode> runtimeContext )
+    {
         try
         {
-            var runtimeContext = new FilterRuntimeContext<TNode>( current, root );
             return compiled( runtimeContext );
         }
         catch ( RuntimeBinderException )

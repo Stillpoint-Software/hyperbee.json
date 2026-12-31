@@ -14,7 +14,9 @@ internal readonly record struct NodeArgs<TNode>( TNode Parent, TNode Value, stri
 [DebuggerDisplay( "Count = {_count}" )]
 internal struct NodeStack<TNode>( int capacity )
 {
-    private NodeArgs<TNode>[] _array = ArrayPool<NodeArgs<TNode>>.Shared.Rent( capacity );
+    public const int DefaultCapacity = 32;
+
+    private NodeArgs<TNode>[] _array = capacity == 0 ? [] : ArrayPool<NodeArgs<TNode>>.Shared.Rent( capacity );
     private int _count;
     private int _used; // the highest count, so that only the used entries are cleared
 
@@ -73,6 +75,12 @@ internal struct NodeStack<TNode>( int capacity )
     [MethodImpl( MethodImplOptions.NoInlining )]
     private void Grow( int min )
     {
+        if ( _array.Length == 0 )
+        {
+            _array = ArrayPool<NodeArgs<TNode>>.Shared.Rent( Math.Max( DefaultCapacity, min ) );
+            return;
+        }
+
         var array = ArrayPool<NodeArgs<TNode>>.Shared.Rent( Math.Max( _array.Length * 2, min ) );
         _array.AsSpan( 0, _count ).CopyTo( array );
 
@@ -95,6 +103,9 @@ internal struct NodeStack<TNode>( int capacity )
 
     private static void Return( NodeArgs<TNode>[] array, int used )
     {
+        if ( array.Length == 0 )
+            return;
+
         array.AsSpan( 0, used ).Clear(); // don't hold on to documents
         ArrayPool<NodeArgs<TNode>>.Shared.Return( array );
     }

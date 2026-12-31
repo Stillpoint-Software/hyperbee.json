@@ -36,6 +36,7 @@ using System.Collections;
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using Hyperbee.Json.Core;
 using Hyperbee.Json.Descriptors;
 using Hyperbee.Json.Path.Filters;
@@ -127,6 +128,8 @@ public static class JsonPath<TNode>
         private readonly TNode _root = root;
 
         private int _state;
+        private int _frameCount;
+        private ElementFrame[] _frames;
         private NodeStack<TNode> _stack; // do not make this readonly; it is a mutable struct
 
         public TNode Current { get; private set; }
@@ -149,6 +152,9 @@ public static class JsonPath<TNode>
         {
             _state = Done;
             _stack.Dispose();
+
+            if ( typeof( TNode ) == typeof( JsonElement ) )
+                ElementFrame.Return( ref _frames, ref _frameCount );
         }
 
         public bool MoveNext()
@@ -158,11 +164,12 @@ public static class JsonPath<TNode>
             switch ( _state )
             {
                 case Started:
-                    _stack = new NodeStack<TNode>( 32 );
+                    // most JsonElement queries only use frames, so the stack rents its array when it is first used
+                    _stack = new NodeStack<TNode>( typeof( TNode ) == typeof( JsonElement ) ? 0 : NodeStack<TNode>.DefaultCapacity );
                     args = new NodeArgs<TNode>( default, _value, default, segment );
                     break;
 
-                case Running when _stack.TryPop( out args ):
+                case Running when TryPop( out args ):
                     break;
 
                 case Running:
@@ -251,7 +258,8 @@ ProcessArgs:
                         // descendant
                         case SelectorKind.Descendant:
                             {
-                                PushChildren( actions, value, segmentCurrent, complexTypesOnly: true );
+                                if ( !TryPushFrame( value, segmentCurrent, null, complexTypesOnly: true ) )
+                                    PushChildren( actions, value, segmentCurrent, complexTypesOnly: true );
 
                                 // optimization: avoid immediate push pop
                                 //
@@ -267,13 +275,18 @@ ProcessArgs:
                             {
                                 // push the children themselves, so that they are not looked up again by key.
                                 // yielding here would not preserve the order of the results as per the RFC.
-                                PushChildren( actions, value, segmentNext );
+                                if ( selectorCount > 1 || !TryPushFrame( value, segmentNext ) )
+                                    PushChildren( actions, value, segmentNext );
+
                                 continue;
                             }
 
                         // [?exp]
                         case SelectorKind.Filter:
                             {
+                                if ( selectorCount == 1 && TryPushFrame( value, segmentNext, selectors[i].Evaluator ) )
+                                    continue;
+
                                 var start = _stack.Count;
                                 PushChildren( actions, value, segmentNext );
 
@@ -348,10 +361,42 @@ ProcessArgs:
                     } // end switch
                 } // end for group selector
 
-            } while ( _stack.TryPop( out args ) );
+            } while ( TryPop( out args ) );
 
             Dispose();
             return false;
+        }
+
+        [MethodImpl( MethodImplOptions.AggressiveInlining )]
+        private bool TryPop( out NodeArgs<TNode> args )
+        {
+            if ( typeof( TNode ) == typeof( JsonElement ) && _frameCount > 0 && TryReadFrame( out args ) )
+                return true;
+
+            return _stack.TryPop( out args );
+        }
+
+        [MethodImpl( MethodImplOptions.NoInlining )] // keeps the locals out of MoveNext
+        private bool TryReadFrame( out NodeArgs<TNode> args )
+        {
+            ref var root = ref Unsafe.As<TNode, JsonElement>( ref Unsafe.AsRef( in _root ) );
+            var found = ElementFrame.TryRead( _frames, ref _frameCount, _stack.Count, root, out var child, out var next );
+
+            args = new NodeArgs<TNode>( default, Unsafe.As<JsonElement, TNode>( ref child ), null, next );
+            return found;
+        }
+
+        // Reads the children one at a time, where that is possible. A processor needs their keys, so it isn't then.
+
+        [MethodImpl( MethodImplOptions.AggressiveInlining )]
+        private bool TryPushFrame( in TNode value, JsonSegment segment, object filter = null, bool complexTypesOnly = false )
+        {
+            if ( typeof( TNode ) != typeof( JsonElement ) || processor != null )
+                return false;
+
+            ref var element = ref Unsafe.As<TNode, JsonElement>( ref Unsafe.AsRef( in value ) );
+            ElementFrame.Push( ref _frames, ref _frameCount, element, segment, (FilterNode<JsonElement>) filter, complexTypesOnly, _stack.Count );
+            return true;
         }
 
         // The keys are only read when there is a processor

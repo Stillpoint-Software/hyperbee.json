@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Globalization;
+using System.Text.RegularExpressions;
 using Hyperbee.Json.Descriptors;
 using Hyperbee.Json.Internal;
 using Hyperbee.Json.Path.Filters.Parser;
@@ -198,7 +199,7 @@ internal sealed class MathNode<TNode>( FilterOperator op, FilterNode<TNode> left
 
         if ( IsDecimal( x ) && IsDecimal( y ) && y != 0 )
         {
-            var (a, b) = ((decimal) x, (decimal) y);
+            var (a, b) = (ToDecimal( x ), ToDecimal( y ));
 
             return (double) (op switch
             {
@@ -220,9 +221,22 @@ internal sealed class MathNode<TNode>( FilterOperator op, FilterNode<TNode> left
         };
     }
 
-    // the range where a decimal keeps the 15 digits of both operands, and of the result
+    // the range where a decimal keeps the digits of both operands, and of the result
 
     private static bool IsDecimal( double value ) => value == 0 || Math.Abs( value ) is >= 1e-6 and < 1e12;
+
+    // A cast gives 0.1000000000000000055511151231 for 0.1 as of .NET 11, so read the number as it is written
+
+    private static decimal ToDecimal( double value )
+    {
+        if ( value == Math.Truncate( value ) )
+            return (long) value;
+
+        Span<char> buffer = stackalloc char[32];
+        value.TryFormat( buffer, out var length, "R", CultureInfo.InvariantCulture );
+
+        return decimal.Parse( buffer[..length], NumberStyles.Float, CultureInfo.InvariantCulture );
+    }
 }
 
 // Functions

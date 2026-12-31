@@ -44,6 +44,17 @@ rejected even when there is nothing to filter.
 | `.1`, `+1`, `01`, `1.`                   | `0.1`, `1`, `1`, `1.0`
 | `$[0,]`                                  | `$[0]`
 
+## Public types that are removed
+
+These were part of the old filter engine, and nothing in the library uses them now.
+
+| Removed type                                     | 4.0 replacement
+|--------------------------------------------------|------------------------------------------
+| `FilterRuntime<TNode>`, `IFilterRuntime<TNode>`  | `FilterParser<TNode>.Compile`, which returns a function you can keep and reuse
+| `TruthyExpression`                               | None
+| `FilterException`                                | None. The library never threw it.
+| `FilterParser` and its constants                 | None. `FilterParser<TNode>` is still there.
+
 ## What stays the same
 
 The extensions to the RFC still work: math (`+` `-` `*` `/` `%`), `in`, and JSON arrays and objects as values. So do your own

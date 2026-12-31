@@ -3,14 +3,7 @@ using Hyperbee.Json.Query;
 
 namespace Hyperbee.Json.Path.Filters.Parser;
 
-public abstract class FilterParser
-{
-    public const char EndLine = '\0'; // use null instead of newline
-    public const char ArgClose = ')';
-    public const char ArgComma = ',';
-}
-
-public class FilterParser<TNode> : FilterParser
+public class FilterParser<TNode>
 {
     private static readonly ITypeDescriptor<TNode> Descriptor = JsonTypeDescriptorRegistry.GetDescriptor<TNode>();
 

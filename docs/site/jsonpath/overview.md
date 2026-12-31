@@ -15,7 +15,7 @@ The library is designed to be fast and extensible, allowing support for other JS
 
 Hyperbee is fast, lightweight, and supports **both** `JsonElement` and `JsonNode`.
 
-- High Performance, low allocating.
+- High Performance, low allocating. See [the timings](whats-new.html#faster-queries).
 - Supports **both** `JsonElement`, and `JsonNode`.
 - Deferred execution queries with `IEnumerable`.
 - Enhanced JsonPath syntax.
@@ -24,14 +24,13 @@ Hyperbee is fast, lightweight, and supports **both** `JsonElement` and `JsonNode
 
 ## JSONPath RFC
 
-Hyperbee.Json follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), and aims to support the [JSONPath consensus](https://cburgmer.github.io/json-path-comparison) 
-when the RFC is unopinionated. When the RFC is unopinionated, and where the consensus is ambiguous or not aligned with our 
-performance and usability goals, we may deviate. Our goal is to provide a robust and performant library while strengthening our alignment with the RFC and the community.
+Hyperbee.Json follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html) strictly, so a query gives the same result here as in any other
+library that follows the RFC. It also adds a few [extensions](syntax.html#jsonpath-extended-syntax) to filters: math, `in`, and JSON arrays and objects as values.
 
 It passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite)
 as of 2026-12-31, for both `JsonElement` and `JsonNode`. An invalid query is rejected with a message that gives the position of the error.
 
-Upgrading from 3.x? See [Upgrading to 4.0](upgrading.md) for the queries that changed.
+Upgrading from 3.x? See [What's New in 4.0](whats-new.html), and [Upgrading to 4.0](upgrading.html) for the queries that changed.
 
 ## Usage
 

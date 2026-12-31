@@ -23,6 +23,7 @@
     <None Include="$(MSBuildThisFileDirectory)jsonpath\overview.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpath\syntax.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpath\upgrading.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsonpath\whats-new.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpointer.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpointer\converting.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpointer\jsonpath-pointer.md" />

@@ -3,7 +3,7 @@ layout: default
 title: Upgrading to 4.0
 description: "JSONPath queries that changed in Hyperbee.Json 4.0, with the replacement for each one."
 parent: JsonPath
-nav_order: 5
+nav_order: 6
 ---
 
 # Upgrading to 4.0
@@ -11,6 +11,8 @@ nav_order: 5
 Version 4.0 follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html) strictly, so a query gives the same result here as in any other
 library that follows the RFC. Some queries that 3.x accepted need a small change. The replacements below also work in 3.5.2, except the one 
 for exact numbers, so you can change your queries before you upgrade.
+
+For the reasons to upgrade, see [What's New in 4.0](whats-new.html).
 
 ## Queries that give a different result
 
@@ -58,4 +60,4 @@ These were part of the old filter engine, and nothing in the library uses them n
 ## What stays the same
 
 The extensions to the RFC still work: math (`+` `-` `*` `/` `%`), `in`, and JSON arrays and objects as values. So do your own
-[functions](functions.md).
+[functions](functions.html).

@@ -5,7 +5,9 @@
 - Install: `dotnet add package Hyperbee.Json`
 - Query: `using Hyperbee.Json.Extensions;` then `document.Select( "$.store.book[?(@.price < 10)].title" )`. It works the same on `JsonDocument`, `JsonElement`, and `JsonNode`.
 - There is no non-generic `JsonPath` class. Use the `Select` extension methods or `JsonPath<TNode>.Select`.
-- Parsed queries are cached, so passing the same query text again skips the parsing.
+- Parsed queries are cached, so passing the same query text again skips the parsing. Most cached queries allocate about 100 bytes, whatever the size of the document.
+- Results are read as you ask for them. On `JsonElement`, `Select( ... ).First()` doesn't read the rest of a large array.
+- 4.0 is about twice as fast as 3.5, and rejects some queries that 3.x accepted. See "What's New in 4.0" and "Upgrading to 4.0".
 - Use it when code holds both `JsonElement` and `JsonNode`, or when one package should cover JSONPath, Pointer, Patch, and Diff.
 - Prefer Newtonsoft.Json `SelectTokens` when the code already uses `JObject`. Hyperbee.Json doesn't read Newtonsoft types.
 - Follows RFC 9535 and passes all 753 cases of the JSONPath Compliance Test Suite. Invalid queries throw `NotSupportedException` with the position of the error.

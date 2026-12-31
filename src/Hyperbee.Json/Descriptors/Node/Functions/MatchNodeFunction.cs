@@ -1,5 +1,4 @@
 ﻿using System.Reflection;
-using System.Text.RegularExpressions;
 using Hyperbee.Json.Path.Filters;
 using Hyperbee.Json.Path.Filters.Parser;
 using Hyperbee.Json.Path.Filters.Values;
@@ -19,7 +18,6 @@ public class MatchNodeFunction() : ExtensionFunction( MatchMethod, CompareConstr
         if ( !argPattern.TryGetValue<string>( out var pattern ) || pattern == null )
             return false;
 
-        var regex = new Regex( $"^{IRegexp.ConvertToIRegexp( pattern )}$" );
-        return regex.IsMatch( value );
+        return IRegexp.IsMatch( value, pattern, entire: true );
     }
 }

@@ -1,9 +1,10 @@
 ﻿using System.Runtime.CompilerServices;
 using System.Text.Json;
+using Hyperbee.Json.Path.Filters.Values;
 
 namespace Hyperbee.Json.Descriptors.Element;
 
-internal sealed class ElementValueAccessor : IValueAccessor<JsonElement>
+internal sealed class ElementValueAccessor : IValueAccessor<JsonElement>, IComparandReader<JsonElement>
 {
     [MethodImpl( MethodImplOptions.AggressiveInlining )]
     public NodeKind GetNodeKind( in JsonElement value )
@@ -64,7 +65,7 @@ internal sealed class ElementValueAccessor : IValueAccessor<JsonElement>
         if ( index < 0 ) // flip negative index to positive
             index = value.GetArrayLength() + index;
 
-        if ( index < value.GetArrayLength() )
+        if ( index >= 0 && index < value.GetArrayLength() )
         {
             item = value[index];
             return true;
@@ -122,5 +123,41 @@ internal sealed class ElementValueAccessor : IValueAccessor<JsonElement>
         }
 
         return true;
+    }
+
+    public Comparand<JsonElement> ReadComparand( in JsonElement node ) => ReadElement<JsonElement>( node, node );
+
+    // shared with JsonNode, because a parsed JsonValue is backed by an element
+
+    internal static Comparand<TNode> ReadElement<TNode>( in JsonElement element, in TNode node )
+    {
+        switch ( element.ValueKind )
+        {
+            case JsonValueKind.String:
+                return Comparand<TNode>.FromString( element.GetString() );
+
+            case JsonValueKind.Number:
+                if ( element.TryGetInt64( out var longValue ) )
+                    return Comparand<TNode>.FromInteger( longValue );
+
+                return element.TryGetDouble( out var doubleValue )
+                    ? Comparand<TNode>.FromDouble( doubleValue )
+                    : throw new NotSupportedException( "Unsupported value type." );
+
+            case JsonValueKind.True:
+                return Comparand<TNode>.FromBoolean( true );
+
+            case JsonValueKind.False:
+                return Comparand<TNode>.FromBoolean( false );
+
+            case JsonValueKind.Null:
+                return Comparand<TNode>.Null;
+
+            case JsonValueKind.Undefined:
+                return Comparand<TNode>.Nothing;
+
+            default:
+                return Comparand<TNode>.FromNode( node );
+        }
     }
 }

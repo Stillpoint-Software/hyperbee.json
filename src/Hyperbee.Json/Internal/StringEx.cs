@@ -1,7 +1,7 @@
 ﻿namespace Hyperbee.Json.Internal;
 
 /// <summary>
-/// String builders over spans that netstandard2.1 does not carry on <see cref="string"/>.
+/// String helpers that <see cref="string"/> does not carry on every target.
 /// </summary>
 /// <remarks>
 /// <c>string.Concat</c> gained its span overloads in .NET Core 3.0 but they are not part
@@ -31,5 +31,21 @@ internal static class StringEx
 #else
         return string.Concat( first, second, third );
 #endif
+    }
+
+    /// <summary>
+    /// The number of Unicode scalar values, which is how RFC 9535 measures a string.
+    /// </summary>
+    public static int CountScalars( string value )
+    {
+        var count = value.Length;
+
+        for ( var i = 1; i < value.Length; i++ )
+        {
+            if ( char.IsSurrogatePair( value[i - 1], value[i] ) )
+                count--;
+        }
+
+        return count;
     }
 }

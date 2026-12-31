@@ -183,18 +183,20 @@ public class FilterParser<TNode> : FilterParser
         //
         // When IsParsing is false (Previous == TerminalCharacter), we've hit a potential stopping point.
         // However, ')' as a terminal character is ambiguous - it could be:
-        //   1. A function's closing paren: `length(@.x)` - should continue to find `> 10` in `(length(@.x) > 10)`
-        //   2. The outer expression's closing paren - should stop
+        //   1. The closing paren of a function or a group inside this group: `length(@.x)` in
+        //      `(length(@.x) > 10)` - should continue to find `>`
+        //   2. This group's closing paren - should stop
         //   3. A function argument's closing paren - should stop
         //
         // We return early (stop) when:
         //   - TerminalCharacter is not ')' (e.g., ',' is unambiguous), OR
-        //   - ParenDepth == 0 (we're at the outermost level, so ')' closes the expression), OR
+        //   - This group is closed (ParenDepth is less than the depth inside the group), OR
         //   - IsArgument is true (we're parsing a function argument, so ')' is definitely ours)
         //
-        // Otherwise, we fall through to the while loop to continue scanning for operators.
+        // Otherwise, we fall through to the while loop to continue scanning for operators. The loop
+        // also stops at this group's closing paren. An operator after it belongs to the outer expression.
 
-        if ( !state.IsParsing && (state.TerminalCharacter != ArgClose || state.ParenDepth == 0 || state.IsArgument) )
+        if ( !state.IsParsing && (state.TerminalCharacter != ArgClose || IsGroupClosed( in state ) || state.IsArgument) )
         {
             state.Operator = Operator.NonOperator;
             return;
@@ -206,7 +208,17 @@ public class FilterParser<TNode> : FilterParser
         while ( !(state.Operator.IsLogical() || state.Operator.IsComparison() || state.Operator.IsMath()) && !state.EndOfBuffer )
         {
             NextCharacter( ref state, start, out _, ref quoteChar );
+
+            if ( state.Operator != Operator.ClosedParen || state.TerminalCharacter != ArgClose || state.IsArgument || !IsGroupClosed( in state ) )
+                continue;
+
+            state.Operator = Operator.NonOperator;
+            return;
         }
+
+        return;
+
+        static bool IsGroupClosed( in ParserState state ) => state.ParenDepth < state.GroupDepth;
     }
 
     private static void NextCharacter( ref ParserState state, int start, out char nextChar, ref char? quoteChar )
@@ -240,6 +252,12 @@ public class FilterParser<TNode> : FilterParser
             case '=' when Next( ref state, '=' ):
                 state.Operator = Operator.Equals;
                 break;
+            case '=' when state.BracketDepth == 0: // not RFC 9535: `=` or `=~`
+                {
+                    var length = !state.EndOfBuffer && state.Current == '~' ? 2 : 1;
+                    var token = state.Buffer.Slice( state.Pos - 1, length ).ToString();
+                    throw new NotSupportedException( $"Unsupported operator `{token}` at pos {state.Pos - 1} in filter: \"{state.Buffer.ToString()}\"." );
+                }
             case '!' when Next( ref state, '=' ):
                 state.Operator = Operator.NotEquals;
                 break;
@@ -408,9 +426,9 @@ public class FilterParser<TNode> : FilterParser
         {
             return type switch // higher number means greater precedence
             {
-                Operator.Not => 1,
-                Operator.Or => 2,
-                Operator.And => 3,
+                Operator.Or => 1,
+                Operator.And => 2,
+                Operator.Not => 3, // binds tighter than `&&`, and looser than a comparison
                 Operator.Equals or
                     Operator.In or
                     Operator.NotEquals or

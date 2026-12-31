@@ -1,9 +1,25 @@
-﻿using Hyperbee.Json.Core;
+﻿using System.Text.RegularExpressions;
+using Hyperbee.Json.Core;
 
 namespace Hyperbee.Json.Path.Filters;
 
 public static class IRegexp
 {
+    internal static bool IsMatch( string value, string pattern, bool entire )
+    {
+        var converted = ConvertToIRegexp( pattern );
+
+        try
+        {
+            // the group makes the anchors apply to every alternative, and `$` would accept a trailing newline
+            return Regex.IsMatch( value, entire ? $@"\A(?:{converted})\z" : converted );
+        }
+        catch ( ArgumentException )
+        {
+            return false; // RFC 9535: the result is false when the pattern is not valid
+        }
+    }
+
     public static string ConvertToIRegexp( ReadOnlySpan<char> pattern )
     {
         // RFC-9535 States that regular expressions must conform to the I-Regexp format (RFC-9485).

@@ -17,7 +17,8 @@ internal class ParenExpressionFactory : IExpressionFactory
 
         var localState = state with
         {
-            TerminalCharacter = FilterParser.ArgClose
+            TerminalCharacter = FilterParser.ArgClose,
+            GroupDepth = state.ParenDepth
         };
 
         expression = FilterParser<TNode>.Parse( ref localState ); // will recurse.

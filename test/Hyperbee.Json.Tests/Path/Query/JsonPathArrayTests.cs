@@ -1084,4 +1084,18 @@ public class JsonPathArrayTests : JsonTestBase
 
         Assert.AreEqual( expected, string.Join( '|', document.RootElement.SelectPath( query ).Select( x => x.Path ) ) );
     }
+
+    [TestMethod]
+    [DataRow( "$[-5]", 0 )]
+    [DataRow( "$[*][-5]", 0 )]
+    [DataRow( "$[*][-2]", 1 )]
+    [DataRow( "$[0,-5]", 1 )]
+    [DataRow( "$..[-5]", 0 )]
+    public void Index_ShouldNotMatch_WhenItIsBeforeTheStart( string query, int expected )
+    {
+        const string source = "[[1,2],[3]]";
+
+        Assert.AreEqual( expected, JsonDocument.Parse( source ).Select( query ).Count() );
+        Assert.AreEqual( expected, JsonNode.Parse( source ).Select( query ).Count() );
+    }
 }

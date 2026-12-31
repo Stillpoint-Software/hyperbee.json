@@ -37,7 +37,7 @@ internal static class MathExpression<TNode>
 
         return leftValue is int leftInt && rightValue is int rightInt
             ? Scalar.Value( leftInt + rightInt )
-            : Scalar.Value( (float) leftValue + (float) rightValue );
+            : Scalar.Value( Convert.ToSingle( leftValue ) + Convert.ToSingle( rightValue ) );
     }
 
     private static IValueType Subtract( IValueType left, IValueType right )
@@ -47,7 +47,7 @@ internal static class MathExpression<TNode>
 
         return leftValue is int leftInt && rightValue is int rightInt
             ? Scalar.Value( leftInt - rightInt )
-            : Scalar.Value( (float) leftValue - (float) rightValue );
+            : Scalar.Value( Convert.ToSingle( leftValue ) - Convert.ToSingle( rightValue ) );
     }
 
     private static IValueType Modulus( IValueType left, IValueType right )
@@ -55,9 +55,12 @@ internal static class MathExpression<TNode>
         if ( !TryGetNumber( left, out var leftValue ) || !TryGetNumber( right, out var rightValue ) )
             return Scalar.Nothing;
 
+        if ( rightValue is 0 ) // integer division by zero throws
+            return Scalar.Nothing;
+
         return leftValue is int leftInt && rightValue is int rightInt
             ? Scalar.Value( leftInt % rightInt )
-            : Scalar.Value( (float) leftValue % (float) rightValue );
+            : Scalar.Value( Convert.ToSingle( leftValue ) % Convert.ToSingle( rightValue ) );
     }
 
     private static IValueType Multiply( IValueType left, IValueType right )
@@ -67,7 +70,7 @@ internal static class MathExpression<TNode>
 
         return leftValue is int leftInt && rightValue is int rightInt
             ? Scalar.Value( leftInt * rightInt )
-            : Scalar.Value( (float) leftValue * (float) rightValue );
+            : Scalar.Value( Convert.ToSingle( leftValue ) * Convert.ToSingle( rightValue ) );
     }
 
     private static IValueType Divide( IValueType left, IValueType right )

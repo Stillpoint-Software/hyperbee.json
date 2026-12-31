@@ -1,10 +1,12 @@
 ﻿using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Hyperbee.Json.Descriptors.Element;
+using Hyperbee.Json.Path.Filters.Values;
 
 namespace Hyperbee.Json.Descriptors.Node;
 
-internal sealed class NodeValueAccessor : IValueAccessor<JsonNode>
+internal sealed class NodeValueAccessor : IValueAccessor<JsonNode>, IComparandReader<JsonNode>
 {
 
     [MethodImpl( MethodImplOptions.AggressiveInlining )]
@@ -81,7 +83,7 @@ internal sealed class NodeValueAccessor : IValueAccessor<JsonNode>
         if ( index < 0 ) // flip negative index to positive
             index = array.Count + index;
 
-        if ( index < array.Count )
+        if ( index >= 0 && index < array.Count )
         {
             item = value[index];
             return true;
@@ -144,5 +146,41 @@ internal sealed class NodeValueAccessor : IValueAccessor<JsonNode>
         }
 
         return true;
+    }
+
+    public Comparand<JsonNode> ReadComparand( in JsonNode node )
+    {
+        if ( node == null )
+            return Comparand<JsonNode>.Null;
+
+        if ( node is not JsonValue value )
+            return Comparand<JsonNode>.FromNode( node );
+
+        // a parsed value is backed by an element
+
+        if ( value.TryGetValue( out JsonElement element ) )
+            return ElementValueAccessor.ReadElement( element, node );
+
+        // a value that was created in code only converts to its own type
+
+        if ( value.TryGetValue( out string stringValue ) )
+            return Comparand<JsonNode>.FromString( stringValue );
+
+        if ( value.TryGetValue( out bool boolValue ) )
+            return Comparand<JsonNode>.FromBoolean( boolValue );
+
+        if ( value.TryGetValue( out int intValue ) )
+            return Comparand<JsonNode>.FromInteger( intValue );
+
+        if ( value.TryGetValue( out long longValue ) )
+            return Comparand<JsonNode>.FromInteger( longValue );
+
+        if ( value.TryGetValue( out double doubleValue ) )
+            return Comparand<JsonNode>.FromDouble( doubleValue );
+
+        // decimal, float, DateTime, Guid, and so on: read the value as it is written
+
+        using var document = JsonDocument.Parse( node.ToJsonString() );
+        return ElementValueAccessor.ReadElement( document.RootElement, node );
     }
 }

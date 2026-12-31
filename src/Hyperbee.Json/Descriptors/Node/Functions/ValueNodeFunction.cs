@@ -17,15 +17,22 @@ public class ValueNodeFunction() : ExtensionFunction( ValueMethod, CompareConstr
         if ( argument is not NodeList<JsonNode> nodes )
             throw new NotSupportedException( $"Function `{Name}` does not support kind {argument.ValueKind}" );
 
-        var node = nodes.OneOrDefault();
+        using var enumerator = nodes.GetEnumerator();
+
+        if ( !enumerator.MoveNext() )
+            return Scalar.Nothing;
+
+        var node = enumerator.Current;
+
+        if ( enumerator.MoveNext() )
+            return Scalar.Nothing; // more than one node
 
         return node?.GetValueKind() switch
         {
-            JsonValueKind.Number when node.AsValue().TryGetValue<int>( out var value ) => Scalar.Value( value ),
-            JsonValueKind.Number => Scalar.Value( node.GetValue<float>() ),
+            JsonValueKind.Number => ValueTypeComparer<JsonNode>.ReadNode( node ).ToNumericScalar(),
             JsonValueKind.String => Scalar.Value( node.GetValue<string>() ),
-            JsonValueKind.Object => Scalar.Value( node.AsObject().Count != 0 ),
-            JsonValueKind.Array => Scalar.Value( node.AsArray().Count != 0 ),
+            JsonValueKind.Object or JsonValueKind.Array => new NodeList<JsonNode>( [node], isNormalized: true ),
+            null or JsonValueKind.Null => Scalar.Null, // a JSON null is a null JsonNode
             JsonValueKind.True => Scalar.True,
             JsonValueKind.False => Scalar.False,
             _ => Scalar.Nothing

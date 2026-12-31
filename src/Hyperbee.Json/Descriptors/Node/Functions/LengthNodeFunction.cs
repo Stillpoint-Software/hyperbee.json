@@ -1,6 +1,7 @@
 ﻿using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Hyperbee.Json.Internal;
 using Hyperbee.Json.Path.Filters.Parser;
 using Hyperbee.Json.Path.Filters.Values;
 
@@ -15,10 +16,10 @@ public class LengthNodeFunction() : ExtensionFunction( LengthMethod, CompareCons
     {
         return argument.ValueKind switch
         {
-            ValueKind.Scalar when argument.TryGetValue<string>( out var value ) => value.Length,
+            ValueKind.Scalar when argument.TryGetValue<string>( out var value ) => StringEx.CountScalars( value ),
             ValueKind.NodeList when argument.TryGetNode<JsonNode>( out var node ) => node?.GetValueKind() switch
             {
-                JsonValueKind.String => node.GetValue<string>()?.Length ?? 0,
+                JsonValueKind.String => StringEx.CountScalars( node.GetValue<string>() ),
                 JsonValueKind.Array => node.AsArray().Count,
                 JsonValueKind.Object => node.AsObject().Count,
                 _ => Scalar.Nothing

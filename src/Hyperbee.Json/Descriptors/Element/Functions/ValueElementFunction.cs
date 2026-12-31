@@ -20,11 +20,10 @@ public class ValueElementFunction() : ExtensionFunction( ValueMethod, CompareCon
 
         return node.ValueKind switch
         {
-            JsonValueKind.Number when node.TryGetInt32( out var value ) => Scalar.Value( value ),
-            JsonValueKind.Number => Scalar.Value( node.GetSingle() ),
+            JsonValueKind.Number => ValueTypeComparer<JsonElement>.ReadNode( node ).ToNumericScalar(),
             JsonValueKind.String => Scalar.Value( node.GetString() ),
-            JsonValueKind.Object => Scalar.Value( node.EnumerateObject().Any() ),
-            JsonValueKind.Array => Scalar.Value( node.GetArrayLength() != 0 ),
+            JsonValueKind.Object or JsonValueKind.Array => new NodeList<JsonElement>( [node], isNormalized: true ),
+            JsonValueKind.Null => Scalar.Null,
             JsonValueKind.True => Scalar.True,
             JsonValueKind.False => Scalar.False,
             _ => Scalar.Nothing

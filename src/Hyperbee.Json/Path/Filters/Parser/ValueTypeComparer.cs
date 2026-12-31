@@ -74,9 +74,9 @@ public class ValueTypeComparer<TNode> : IValueTypeComparer
 
         var equal = (left, right) switch
         {
-            (NodeList<TNode> leftNodes, NodeList<TNode> rightNodes) => SequenceEqual( leftNodes, rightNodes ),
-            (NodeList<TNode> leftNodes, _) => ContainsValue( leftNodes, rightComparand ),
-            (_, NodeList<TNode> rightNodes) => ContainsValue( rightNodes, leftComparand ),
+            (NodeList<TNode> leftNodes, NodeList<TNode> rightNodes ) => SequenceEqual( leftNodes, rightNodes ),
+            (NodeList<TNode> leftNodes, _ ) => ContainsValue( leftNodes, rightComparand ),
+            (_, NodeList<TNode> rightNodes ) => ContainsValue( rightNodes, leftComparand ),
             _ => false
         };
 

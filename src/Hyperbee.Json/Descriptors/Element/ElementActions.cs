@@ -6,7 +6,7 @@ using Hyperbee.Json.Query;
 
 namespace Hyperbee.Json.Descriptors.Element;
 
-internal class ElementActions : INodeActions<JsonElement>
+internal class ElementActions : INodeActions<JsonElement>, IChildReader<JsonElement>
 {
     public bool TryParse( ref Utf8JsonReader reader, out JsonElement element )
     {
@@ -129,5 +129,111 @@ internal class ElementActions : INodeActions<JsonElement>
 
         return [];
     }
-}
 
+    public void PushChildren( ref NodeStack<JsonElement> stack, in JsonElement value, JsonSegment segment, bool complexTypesOnly, bool keys )
+    {
+        var start = stack.Count;
+        var parent = keys ? value : default;
+
+        switch ( value.ValueKind )
+        {
+            // the number of children is known, so fill the stack from the last entry to the first
+
+            case JsonValueKind.Array when !complexTypesOnly:
+                {
+                    var index = 0;
+                    var children = stack.PushSpan( value.GetArrayLength() );
+
+                    foreach ( var child in value.EnumerateArray() )
+                    {
+                        children[^(index + 1)] = new NodeArgs<JsonElement>( parent, child, keys ? IndexHelper.GetIndexString( index ) : null, segment );
+                        index++;
+                    }
+
+                    return;
+                }
+
+#if NET9_0_OR_GREATER
+            case JsonValueKind.Object when !complexTypesOnly:
+                {
+                    var index = value.GetPropertyCount();
+                    var children = stack.PushSpan( index );
+
+                    foreach ( var property in value.EnumerateObject() )
+                        children[--index] = new NodeArgs<JsonElement>( parent, property.Value, keys ? property.Name : null, segment );
+
+                    return;
+                }
+#endif
+
+            // otherwise add them in document order, and reverse the ones that were added
+
+            case JsonValueKind.Array:
+                {
+                    var index = 0;
+
+                    // enumerate, because the JsonElement indexer walks the array from its start
+                    foreach ( var child in value.EnumerateArray() )
+                    {
+                        if ( !complexTypesOnly || child.ValueKind is JsonValueKind.Array or JsonValueKind.Object )
+                            stack.Push( parent, child, keys ? IndexHelper.GetIndexString( index ) : null, segment );
+
+                        index++;
+                    }
+
+                    break;
+                }
+
+            case JsonValueKind.Object:
+                {
+                    foreach ( var property in value.EnumerateObject() )
+                    {
+                        var child = property.Value;
+
+                        if ( !complexTypesOnly || child.ValueKind is JsonValueKind.Array or JsonValueKind.Object )
+                            stack.Push( parent, child, keys ? property.Name : null, segment );
+                    }
+
+                    break;
+                }
+        }
+
+        stack.GetSpan( start ).Reverse();
+    }
+
+    public void PushItems( ref NodeStack<JsonElement> stack, in JsonElement value, JsonSegment segment, int start, int step, int count, bool keys )
+    {
+        if ( count == 0 )
+            return;
+
+        var parent = keys ? value : default;
+
+        if ( count == 1 )
+        {
+            stack.Push( parent, value[start], keys ? IndexHelper.GetIndexString( start ) : null, segment );
+            return;
+        }
+
+        // enumerate once, because the JsonElement indexer walks the array from its start
+
+        var items = stack.PushSpan( count );
+        var last = start + step * (count - 1);
+        var (next, stride) = (Math.Min( start, last ), Math.Abs( step ));
+        var index = 0;
+
+        foreach ( var child in value.EnumerateArray() )
+        {
+            if ( index == next )
+            {
+                items[(index - start) / step] = new NodeArgs<JsonElement>( parent, child, keys ? IndexHelper.GetIndexString( index ) : null, segment );
+
+                if ( --count == 0 )
+                    break;
+
+                next += stride;
+            }
+
+            index++;
+        }
+    }
+}

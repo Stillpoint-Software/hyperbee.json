@@ -7,7 +7,7 @@ using Hyperbee.Json.Query;
 
 namespace Hyperbee.Json.Descriptors.Node;
 
-internal class NodeActions : INodeActions<JsonNode>
+internal class NodeActions : INodeActions<JsonNode>, IChildReader<JsonNode>
 {
     public bool TryParse( ref Utf8JsonReader reader, out JsonNode node )
     {
@@ -125,5 +125,59 @@ internal class NodeActions : INodeActions<JsonNode>
         }
 
         return [];
+    }
+
+    public void PushChildren( ref NodeStack<JsonNode> stack, in JsonNode value, JsonSegment segment, bool complexTypesOnly, bool keys )
+    {
+        var parent = keys ? value : null;
+
+        switch ( value )
+        {
+            case JsonArray jsonArray:
+                {
+                    for ( var index = jsonArray.Count - 1; index >= 0; index-- )
+                    {
+                        var child = jsonArray[index];
+
+                        if ( !complexTypesOnly || child is JsonArray or JsonObject )
+                            stack.Push( parent, child, keys ? IndexHelper.GetIndexString( index ) : null, segment );
+                    }
+
+                    break;
+                }
+
+            case JsonObject jsonObject:
+                {
+#if NET9_0_OR_GREATER
+                    for ( var index = jsonObject.Count - 1; index >= 0; index-- )
+                    {
+                        var (key, child) = jsonObject.GetAt( index );
+
+                        if ( !complexTypesOnly || child is JsonArray or JsonObject )
+                            stack.Push( parent, child, keys ? key : null, segment );
+                    }
+#else
+                    var start = stack.Count;
+
+                    foreach ( var (key, child) in jsonObject )
+                    {
+                        if ( !complexTypesOnly || child is JsonArray or JsonObject )
+                            stack.Push( parent, child, keys ? key : null, segment );
+                    }
+
+                    stack.GetSpan( start ).Reverse();
+#endif
+                    break;
+                }
+        }
+    }
+
+    public void PushItems( ref NodeStack<JsonNode> stack, in JsonNode value, JsonSegment segment, int start, int step, int count, bool keys )
+    {
+        var jsonArray = (JsonArray) value;
+        var parent = keys ? value : null;
+
+        for ( var index = start; count > 0; index += step, count-- )
+            stack.Push( parent, jsonArray[index], keys ? IndexHelper.GetIndexString( index ) : null, segment );
     }
 }

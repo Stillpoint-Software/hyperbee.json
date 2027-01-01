@@ -40,6 +40,10 @@ public class JsonPatch : IEnumerable<PatchOperation>
 {
     private readonly List<PatchOperation> _operations;
     private PreparedOperation[] _prepared;
+    private long _maxCopySize = DefaultMaxCopySize;
+
+    /// <summary>The value of <see cref="MaxCopySize"/> unless you change it: 4,194,304 bytes (4 MB).</summary>
+    public const long DefaultMaxCopySize = 4 * 1024 * 1024;
 
     /// <summary>Creates a patch from operations.</summary>
     /// <param name="operations">The operations, in the order they apply. Leave empty to add them later.</param>
@@ -58,6 +62,28 @@ public class JsonPatch : IEnumerable<PatchOperation>
     private JsonPatch( List<PatchOperation> operations, bool _ )
     {
         _operations = operations;
+    }
+
+    /// <summary>
+    /// The most that the <c>copy</c> operations can copy each time the patch is applied, in bytes of JSON text.
+    /// </summary>
+    /// <value>The default is <see cref="DefaultMaxCopySize"/>. Zero refuses every <c>copy</c>.</value>
+    /// <remarks>
+    /// <para>
+    /// A patch that copies a document into itself doubles it each time, so a short patch could otherwise use all
+    /// the memory of the process. The limit covers all <c>copy</c> operations of the patch together. The size of a
+    /// value is the length of its JSON text in UTF-8, without spaces. Other operations do not count, because they add
+    /// no more than the patch itself holds.
+    /// </para>
+    /// <para>
+    /// The limit is not part of the patch document, so it is not written or read as JSON.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
+    public long MaxCopySize
+    {
+        get => _maxCopySize;
+        set => _maxCopySize = value >= 0 ? value : throw new ArgumentOutOfRangeException( nameof( value ) );
     }
 
     // Takes ownership of the list, so the converter does not copy it.
@@ -130,6 +156,7 @@ public class JsonPatch : IEnumerable<PatchOperation>
     /// <param name="from">A JSON Pointer to the value, which must exist.</param>
     /// <param name="path">A JSON Pointer to the new location.</param>
     /// <returns>This patch.</returns>
+    /// <remarks><see cref="MaxCopySize"/> limits how much a patch can copy.</remarks>
     public JsonPatch Copy( string from, string path ) => Append( PatchOperationType.Copy, path, from ?? throw new ArgumentNullException( nameof( from ) ), null );
 
     /// <summary>
@@ -189,13 +216,17 @@ public class JsonPatch : IEnumerable<PatchOperation>
     /// </summary>
     /// <param name="node">The document to change. It is unchanged when an operation fails.</param>
     /// <param name="patches">The operations, in the order they apply.</param>
+    /// <remarks>
+    /// The <c>copy</c> operations can copy up to <see cref="DefaultMaxCopySize"/>. To change that, create a
+    /// <see cref="JsonPatch"/> from the operations and set its <see cref="MaxCopySize"/>.
+    /// </remarks>
     /// <exception cref="JsonPatchException">An operation failed. See <see cref="Apply(JsonNode)"/>.</exception>
     public static void Apply( JsonNode node, List<PatchOperation> patches )
     {
         Exception exception = null;
 
         if ( !PatchExecutor.TryPrepare( patches, out var prepared, out var error ) ||
-             !PatchExecutor.TryExecute( ref node, patches, prepared, RootMode.InPlace, out error, out exception ) )
+             !PatchExecutor.TryExecute( ref node, patches, prepared, RootMode.InPlace, DefaultMaxCopySize, out error, out exception ) )
             throw new JsonPatchException( error, exception );
     }
 
@@ -297,7 +328,7 @@ public class JsonPatch : IEnumerable<PatchOperation>
             Volatile.Write( ref _prepared, prepared );
         }
 
-        return PatchExecutor.TryExecute( ref node, _operations, prepared, mode, out error, out exception );
+        return PatchExecutor.TryExecute( ref node, _operations, prepared, mode, _maxCopySize, out error, out exception );
     }
 
     private JsonPatch AppendSerialized<T>( PatchOperationType operation, string path, T value, JsonTypeInfo<T> jsonTypeInfo )

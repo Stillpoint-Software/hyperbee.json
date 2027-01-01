@@ -29,8 +29,7 @@ app.MapPatch( "/books/{id}", ( int id, JsonPatch patch ) =>
     if ( !books.TryGetValue( id, out var book ) )
         return Results.NotFound();
 
-    if ( patch.Any( x => x.Operation == PatchOperationType.Copy ) )
-        return Results.Problem( "This API does not accept 'copy'.", statusCode: 422 );
+    patch.MaxCopySize = 10_000; // a book is small, so a copy is too
 
     // Patch a JSON copy of the book, so a bad patch never touches the stored one
     var node = JsonSerializer.SerializeToNode( book, JsonSerializerOptions.Web );
@@ -138,8 +137,9 @@ A patch comes from outside, so treat it like any other input.
 - **Patch what the client may see.** A patch can change every property of the JSON you apply it to. Serialize a type that holds only the
   properties a client may change, or check the others afterward, as the endpoint does with `Id`.
 - **Validate the result, not the patch.** Many different patches lead to the same document. Check the patched object with the rules you use for a `POST`.
-- **Think about `copy`.** Each `copy` of the whole document into itself doubles its size, so 30 short operations can make it a billion times larger.
-  Refuse `copy` if your clients don't need it, as the endpoint does. Limiting the number of operations helps only if the limit is small.
+- **Lower the limit for `copy`.** Each `copy` of the whole document into itself doubles its size, so 30 short operations could make it a billion times
+  larger. `JsonPatch` stops such a patch after 4 MB of copies. Set `MaxCopySize` to what your documents need, as the endpoint does, or to 0 to refuse
+  every `copy`. See [Limits on copy](applying.html#limits-on-copy).
 - **Limit the request size.** ASP.NET Core accepts 30 MB by default. Use `[RequestSizeLimit]` or Kestrel's `MaxRequestBodySize` to lower that.
 
 ## Two people, one document

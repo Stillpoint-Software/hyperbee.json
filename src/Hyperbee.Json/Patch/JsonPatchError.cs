@@ -39,7 +39,15 @@ public enum JsonPatchErrorKind
     RootTypeChanged,
 
     /// <summary>An object in the document or the patch has two properties with the same name.</summary>
-    DuplicateProperty
+    DuplicateProperty,
+
+    /// <summary>
+    /// The <c>copy</c> operations of the patch copied more than <see cref="JsonPatch.MaxCopySize"/> allows.
+    /// </summary>
+    CopyTooLarge,
+
+    /// <summary>A <c>copy</c> operation tried to copy a value that is nested more than 1,000 levels deep.</summary>
+    CopyTooDeep
 }
 
 /// <summary>
@@ -82,6 +90,8 @@ public readonly record struct JsonPatchError
         JsonPatchErrorKind.TestFailed => $"The value at '{Path}' is not equal to the test value.",
         JsonPatchErrorKind.RootTypeChanged => "The patch changes the type of the whole document. Use ApplyTo or TryApply, which return the new document.",
         JsonPatchErrorKind.DuplicateProperty => $"An object has two properties with the same name, at or below the location '{Path}'.",
+        JsonPatchErrorKind.CopyTooLarge => $"Copying '{Path}' goes over the MaxCopySize limit of the patch.",
+        JsonPatchErrorKind.CopyTooDeep => $"The value at '{Path}' is nested too deeply to copy.",
         _ => "The patch could not be applied."
     };
 

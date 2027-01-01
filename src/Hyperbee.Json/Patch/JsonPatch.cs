@@ -2,6 +2,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using Hyperbee.Json.Core;
 
 namespace Hyperbee.Json.Patch;
@@ -12,16 +13,28 @@ namespace Hyperbee.Json.Patch;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Deserialize a patch from JSON, or create one from <see cref="PatchOperation"/> values.
+/// Deserialize a patch from JSON, or build one in code with <see cref="Add(string, object)"/>,
+/// <see cref="Remove"/>, <see cref="Replace(string, object)"/>, <see cref="Move"/>, <see cref="Copy"/>
+/// and <see cref="Test(string, object)"/>.
 /// </para>
 /// <para>
 /// A patch applies completely or not at all. When an operation fails, the operations before it are undone.
 /// </para>
 /// <para>
-/// A patch can be applied any number of times, and by several threads at once.
-/// The documents it is applied to must not be shared between threads.
+/// A patch can be applied any number of times, and by several threads at once, as long as no thread is adding
+/// operations to it. The documents it is applied to must not be shared between threads.
 /// </para>
 /// </remarks>
+/// <example>
+/// <code>
+/// var patch = new JsonPatch()
+///     .Replace( "/price", 7.50 )
+///     .Add( "/tags/-", "classic" )
+///     .Remove( "/draft" );
+///
+/// patch.Apply( node );
+/// </code>
+/// </example>
 [JsonConverter( typeof( JsonPatchConverter ) )]
 public class JsonPatch : IEnumerable<PatchOperation>
 {
@@ -29,7 +42,7 @@ public class JsonPatch : IEnumerable<PatchOperation>
     private PreparedOperation[] _prepared;
 
     /// <summary>Creates a patch from operations.</summary>
-    /// <param name="operations">The operations, in the order they apply.</param>
+    /// <param name="operations">The operations, in the order they apply. Leave empty to add them later.</param>
     public JsonPatch( params PatchOperation[] operations )
     {
         _operations = [.. operations];
@@ -49,6 +62,93 @@ public class JsonPatch : IEnumerable<PatchOperation>
 
     // Takes ownership of the list, so the converter does not copy it.
     internal static JsonPatch FromList( List<PatchOperation> operations ) => new( operations, true );
+
+    /// <summary>
+    /// Adds an <c>add</c> operation, which sets a property or inserts an array item.
+    /// </summary>
+    /// <param name="path">
+    /// A JSON Pointer to the new value. An existing property is replaced. An array index inserts before the item
+    /// at that index, and <c>-</c> adds to the end of the array.
+    /// </param>
+    /// <param name="value">
+    /// The value: null, a string, a number, a boolean, a <see cref="JsonNode"/>, a <see cref="JsonElement"/>,
+    /// or an object to serialize.
+    /// </param>
+    /// <returns>This patch.</returns>
+    /// <remarks>
+    /// An object that is not already JSON is serialized with reflection and the default options. In a trimmed or
+    /// AOT compiled app, use <see cref="Add{T}(string, T, JsonTypeInfo{T})"/> for those.
+    /// </remarks>
+    public JsonPatch Add( string path, object value ) => Append( PatchOperationType.Add, path, null, value );
+
+    /// <summary>
+    /// Adds an <c>add</c> operation, which sets a property or inserts an array item.
+    /// </summary>
+    /// <typeparam name="T">The type of the value.</typeparam>
+    /// <param name="path">A JSON Pointer to the new value. See <see cref="Add(string, object)"/> for how it applies.</param>
+    /// <param name="value">The value to serialize.</param>
+    /// <param name="jsonTypeInfo">Describes how to serialize the value, without reflection.</param>
+    /// <returns>This patch.</returns>
+    public JsonPatch Add<T>( string path, T value, JsonTypeInfo<T> jsonTypeInfo ) => AppendSerialized( PatchOperationType.Add, path, value, jsonTypeInfo );
+
+    /// <summary>
+    /// Adds a <c>remove</c> operation, which removes a property or an array item.
+    /// </summary>
+    /// <param name="path">A JSON Pointer to the value, which must exist.</param>
+    /// <returns>This patch.</returns>
+    public JsonPatch Remove( string path ) => Append( PatchOperationType.Remove, path, null, null );
+
+    /// <summary>
+    /// Adds a <c>replace</c> operation, which replaces a value that exists.
+    /// </summary>
+    /// <param name="path">A JSON Pointer to the value, which must exist.</param>
+    /// <param name="value">The new value. See <see cref="Add(string, object)"/> for the types it can be.</param>
+    /// <returns>This patch.</returns>
+    public JsonPatch Replace( string path, object value ) => Append( PatchOperationType.Replace, path, null, value );
+
+    /// <summary>
+    /// Adds a <c>replace</c> operation, which replaces a value that exists.
+    /// </summary>
+    /// <typeparam name="T">The type of the value.</typeparam>
+    /// <param name="path">A JSON Pointer to the value, which must exist.</param>
+    /// <param name="value">The value to serialize.</param>
+    /// <param name="jsonTypeInfo">Describes how to serialize the value, without reflection.</param>
+    /// <returns>This patch.</returns>
+    public JsonPatch Replace<T>( string path, T value, JsonTypeInfo<T> jsonTypeInfo ) => AppendSerialized( PatchOperationType.Replace, path, value, jsonTypeInfo );
+
+    /// <summary>
+    /// Adds a <c>move</c> operation, which removes a value and adds it at another location.
+    /// </summary>
+    /// <param name="from">A JSON Pointer to the value, which must exist.</param>
+    /// <param name="path">A JSON Pointer to the new location, read after the value is removed.</param>
+    /// <returns>This patch.</returns>
+    public JsonPatch Move( string from, string path ) => Append( PatchOperationType.Move, path, from ?? throw new ArgumentNullException( nameof( from ) ), null );
+
+    /// <summary>
+    /// Adds a <c>copy</c> operation, which copies a value to another location.
+    /// </summary>
+    /// <param name="from">A JSON Pointer to the value, which must exist.</param>
+    /// <param name="path">A JSON Pointer to the new location.</param>
+    /// <returns>This patch.</returns>
+    public JsonPatch Copy( string from, string path ) => Append( PatchOperationType.Copy, path, from ?? throw new ArgumentNullException( nameof( from ) ), null );
+
+    /// <summary>
+    /// Adds a <c>test</c> operation, which fails the patch unless a location holds the given value.
+    /// </summary>
+    /// <param name="path">A JSON Pointer to the value, which must exist.</param>
+    /// <param name="value">The expected value. See <see cref="Add(string, object)"/> for the types it can be.</param>
+    /// <returns>This patch.</returns>
+    public JsonPatch Test( string path, object value ) => Append( PatchOperationType.Test, path, null, value );
+
+    /// <summary>
+    /// Adds a <c>test</c> operation, which fails the patch unless a location holds the given value.
+    /// </summary>
+    /// <typeparam name="T">The type of the value.</typeparam>
+    /// <param name="path">A JSON Pointer to the value, which must exist.</param>
+    /// <param name="value">The value to serialize.</param>
+    /// <param name="jsonTypeInfo">Describes how to serialize the value, without reflection.</param>
+    /// <returns>This patch.</returns>
+    public JsonPatch Test<T>( string path, T value, JsonTypeInfo<T> jsonTypeInfo ) => AppendSerialized( PatchOperationType.Test, path, value, jsonTypeInfo );
 
     /// <summary>
     /// Applies the patch to a node in place.
@@ -198,5 +298,24 @@ public class JsonPatch : IEnumerable<PatchOperation>
         }
 
         return PatchExecutor.TryExecute( ref node, _operations, prepared, mode, out error, out exception );
+    }
+
+    private JsonPatch AppendSerialized<T>( PatchOperationType operation, string path, T value, JsonTypeInfo<T> jsonTypeInfo )
+    {
+        if ( jsonTypeInfo is null )
+            throw new ArgumentNullException( nameof( jsonTypeInfo ) );
+
+        return Append( operation, path, null, JsonSerializer.SerializeToElement( value, jsonTypeInfo ) );
+    }
+
+    private JsonPatch Append( PatchOperationType operation, string path, string from, object value )
+    {
+        if ( path is null )
+            throw new ArgumentNullException( nameof( path ) );
+
+        _operations.Add( new PatchOperation( operation, path, from, value ) );
+        _prepared = null;
+
+        return this;
     }
 }

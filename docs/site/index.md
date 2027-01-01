@@ -119,7 +119,7 @@ Get the changes that turn one document into another, as a small JSON Patch.
 
 Get the same bytes for equal documents, to hash or sign. [RFC&nbsp;8785](https://www.rfc-editor.org/rfc/rfc8785.html).
 
-[Introduction](jsoncanonicalization.html)
+[Introduction](jsoncanonicalization.html) · [Hashing and signing](jsoncanonicalization/hashing.html)
 
 </div>
 

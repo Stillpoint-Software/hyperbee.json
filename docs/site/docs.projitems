@@ -22,6 +22,9 @@
     <None Include="$(MSBuildThisFileDirectory)benchmarks\jsondiff.md" />
     <None Include="$(MSBuildThisFileDirectory)index.md" />
     <None Include="$(MSBuildThisFileDirectory)jsoncanonicalization.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsoncanonicalization\hashing.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsoncanonicalization\canonical-form.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsoncanonicalization\errors.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch\applying.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch\choosing.md" />

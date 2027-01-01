@@ -49,13 +49,9 @@ Targets `net11.0`, `net10.0`, and `netstandard2.1`. MIT licensed. [Read the docu
 
 - Performance and low memory allocations are core concerns.
 - You want an RFC compliant implementation.
-- Your code holds both `JsonElement` and `JsonNode`.
+- You want to query `JsonElement` or `JsonNode`.
 - You want JSONPath, JSON Pointer, JSON Patch, and JSON Diff in one package.
 - You need the path of each match, or your own filter functions.
-
-**Use something else when:**
-
-- **You already use `JObject`.** Newtonsoft.Json has `SelectTokens` built in, and Hyperbee.Json doesn't read Newtonsoft types.
 
 ## Compared with other libraries
 
@@ -70,7 +66,7 @@ Hyperbee.Json caches parsed queries, so passing the same query text again skips 
 
 | Feature      | Use it to                                                | Documentation |
 |--------------|----------------------------------------------------------|---------------|
-| JSONPath     | Select values with a query                               | [Overview](https://stillpoint-software.github.io/hyperbee.json/jsonpath/overview.html), [What's new](https://stillpoint-software.github.io/hyperbee.json/jsonpath/whats-new.html), [Syntax](https://stillpoint-software.github.io/hyperbee.json/jsonpath/syntax.html), [Functions](https://stillpoint-software.github.io/hyperbee.json/jsonpath/functions.html) |
+| JSON Path    | Select values with a query                               | [Overview](https://stillpoint-software.github.io/hyperbee.json/jsonpath/overview.html), [What's new](https://stillpoint-software.github.io/hyperbee.json/jsonpath/whats-new.html), [Syntax](https://stillpoint-software.github.io/hyperbee.json/jsonpath/syntax.html), [Functions](https://stillpoint-software.github.io/hyperbee.json/jsonpath/functions.html) |
 | JSON Pointer | Find one value by its exact location                     | [Introduction](https://stillpoint-software.github.io/hyperbee.json/jsonpointer.html), [Syntax](https://stillpoint-software.github.io/hyperbee.json/jsonpointer/syntax.html) |
 | JSON Patch   | Apply a list of changes to a document                    | [Applying Patches](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/applying.html), [Operations](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/operations.html) |
 | JSON Diff    | Get the changes that turn one document into another      | [JsonDiff](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/diff.html) |
@@ -78,20 +74,15 @@ Hyperbee.Json caches parsed queries, so passing the same query text again skips 
 ## Conformance
 
 It passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite)
-as of 2026-12-31, for both `JsonElement` and `JsonNode`. An invalid query is rejected with a message that gives the position of the error.
+as of 2026-12-31, for both `JsonElement` and `JsonNode`. 
 
 ## Target frameworks
 
 `net11.0`, `net10.0`, `netstandard2.1`.
 
-`net8.0` and `net9.0` both reached end of support on 2026-11-10 and are no longer built
-directly. `netstandard2.1` takes their place, so a `net8.0` or `net9.0` project resolves
-that asset and keeps working. Building this repository requires the .NET 11 SDK; the
-older targeting packs come from NuGet, so one SDK covers every target.
-
 ## Benchmarks
 
-Hyperbee.Json uses the least memory on all 29 benchmark queries, and it's faster on nearly all of them.
+Hyperbee.Json `JsonPath` is a low allocation, high performance, fully [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html) compliant implementation.
 
 | Hyperbee.Json on | Against      | Average speed     | Average memory |
 |------------------|--------------|-------------------|----------------|

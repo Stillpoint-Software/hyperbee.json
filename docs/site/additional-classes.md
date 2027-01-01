@@ -7,8 +7,7 @@ nav_order: 99
 
 # Additional Classes
 
-In addition to JSONPath, a few additional classes are provided to support element conversion and comparison, 
-path lookup, and dynamic property access.
+Fast, low allocation tools for everyday work with `JsonElement` and `JsonNode`: conversion, comparison, paths, and dynamic access.
 
 ## JsonNodeFactory
 
@@ -18,13 +17,17 @@ Converts a `JsonElement` to a `JsonNode` with minimal memory allocation. See [El
 
 Finds a single value using normalized JSONPath notation. See [JSONPath Pointers](jsonpointer/jsonpath-pointer.html).
 
-## JsonElement Path
+## Normalized Paths
 
-Finds the path of a `JsonElement`. See [Element Helpers](additional-classes/elements.html#find-the-path-of-an-element).
+Finds the [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html#section-2.7) normalized path of a `JsonElement` or a `JsonNode`. See [Element Helpers](additional-classes/elements.html#find-the-path-of-an-element).
 
 ## Equality Helpers
 
-Compares two `JsonElement` values by content. See [Element Helpers](additional-classes/elements.html#compare-elements).
+Compares two `JsonElement` values by content, with numbers compared by value. See [Element Helpers](additional-classes/elements.html#compare-elements).
+
+## Changing Matches
+
+Sets, updates, or removes every value that matches a JSONPath query. See [Changing Matches](jsonpath/changing.html).
 
 ## Dynamic Object Serialization
 

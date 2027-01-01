@@ -18,10 +18,10 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
 
         var expected = new[]
         {
-            PathNodePair(source, "$.store.book[0].author"),
-            PathNodePair(source, "$.store.book[1].author"),
-            PathNodePair(source, "$.store.book[2].author"),
-            PathNodePair(source, "$.store.book[3].author")
+            PathNodePair(source, "$['store']['book'][0]['author']"),
+            PathNodePair(source, "$['store']['book'][1]['author']"),
+            PathNodePair(source, "$['store']['book'][2]['author']"),
+            PathNodePair(source, "$['store']['book'][3]['author']")
         };
 
         Assert.IsTrue( expected.Select( e => e.Node ).SequenceEqual( matches.Select( x => x.Node ) ) );
@@ -37,10 +37,10 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
 
         var expected = new[]
         {
-            PathNodePair(source, "$.store.book[0].author"),
-            PathNodePair(source, "$.store.book[1].author"),
-            PathNodePair(source, "$.store.book[2].author"),
-            PathNodePair(source, "$.store.book[3].author")
+            PathNodePair(source, "$['store']['book'][0]['author']"),
+            PathNodePair(source, "$['store']['book'][1]['author']"),
+            PathNodePair(source, "$['store']['book'][2]['author']"),
+            PathNodePair(source, "$['store']['book'][3]['author']")
         };
 
         Assert.IsTrue( expected.Select( e => e.Node ).SequenceEqual( matches.Select( x => x.Node ) ) );
@@ -56,8 +56,8 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
 
         var expected = new[]
         {
-            PathNodePair(source, "$.store.book"),
-            PathNodePair(source, "$.store.bicycle")
+            PathNodePair(source, "$['store']['book']"),
+            PathNodePair(source, "$['store']['bicycle']")
         };
 
         Assert.IsTrue( expected.Select( e => e.Node ).SequenceEqual( matches.Select( x => x.Node ) ) );
@@ -73,11 +73,11 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
 
         var expected = new[]
         {
-            PathNodePair(source, "$.store.book[0].price"),
-            PathNodePair(source, "$.store.book[1].price"),
-            PathNodePair(source, "$.store.book[2].price"),
-            PathNodePair(source, "$.store.book[3].price"),
-            PathNodePair(source, "$.store.bicycle.price")
+            PathNodePair(source, "$['store']['book'][0]['price']"),
+            PathNodePair(source, "$['store']['book'][1]['price']"),
+            PathNodePair(source, "$['store']['book'][2]['price']"),
+            PathNodePair(source, "$['store']['book'][3]['price']"),
+            PathNodePair(source, "$['store']['bicycle']['price']")
         };
 
         Assert.IsTrue( expected.Select( e => e.Node ).SequenceEqual( matches.Select( x => x.Node ) ) );
@@ -91,7 +91,7 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
         var source = GetDocument<JsonElement>();
         var match = source.SelectPath( query ).ToList();
 
-        var expected = PathNodePair( source, "$.store.book[2]" );
+        var expected = PathNodePair( source, "$['store']['book'][2]" );
 
         Assert.HasCount( 1, match );
         Assert.AreEqual( expected.Node, match[0].Node );
@@ -105,7 +105,7 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
         var source = GetDocument<JsonElement>();
         var match = source.SelectPath( query ).Single();
 
-        var expected = PathNodePair( source, "$.store.book[3]" );
+        var expected = PathNodePair( source, "$['store']['book'][3]" );
 
         Assert.AreEqual( expected.Node, match.Node );
         Assert.AreEqual( expected.Path, match.Path );
@@ -122,8 +122,8 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
 
         var expected = new[]
         {
-            PathNodePair(source, "$.store.book[0]"),
-            PathNodePair(source, "$.store.book[1]")
+            PathNodePair(source, "$['store']['book'][0]"),
+            PathNodePair(source, "$['store']['book'][1]")
         };
 
         Assert.IsTrue( expected.Select( e => e.Node ).SequenceEqual( matches.Select( x => x.Node ) ) );
@@ -139,14 +139,14 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
 
         var expected = new[]
         {
-            PathNodePair(source, "$.store.book[0].category"),
-            PathNodePair(source, "$.store.book[0].author"),
-            PathNodePair(source, "$.store.book[1].category"),
-            PathNodePair(source, "$.store.book[1].author"),
-            PathNodePair(source, "$.store.book[2].category"),
-            PathNodePair(source, "$.store.book[2].author"),
-            PathNodePair(source, "$.store.book[3].category"),
-            PathNodePair(source, "$.store.book[3].author")
+            PathNodePair(source, "$['store']['book'][0]['category']"),
+            PathNodePair(source, "$['store']['book'][0]['author']"),
+            PathNodePair(source, "$['store']['book'][1]['category']"),
+            PathNodePair(source, "$['store']['book'][1]['author']"),
+            PathNodePair(source, "$['store']['book'][2]['category']"),
+            PathNodePair(source, "$['store']['book'][2]['author']"),
+            PathNodePair(source, "$['store']['book'][3]['category']"),
+            PathNodePair(source, "$['store']['book'][3]['author']")
         };
 
         Assert.IsTrue( expected.Select( e => e.Node ).SequenceEqual( matches.Select( x => x.Node ) ) );
@@ -163,8 +163,8 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
 
         var expected = new[]
         {
-            PathNodePair(source, "$.store.book[2]"),
-            PathNodePair(source, "$.store.book[3]")
+            PathNodePair(source, "$['store']['book'][2]"),
+            PathNodePair(source, "$['store']['book'][3]")
         };
 
         Assert.IsTrue( expected.Select( e => e.Node ).SequenceEqual( matches.Select( x => x.Node ) ) );
@@ -181,8 +181,8 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
 
         var expected = new[]
         {
-            PathNodePair(source, "$.store.book[0]"),
-            PathNodePair(source, "$.store.book[2]")
+            PathNodePair(source, "$['store']['book'][0]"),
+            PathNodePair(source, "$['store']['book'][2]")
         };
 
         Assert.IsTrue( expected.Select( e => e.Node ).SequenceEqual( matches.Select( x => x.Node ) ) );
@@ -198,33 +198,33 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
 
         var expected = new[]
         {
-            PathNodePair(source, "$.store"),
-            PathNodePair(source, "$.store.book"),
-            PathNodePair(source, "$.store.bicycle"),
-            PathNodePair(source, "$.store.book[0]"),
-            PathNodePair(source, "$.store.book[1]"),
-            PathNodePair(source, "$.store.book[2]"),
-            PathNodePair(source, "$.store.book[3]"),
-            PathNodePair(source, "$.store.book[0].category"),
-            PathNodePair(source, "$.store.book[0].author"),
-            PathNodePair(source, "$.store.book[0].title"),
-            PathNodePair(source, "$.store.book[0].price"),
-            PathNodePair(source, "$.store.book[1].category"),
-            PathNodePair(source, "$.store.book[1].author"),
-            PathNodePair(source, "$.store.book[1].title"),
-            PathNodePair(source, "$.store.book[1].price"),
-            PathNodePair(source, "$.store.book[2].category"),
-            PathNodePair(source, "$.store.book[2].author"),
-            PathNodePair(source, "$.store.book[2].title"),
-            PathNodePair(source, "$.store.book[2].isbn"),
-            PathNodePair(source, "$.store.book[2].price"),
-            PathNodePair(source, "$.store.book[3].category"),
-            PathNodePair(source, "$.store.book[3].author"),
-            PathNodePair(source, "$.store.book[3].title"),
-            PathNodePair(source, "$.store.book[3].isbn"),
-            PathNodePair(source, "$.store.book[3].price"),
-            PathNodePair(source, "$.store.bicycle.color"),
-            PathNodePair(source, "$.store.bicycle.price")
+            PathNodePair(source, "$['store']"),
+            PathNodePair(source, "$['store']['book']"),
+            PathNodePair(source, "$['store']['bicycle']"),
+            PathNodePair(source, "$['store']['book'][0]"),
+            PathNodePair(source, "$['store']['book'][1]"),
+            PathNodePair(source, "$['store']['book'][2]"),
+            PathNodePair(source, "$['store']['book'][3]"),
+            PathNodePair(source, "$['store']['book'][0]['category']"),
+            PathNodePair(source, "$['store']['book'][0]['author']"),
+            PathNodePair(source, "$['store']['book'][0]['title']"),
+            PathNodePair(source, "$['store']['book'][0]['price']"),
+            PathNodePair(source, "$['store']['book'][1]['category']"),
+            PathNodePair(source, "$['store']['book'][1]['author']"),
+            PathNodePair(source, "$['store']['book'][1]['title']"),
+            PathNodePair(source, "$['store']['book'][1]['price']"),
+            PathNodePair(source, "$['store']['book'][2]['category']"),
+            PathNodePair(source, "$['store']['book'][2]['author']"),
+            PathNodePair(source, "$['store']['book'][2]['title']"),
+            PathNodePair(source, "$['store']['book'][2]['isbn']"),
+            PathNodePair(source, "$['store']['book'][2]['price']"),
+            PathNodePair(source, "$['store']['book'][3]['category']"),
+            PathNodePair(source, "$['store']['book'][3]['author']"),
+            PathNodePair(source, "$['store']['book'][3]['title']"),
+            PathNodePair(source, "$['store']['book'][3]['isbn']"),
+            PathNodePair(source, "$['store']['book'][3]['price']"),
+            PathNodePair(source, "$['store']['bicycle']['color']"),
+            PathNodePair(source, "$['store']['bicycle']['price']")
         };
 
         Assert.IsTrue( expected.Select( e => e.Node ).SequenceEqual( matches.Select( x => x.Node ) ) );
@@ -239,7 +239,7 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
         var source = GetDocument<JsonElement>();
         var match = source.SelectPath( query ).Single();
 
-        var expected = PathNodePair( source, "$.store.book[2]" );
+        var expected = PathNodePair( source, "$['store']['book'][2]" );
 
         Assert.AreEqual( expected.Node, match.Node );
         Assert.AreEqual( expected.Path, match.Path );
@@ -252,7 +252,7 @@ public class JsonPathBookstoreSelectPathTests : JsonTestBase
         var source = GetDocument<JsonElement>();
         var match = source.SelectPath( query ).Single();
 
-        var expected = PathNodePair( source, "$.store.book[2]" );
+        var expected = PathNodePair( source, "$['store']['book'][2]" );
 
         Assert.AreEqual( expected.Node, match.Node );
         Assert.AreEqual( expected.Path, match.Path );

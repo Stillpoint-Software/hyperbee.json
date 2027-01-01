@@ -1,199 +1,249 @@
-﻿/*
-    A converter that provides limited support for serializing to and from dynamic objects.
-    It does not directly support enums; see TryReadValueHandler.
-
-    dynamic jobject = JsonSerializer.Deserialize<dynamic>( jsonString, new JsonSerializerOptions
-    {
-        Converters = { new DynamicJsonConverter() }
-    });
-*/
-
-using System.Dynamic;
+﻿using System.Dynamic;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using Hyperbee.Json.Core;
 
 namespace Hyperbee.Json.Dynamic;
 
+/// <summary>
+/// Reads JSON as <see langword="dynamic"/> objects, and writes them back.
+/// </summary>
+/// <remarks>
+/// <para>
+/// An object is read as an <see cref="ExpandoObject"/>, an array as a list, a number as a <see cref="long"/> or a
+/// <see cref="double"/>, and a string that holds an ISO 8601 date as a <see cref="DateTime"/>.
+/// </para>
+/// <para>
+/// Any value can be written. An enum is written as its name. A value of a type that this converter doesn't know is
+/// written the way <see cref="JsonSerializer"/> writes it.
+/// </para>
+/// <para>Several threads can share one converter.</para>
+/// </remarks>
+/// <example>
+/// <code>
+/// var options = new JsonSerializerOptions { Converters = { new DynamicJsonConverter() } };
+/// var root = JsonSerializer.Deserialize&lt;dynamic&gt;( json, options );
+/// </code>
+/// </example>
 public class DynamicJsonConverter : JsonConverter<dynamic>
 {
-    private class JsonPath
-    {
-        private readonly Stack<string> _path = new();
-        public void Clear() => _path.Clear();
-        public string Current => _path.TryPeek( out var path ) ? path : string.Empty;
-        public void Push( string part ) => _path.Push( _path.Count == 0 ? part : $"{Current}.{part}" );
-        public void Pop() => _path.Pop();
-    }
-
+    /// <summary>
+    /// Converts a string or a number while it is read, such as to an enum.
+    /// </summary>
+    /// <param name="reader">The reader, at the value.</param>
+    /// <param name="tokenType">The type of the value: a string or a number.</param>
+    /// <param name="options">The serializer options.</param>
+    /// <param name="jsonPath">The normalized path of the value, such as <c>$['store']['book'][0]['price']</c>.</param>
+    /// <param name="value">The converted value.</param>
+    /// <returns><see langword="true"/> to use <paramref name="value"/>, or <see langword="false"/> to read the value as usual.</returns>
     public delegate bool TryReadJsonValue( ref Utf8JsonReader reader, JsonTokenType tokenType, JsonSerializerOptions options, string jsonPath, out IConvertible value );
+
+    /// <summary>
+    /// Gets or sets the handler that can convert each string and number. Set it before the converter is used. The handler
+    /// is called by every thread that uses the converter.
+    /// </summary>
     public TryReadJsonValue TryReadValueHandler { get; set; }
 
-    private readonly JsonPath _jsonPath = new();
-
+    /// <inheritdoc/>
     public override dynamic Read( ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options )
     {
+        var handler = TryReadValueHandler;
+
+        if ( handler == null ) // no one needs the path
+        {
+            NormalizedPathWriter none = default;
+            return ReadValue( ref reader, options, null, ref none );
+        }
+
+        var path = new NormalizedPathWriter( pooled: true );
+
         try
         {
-            return ReadInternal( ref reader, typeToConvert, options );
+            return ReadValue( ref reader, options, handler, ref path );
         }
         finally
         {
-            _jsonPath.Clear();
+            path.Dispose();
         }
     }
 
-    private dynamic ReadInternal( ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options )
+    private static object ReadValue( ref Utf8JsonReader reader, JsonSerializerOptions options, TryReadJsonValue handler, ref NormalizedPathWriter path )
     {
-        return reader.TokenType switch
+        switch ( reader.TokenType )
         {
-            JsonTokenType.StartObject => ReadObject( ref reader, typeToConvert, options ),
-            JsonTokenType.StartArray => ReadArray( ref reader, typeToConvert, options ),
-            JsonTokenType.Number or JsonTokenType.String => ReadPrimitive( ref reader, options ),
-            JsonTokenType.True => true,
-            JsonTokenType.False => false,
-            JsonTokenType.Null => null,
-            _ => throw new JsonException()
-        };
+            case JsonTokenType.StartObject:
+                return ReadObject( ref reader, options, handler, ref path );
+
+            case JsonTokenType.StartArray:
+                return ReadArray( ref reader, options, handler, ref path );
+
+            case JsonTokenType.Number:
+            case JsonTokenType.String:
+                if ( handler != null && handler( ref reader, reader.TokenType, options, path.ToString(), out var value ) )
+                    return value;
+
+                return ReadPrimitive( ref reader );
+
+            case JsonTokenType.True:
+                return true;
+
+            case JsonTokenType.False:
+                return false;
+
+            case JsonTokenType.Null:
+                return null;
+
+            default:
+                throw new JsonException();
+        }
     }
 
-    private IDictionary<string, object> ReadObject( ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options )
+    private static ExpandoObject ReadObject( ref Utf8JsonReader reader, JsonSerializerOptions options, TryReadJsonValue handler, ref NormalizedPathWriter path )
     {
-        IDictionary<string, object> expando = new ExpandoObject();
+        var result = new ExpandoObject();
+        IDictionary<string, object> members = result;
+
+        var pathLength = path.Length;
 
         while ( reader.Read() )
         {
             if ( reader.TokenType == JsonTokenType.EndObject )
-                return expando;
+                return result;
 
             if ( reader.TokenType != JsonTokenType.PropertyName )
                 throw new JsonException();
 
-            var propertyName = reader.GetString();
+            var name = reader.GetString()!;
             reader.Read();
 
-            try
+            if ( handler != null )
             {
-                _jsonPath.Push( propertyName );
-                expando[propertyName!] = ReadInternal( ref reader, typeToConvert, options );
+                path.Truncate( pathLength );
+                path.AppendName( name.AsSpan() );
             }
-            finally
-            {
-                _jsonPath.Pop();
-            }
+
+            members[name] = ReadValue( ref reader, options, handler, ref path );
         }
 
         throw new JsonException();
     }
 
-    private IList<object> ReadArray( ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options )
+    private static List<object> ReadArray( ref Utf8JsonReader reader, JsonSerializerOptions options, TryReadJsonValue handler, ref NormalizedPathWriter path )
     {
-        IList<object> array = [];
-        int index = 0;
+        var items = new List<object>();
+        var pathLength = path.Length;
 
         while ( reader.Read() )
         {
             if ( reader.TokenType == JsonTokenType.EndArray )
-                return array;
+                return items;
 
-            try
+            if ( handler != null )
             {
-                _jsonPath.Push( $"[{index++}]" );
-                array.Add( ReadInternal( ref reader, typeToConvert, options ) );
+                path.Truncate( pathLength );
+                path.AppendIndex( items.Count );
             }
-            finally
-            {
-                _jsonPath.Pop();
-            }
+
+            items.Add( ReadValue( ref reader, options, handler, ref path ) );
         }
 
         throw new JsonException();
     }
 
-    private dynamic ReadPrimitive( ref Utf8JsonReader reader, JsonSerializerOptions options )
+    private static object ReadPrimitive( ref Utf8JsonReader reader )
     {
-        if ( TryReadValueHandler != null && TryReadValueHandler( ref reader, reader.TokenType, options, _jsonPath.Current, out var value ) )
-            return value;
+        if ( reader.TokenType == JsonTokenType.Number )
+            return reader.TryGetInt64( out var integer ) ? integer : reader.GetDouble();
 
-        return reader.TokenType switch
-        {
-            JsonTokenType.Number when reader.TryGetInt64( out var l ) => l,
-            JsonTokenType.Number => reader.GetDouble(),
-            JsonTokenType.String when reader.TryGetDateTime( out var datetime ) => datetime,
-            JsonTokenType.String => reader.GetString(),
-            _ => throw new JsonException()
-        };
+        return reader.TryGetDateTime( out var dateTime ) ? dateTime : reader.GetString();
     }
 
+    /// <inheritdoc/>
     public override void Write( Utf8JsonWriter writer, dynamic value, JsonSerializerOptions options )
     {
-        try
-        {
-            WriteInternal( writer, null, value, options );
-        }
-        finally
-        {
-            _jsonPath.Clear();
-        }
+        WriteValue( writer, (object) value, options );
     }
 
-    private void WriteInternal( Utf8JsonWriter writer, string name, dynamic value, JsonSerializerOptions options )
+    private static void WriteValue( Utf8JsonWriter writer, object value, JsonSerializerOptions options )
     {
         switch ( value )
         {
             case null:
-                writer.WriteNull( name );
+                writer.WriteNullValue();
                 break;
             case string s:
-                writer.WriteString( name, s );
+                writer.WriteStringValue( s );
                 break;
             case long l:
-                writer.WriteNumber( name, l );
+                writer.WriteNumberValue( l );
                 break;
             case double d:
-                writer.WriteNumber( name, d );
+                writer.WriteNumberValue( d );
                 break;
             case bool b:
-                writer.WriteBoolean( name, b );
+                writer.WriteBooleanValue( b );
                 break;
-            case IDictionary<string, object> dict:
-                WriteDictionary( writer, name, dict, options );
+            case Enum e:
+                writer.WriteStringValue( e.ToString() );
                 break;
-            case IEnumerable<object> list:
-                WriteList( writer, name, list, options );
+            case int i:
+                writer.WriteNumberValue( i );
+                break;
+            case decimal m:
+                writer.WriteNumberValue( m );
+                break;
+            case DateTime dateTime:
+                writer.WriteStringValue( dateTime );
+                break;
+            case JsonElement element:
+                element.WriteTo( writer );
+                break;
+            case JsonNode node: // before the collections, because an object or an array is one
+                node.WriteTo( writer, options );
+                break;
+            case DynamicJsonElement element:
+                element.Element.WriteTo( writer );
+                break;
+            case DynamicJsonNode node:
+                WriteValue( writer, node.JsonNode, options );
+                break;
+            case IDictionary<string, object> members:
+                writer.WriteStartObject();
+
+                foreach ( var (name, member) in members )
+                {
+                    writer.WritePropertyName( name );
+                    WriteValue( writer, member, options );
+                }
+
+                writer.WriteEndObject();
+                break;
+            case IEnumerable<object> items:
+                writer.WriteStartArray();
+
+                foreach ( var item in items )
+                    WriteValue( writer, item, options );
+
+                writer.WriteEndArray();
                 break;
             default:
-                writer.WriteString( name, value.ToString() );
+                WriteOther( writer, value, options );
                 break;
         }
     }
 
-    private void WriteDictionary( Utf8JsonWriter writer, string name, IDictionary<string, object> dict, JsonSerializerOptions options )
+    private static void WriteOther( Utf8JsonWriter writer, object value, JsonSerializerOptions options )
     {
-        if ( name != null )
-            writer.WriteStartObject( name );
-        else
+        var type = value.GetType();
+
+        if ( type == typeof( object ) ) // the serializer would come back to this converter
+        {
             writer.WriteStartObject();
-
-        foreach ( var kvp in dict )
-        {
-            WriteInternal( writer, kvp.Key, kvp.Value, options );
+            writer.WriteEndObject();
+            return;
         }
 
-        writer.WriteEndObject();
-    }
-
-    private void WriteList( Utf8JsonWriter writer, string name, IEnumerable<object> list, JsonSerializerOptions options )
-    {
-        if ( name != null )
-            writer.WriteStartArray( name );
-        else
-            writer.WriteStartArray();
-
-        foreach ( var item in list )
-        {
-            WriteInternal( writer, null, item, options );
-        }
-
-        writer.WriteEndArray();
+        JsonSerializer.Serialize( writer, value, options.GetTypeInfo( type ) );
     }
 }

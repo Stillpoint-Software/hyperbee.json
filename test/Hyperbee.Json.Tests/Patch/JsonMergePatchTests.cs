@@ -373,6 +373,10 @@ public class JsonMergePatchTests
     [DataRow( """{"a":{"b":1}}""", """{"a":1}""", """{"a":1}""" )]
     [DataRow( """{"a":[1,2]}""", """{"a":[1,2,3]}""", """{"a":[1,2,3]}""" )]
     [DataRow( """{"a":[{"b":1}]}""", """{"a":[{"b":1}]}""", """{}""" )]
+    // numbers are compared by value, even when .NET can't compare them
+    [DataRow( """{"a":1,"b":[10]}""", """{"a":1.0,"b":[1e1]}""", """{}""" )]
+    [DataRow( """{"a":1e9999999999}""", """{"a":1e9999999999}""", """{}""" )]
+    [DataRow( """{"a":1e9999999999}""", """{"a":2e9999999999}""", """{"a":2e9999999999}""" )]
     // an array or a value is replaced even when it is the same, because {} would turn it into an object
     [DataRow( """[1]""", """[1]""", """[1]""" )]
     [DataRow( """1""", """1""", """1""" )]
@@ -395,7 +399,9 @@ public class JsonMergePatchTests
             AssertSameText( expected, CreateNode( source, target, nullHandling ), $"node, {nullHandling}" );
         }
 
-        AssertRoundTrip( source, target );
+        // .NET can't compare the result when a number has a very large exponent
+        if ( !target.Contains( "e9999999999" ) )
+            AssertRoundTrip( source, target );
     }
 
     [TestMethod]

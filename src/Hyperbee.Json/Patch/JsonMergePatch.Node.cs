@@ -1,6 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Hyperbee.Json.Core;
 
 namespace Hyperbee.Json.Patch;
 
@@ -207,7 +208,7 @@ public static partial class JsonMergePatch
                     break;
 
                 default:
-                    if ( JsonNode.DeepEquals( sourceValue, value ) )
+                    if ( JsonNodeEquality.DeepEquals( sourceValue, value ) )
                         continue;
 
                     change = value.DeepClone();

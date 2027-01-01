@@ -2,7 +2,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using Hyperbee.Json.Extensions;
+using Hyperbee.Json.Core;
 #if !NETSTANDARD
 using System.Runtime.InteropServices;
 #endif
@@ -131,7 +131,7 @@ public static partial class JsonMergePatch
             var value = property.Value;
             var exists = sourceProperties.TryFind( property, out var sourceValue );
 
-            if ( value.ValueKind != JsonValueKind.Object && exists && AreEqual( sourceValue, value ) )
+            if ( value.ValueKind != JsonValueKind.Object && exists && JsonElementEquality.DeepEquals( sourceValue, value ) )
                 continue;
 
             if ( !targetProperties.IsLast( property ) )
@@ -233,15 +233,6 @@ public static partial class JsonMergePatch
     }
 
     // Helpers
-
-    private static bool AreEqual( JsonElement left, JsonElement right )
-    {
-#if NETSTANDARD
-        return left.DeepEquals( right );
-#else
-        return JsonElement.DeepEquals( left, right );
-#endif
-    }
 
     private static void WriteName( Utf8JsonWriter writer, JsonProperty property )
     {

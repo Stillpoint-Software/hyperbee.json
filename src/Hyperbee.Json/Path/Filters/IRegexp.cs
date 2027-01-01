@@ -3,6 +3,7 @@ using Hyperbee.Json.Core;
 
 namespace Hyperbee.Json.Path.Filters;
 
+/// <summary>Support for I-Regexp patterns, RFC 9485, which <c>match()</c> and <c>search()</c> use.</summary>
 public static class IRegexp
 {
     // Returns null when the pattern is not valid, because RFC 9535 says that it then matches nothing
@@ -39,6 +40,9 @@ public static class IRegexp
         return entire ? $@"\A(?:{converted})\z" : converted;
     }
 
+    /// <summary>Converts an I-Regexp pattern to the equivalent .NET pattern.</summary>
+    /// <param name="pattern">The I-Regexp pattern.</param>
+    /// <returns>The .NET pattern. It is not anchored.</returns>
     public static string ConvertToIRegexp( ReadOnlySpan<char> pattern )
     {
         // RFC-9535 States that regular expressions must conform to the I-Regexp format (RFC-9485).

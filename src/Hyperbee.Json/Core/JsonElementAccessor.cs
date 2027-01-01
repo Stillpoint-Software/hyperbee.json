@@ -1,70 +1,60 @@
-﻿using System.Reflection;
-using System.Reflection.Emit;
+﻿using System.Runtime.CompilerServices;
 using System.Text.Json;
+#if NETSTANDARD
+using System.Reflection;
+using System.Reflection.Emit;
+#endif
 
 namespace Hyperbee.Json.Core;
 
+// A JsonElement is a document and the index of a row in the metadata of that document. Together they are the
+// identity of the element: two elements can have the same content and still be in different places. The index
+// also grows in document order, and the index of an element is always between its own parent's and that of the
+// parent's next sibling.
+//
+// Neither is public, so they are read from the private fields. The fields are only read, never written. On
+// .NET 10 and later the runtime binds to them directly, without reflection or generated code, so this works in
+// an app that is compiled ahead of time.
+
 internal static class JsonElementAccessor
 {
-    // We need to identify an element's unique metadata location to establish positional identity.
-    // Deeply nested elements can have the same value but different locations in the document.
-    // Deep compare is not sufficient to establish positional identity in such cases from either a
-    // correctness or performance perspective. We can use the private _idx field of JsonElement
-    // to identify the element's unique location in the document.
-    // 
-    // The justifications for this usage are:
-    //
-    // Performance Necessity: We need to access internal details to significantly improve
-    // performance and there is no viable public API that provides the required functionality.
-    //
-    // Lack of Alternatives: The desired functionality is not exposed by the public API and no
-    // alternative methods are available to achieve the same result.
-    //
-    // Low Risk: The usage is low risk because the internal field is only used to identify the
-    // uniqueness of the element in the document. The field is not modified and the document is
-    // not mutated. The field is read-only and the document is immutable. Furthermore, the field
-    // is only accessed through a delegate that is created once and reused for all instances of
-    // JsonElement. The delegate is created using a DynamicMethod and is not exposed to the
-    // public API. The delegate is used to access the field in a safe and controlled manner.
-    //
-    // The internal field is critical to Microsoft's internal implementation and is unlikely to
-    // change.
+    private const string IdxName = "_idx";
+    private const string ParentName = "_parent";
 
-    internal static readonly Func<JsonElement, int> GetIdx;
-    internal static readonly Func<JsonElement, JsonDocument> GetParent;
+#if NETSTANDARD
+    private static readonly Func<JsonElement, int> IdxReader = CreateReader<int>( IdxName );
+    private static readonly Func<JsonElement, JsonDocument> ParentReader = CreateReader<JsonDocument>( ParentName );
 
-    static JsonElementAccessor()
+    public static int GetIdx( in JsonElement element ) => IdxReader( element );
+    public static JsonDocument GetParent( in JsonElement element ) => ParentReader( element );
+
+    private static Func<JsonElement, T> CreateReader<T>( string name )
     {
-        // Create DynamicMethod to read the _idx field
-        const string idxName = "_idx";
+        var field = typeof( JsonElement ).GetField( name, BindingFlags.NonPublic | BindingFlags.Instance )
+            ?? throw new MissingFieldException( nameof( JsonElement ), name );
 
-        var idxField = typeof( JsonElement ).GetField( idxName, BindingFlags.NonPublic | BindingFlags.Instance );
+        if ( !RuntimeFeature.IsDynamicCodeSupported )
+            return element => (T) field.GetValue( element );
 
-        if ( idxField == null )
-            throw new MissingFieldException( nameof( JsonElement ), idxName );
+        var method = new DynamicMethod( $"Get{name}", typeof( T ), [typeof( JsonElement )], typeof( JsonElement ) );
+        var il = method.GetILGenerator();
+        il.Emit( OpCodes.Ldarg_0 );
+        il.Emit( OpCodes.Ldfld, field );
+        il.Emit( OpCodes.Ret );
 
-        var getIdxDynamicMethod = new DynamicMethod( nameof( GetIdx ), typeof( int ), [typeof( JsonElement )], typeof( JsonElement ) );
-        var ilIdx = getIdxDynamicMethod.GetILGenerator();
-        ilIdx.Emit( OpCodes.Ldarg_0 );
-        ilIdx.Emit( OpCodes.Ldfld, idxField );
-        ilIdx.Emit( OpCodes.Ret );
-
-        GetIdx = (Func<JsonElement, int>) getIdxDynamicMethod.CreateDelegate( typeof( Func<JsonElement, int> ) );
-
-        // Create DynamicMethod to read the _parent field 
-        const string parentName = "_parent";
-
-        var parentField = typeof( JsonElement ).GetField( parentName, BindingFlags.NonPublic | BindingFlags.Instance );
-
-        if ( parentField == null )
-            throw new MissingFieldException( nameof( JsonElement ), parentName );
-
-        var getParentDynamicMethod = new DynamicMethod( nameof( GetParent ), typeof( JsonDocument ), [typeof( JsonElement )], typeof( JsonElement ) );
-        var ilParent = getParentDynamicMethod.GetILGenerator();
-        ilParent.Emit( OpCodes.Ldarg_0 );
-        ilParent.Emit( OpCodes.Ldfld, parentField );
-        ilParent.Emit( OpCodes.Ret );
-
-        GetParent = (Func<JsonElement, JsonDocument>) getParentDynamicMethod.CreateDelegate( typeof( Func<JsonElement, JsonDocument> ) );
+        return (Func<JsonElement, T>) method.CreateDelegate( typeof( Func<JsonElement, T> ) );
     }
+#else
+    [MethodImpl( MethodImplOptions.AggressiveInlining )]
+    public static int GetIdx( in JsonElement element ) => Idx( ref Unsafe.AsRef( in element ) );
+
+    [MethodImpl( MethodImplOptions.AggressiveInlining )]
+    public static JsonDocument GetParent( in JsonElement element ) => Parent( ref Unsafe.AsRef( in element ) );
+
+    [UnsafeAccessor( UnsafeAccessorKind.Field, Name = IdxName )]
+    private static extern ref int Idx( ref JsonElement element );
+
+    [UnsafeAccessor( UnsafeAccessorKind.Field, Name = ParentName )]
+    private static extern ref JsonDocument Parent( ref JsonElement element );
+#endif
 }

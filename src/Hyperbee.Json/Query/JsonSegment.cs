@@ -4,15 +4,21 @@ using System.Runtime.CompilerServices;
 
 namespace Hyperbee.Json.Query;
 
+/// <summary>One selector of a segment.</summary>
 [DebuggerDisplay( "{Value}, SelectorKind = {SelectorKind}" )]
 public record SelectorDescriptor
 {
+    /// <summary>The kind of the selector.</summary>
     public SelectorKind SelectorKind { get; internal set; }
+    /// <summary>The text of the selector: a name without quotes, or an index, a slice or a filter as written.</summary>
     public string Value { get; init; }
 
     internal FilterExpression Filter { get; init; } // the parsed filter, when the selector is a filter
     internal object Evaluator { get; set; } // the filter bound to a node type: FilterNode<TNode>
 
+    /// <summary>Deconstructs the selector.</summary>
+    /// <param name="value">The text of the selector.</param>
+    /// <param name="selectorKind">The kind of the selector.</param>
     [MethodImpl( MethodImplOptions.AggressiveInlining )]
     public void Deconstruct( out string value, out SelectorKind selectorKind )
     {
@@ -21,6 +27,7 @@ public record SelectorDescriptor
     }
 }
 
+/// <summary>One segment of a parsed query, linked to the segment after it.</summary>
 [DebuggerTypeProxy( typeof( SegmentDebugView ) )]
 [DebuggerDisplay( "First = {Selectors.Length == 0 ? null : Selectors[0].Value}, IsSingular = {IsSingular}, Count = {Selectors.Length}" )]
 public class JsonSegment : IEnumerable<JsonSegment>
@@ -29,6 +36,7 @@ public class JsonSegment : IEnumerable<JsonSegment>
 
     private readonly SelectorDescriptor[] _selectors;
 
+    /// <summary>True for the marker that ends the list of segments.</summary>
     public bool IsFinal
     {
         [MethodImpl( MethodImplOptions.AggressiveInlining )]
@@ -36,12 +44,14 @@ public class JsonSegment : IEnumerable<JsonSegment>
     }
 
     // singular is true when the selector resolves to one and only one element
+    /// <summary>True when the segment has one selector, and it selects at most one node.</summary>
     public bool IsSingular
     {
         [MethodImpl( MethodImplOptions.AggressiveInlining )]
         get;
     }
 
+    /// <summary>The next segment.</summary>
     public JsonSegment Next
     {
         [MethodImpl( MethodImplOptions.AggressiveInlining )]
@@ -51,6 +61,7 @@ public class JsonSegment : IEnumerable<JsonSegment>
         set;
     }
 
+    /// <summary>The selectors of the segment.</summary>
     public SelectorDescriptor[] Selectors
     {
         [MethodImpl( MethodImplOptions.AggressiveInlining )]
@@ -62,6 +73,10 @@ public class JsonSegment : IEnumerable<JsonSegment>
         IsSingular = false;
     }
 
+    /// <summary>Creates a segment with one selector.</summary>
+    /// <param name="next">The segment after this one.</param>
+    /// <param name="selector">The text of the selector.</param>
+    /// <param name="kind">The kind of the selector.</param>
     public JsonSegment( JsonSegment next, string selector, SelectorKind kind )
     {
         Next = next;
@@ -69,6 +84,8 @@ public class JsonSegment : IEnumerable<JsonSegment>
         IsSingular = SetIsSingular();
     }
 
+    /// <summary>Creates a segment with many selectors.</summary>
+    /// <param name="selectors">The selectors.</param>
     public JsonSegment( SelectorDescriptor[] selectors )
     {
         _selectors = selectors;
@@ -76,12 +93,17 @@ public class JsonSegment : IEnumerable<JsonSegment>
         IsSingular = SetIsSingular();
     }
 
+    /// <summary>Creates a segment that comes before this one.</summary>
+    /// <param name="selector">The text of the selector.</param>
+    /// <param name="kind">The kind of the selector.</param>
+    /// <returns>The new segment.</returns>
     [MethodImpl( MethodImplOptions.AggressiveInlining )]
     public JsonSegment Prepend( string selector, SelectorKind kind )
     {
         return new JsonSegment( this, selector, kind );
     }
 
+    /// <summary>True when this segment and every segment after it select at most one node.</summary>
     public bool IsNormalized
     {
         [MethodImpl( MethodImplOptions.AggressiveInlining )]
@@ -113,6 +135,9 @@ public class JsonSegment : IEnumerable<JsonSegment>
         return (Selectors[0].SelectorKind & SelectorKind.Singular) == SelectorKind.Singular;
     }
 
+    /// <summary>Deconstructs the segment.</summary>
+    /// <param name="singular">True when the segment selects at most one node.</param>
+    /// <param name="selectors">The selectors of the segment.</param>
     [MethodImpl( MethodImplOptions.AggressiveInlining )]
     public void Deconstruct( out bool singular, out SelectorDescriptor[] selectors )
     {
@@ -142,6 +167,8 @@ public class JsonSegment : IEnumerable<JsonSegment>
         return new JsonQuery( query.ToString(), rootSegment, normalized );
     }
 
+    /// <summary>Enumerates this segment and the segments after it.</summary>
+    /// <returns>The enumerator.</returns>
     public IEnumerator<JsonSegment> GetEnumerator()
     {
         var current = this;

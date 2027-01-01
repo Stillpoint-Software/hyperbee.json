@@ -4,8 +4,14 @@ using Hyperbee.Json.Path.Filters.Values;
 
 namespace Hyperbee.Json.Descriptors.Element;
 
+/// <summary>Reads the arguments of a filter function for <see cref="System.Text.Json.JsonElement"/>.</summary>
 public static class ValueTypeExtensions
 {
+    /// <summary>Reads an argument as a string, an int, a float or a boolean.</summary>
+    /// <typeparam name="T">The type to read.</typeparam>
+    /// <param name="input">The argument.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>True when the argument has a value of that type.</returns>
     public static bool TryGetValue<T>( this IValueType input, out T value ) where T : IConvertible
     {
         switch ( input )
@@ -25,6 +31,11 @@ public static class ValueTypeExtensions
         return false;
     }
 
+    /// <summary>Reads an argument as a node.</summary>
+    /// <typeparam name="T">The node type.</typeparam>
+    /// <param name="input">The argument.</param>
+    /// <param name="value">The node, or the default value when the query did not select exactly one.</param>
+    /// <returns>True when the argument is the result of a query.</returns>
     public static bool TryGetNode<T>( this IValueType input, out T value )
     {
         if ( input is NodeList<T> nodes )

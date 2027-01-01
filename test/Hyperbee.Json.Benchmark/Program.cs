@@ -10,7 +10,8 @@ if ( args is ["verify-outside"] )
     return;
 }
 
-// OutsideBenchmark has its own job, because it runs in process
-var addJob = !args.Any( x => x.Contains( nameof( OutsideBenchmark ), StringComparison.OrdinalIgnoreCase ) );
+// These have their own job, because they run in process
+string[] inProcess = [nameof( OutsideBenchmark ), nameof( HelperBenchmark )];
+var addJob = !args.Any( x => inProcess.Any( name => x.Contains( name, StringComparison.OrdinalIgnoreCase ) ) );
 
 BenchmarkSwitcher.FromAssembly( typeof( Program ).Assembly ).Run( args, new Config( addJob ) );

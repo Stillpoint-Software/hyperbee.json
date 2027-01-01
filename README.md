@@ -185,7 +185,20 @@ _Draft: the speed and memory table, the compliance result, and the documentation
 
 ## Helpers
 
-Convert a `JsonElement` to a `JsonNode`, find the path of an element, compare documents by content, and read JSON through `dynamic` objects. See [Additional Classes](https://stillpoint-software.github.io/hyperbee.json/additional-classes.html).
+- **Change every match of a query** in a `JsonNode` with `SetMatches`, `UpdateMatches`, and `RemoveMatches`.
+- **Get the normalized path** of a match, an element, or a node.
+- **Compare documents by content** with `DeepEquals`.
+- **Convert** a `JsonElement` to a `JsonNode`, and read JSON through `dynamic` objects.
+
+Finding matches with their paths, for `$..price`:
+
+| Compared with | Speed                    | Memory              |
+|---------------|--------------------------|---------------------|
+| JsonCons      | 1.6 to 3.9 times as fast | 9 to 16 times less  |
+| JsonPath.Net  | 9 to 13 times as fast    | 31 to 35 times less |
+| Newtonsoft    | 1.1 to 1.9 times as fast | 2.8 to 3 times less |
+
+[Benchmarks](https://stillpoint-software.github.io/hyperbee.json/benchmarks/helpers.html) · [Changing matches](https://stillpoint-software.github.io/hyperbee.json/jsonpath/changing.html) · [Element helpers](https://stillpoint-software.github.io/hyperbee.json/additional-classes/elements.html) · [Dynamic objects](https://stillpoint-software.github.io/hyperbee.json/additional-classes/dynamic.html)
 
 ## Credits
 

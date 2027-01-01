@@ -56,3 +56,7 @@ See the [JSON Patch benchmarks](benchmarks/jsonpatch.html) for each operation, a
 Creating a patch is 2.5 times as fast on a small document, and 26 times as fast on one with 1,000 properties.
 
 See the [JSON Merge Patch benchmarks](benchmarks/jsonmergepatch.html) for each document, and for `JsonNode`.
+
+## Helpers
+
+See the [helpers benchmarks](benchmarks/helpers.html) for matches with their paths, comparison, changes by query, and dynamic objects.

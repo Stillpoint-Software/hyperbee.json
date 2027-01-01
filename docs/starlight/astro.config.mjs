@@ -10,6 +10,11 @@ export default defineConfig({
   base: '/hyperbee.json',
   // Emit jsonpointer.html rather than jsonpointer/index.html, so published links keep working.
   build: { format: 'file' },
+  // These pages are now part of the JSON Path benchmarks page.
+  redirects: {
+    '/benchmarks/queries': '/hyperbee.json/benchmarks/jsonpath.html#time-per-query',
+    '/benchmarks/method': '/hyperbee.json/benchmarks/jsonpath.html#how-it-was-measured',
+  },
   integrations: [
     starlight({
       title: 'Hyperbee Json',

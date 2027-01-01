@@ -15,7 +15,7 @@ The library is designed to be fast and extensible, allowing support for other JS
 
 Hyperbee is fast, lightweight, and supports **both** `JsonElement` and `JsonNode`.
 
-- High Performance, low allocating. See [the benchmarks](../benchmarks.html).
+- High Performance, low allocating. See [the benchmarks](../benchmarks/jsonpath.html).
 - Supports **both** `JsonElement`, and `JsonNode`.
 - Deferred execution queries with `IEnumerable`.
 - Enhanced JsonPath syntax.

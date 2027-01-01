@@ -34,6 +34,6 @@ as of 2026-12-31, for both `JsonElement` and `JsonNode`.
 
 Hyperbee.Json selects a value such as `$.store.book[0].title` in under 200 ns. Most queries that have run before allocate about 100 bytes, even on a document with 20,000 objects.
 On average it is 1.9 times as fast as JsonCons.JsonPath on `JsonElement`, and 12 times as fast as JsonPath.Net on `JsonNode`.
-See the [benchmarks](../benchmarks.html) and how they were measured.
+See the [JSON Path benchmarks](../benchmarks/jsonpath.html) and how they were measured.
 
 Parsed queries are cached, so passing the same query text again skips the parsing. You get this speed without managing query objects yourself.

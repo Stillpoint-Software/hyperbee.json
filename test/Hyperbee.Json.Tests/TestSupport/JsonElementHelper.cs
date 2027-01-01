@@ -13,14 +13,6 @@ public class JsonElementDocument( string source ) : IJsonDocument
     public dynamic FromJsonPathPointer( string pointer ) => JsonPathPointer<JsonElement>.FromPointer( Document.RootElement, pointer );
 }
 
-public static class JsonElementExtensions
-{
-    public static JsonElement FromJsonPathPointer( this JsonElement source, string pointer )
-    {
-        return JsonPathPointer<JsonElement>.FromPointer( source, pointer );
-    }
-}
-
 internal static partial class TestHelper
 {
     // JsonElement Values

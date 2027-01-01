@@ -14,14 +14,6 @@ public class JsonNodeDocument( string source ) : IJsonDocument
     public dynamic FromJsonPathPointer( string pointer ) => JsonPathPointer<JsonNode>.FromPointer( Document, pointer );
 }
 
-public static class JsonNodeExtensions
-{
-    public static JsonNode FromJsonPathPointer( this JsonNode source, string pointer )
-    {
-        return JsonPathPointer<JsonNode>.FromPointer( source, pointer );
-    }
-}
-
 internal static partial class TestHelper
 {
     public static bool GetBoolean( JsonNode value ) => value.AsValue().GetValue<bool>();

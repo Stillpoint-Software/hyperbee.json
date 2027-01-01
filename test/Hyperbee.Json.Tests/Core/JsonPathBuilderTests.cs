@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using Hyperbee.Json.Core;
+using Hyperbee.Json.Extensions;
 using Hyperbee.Json.Tests.TestSupport;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 

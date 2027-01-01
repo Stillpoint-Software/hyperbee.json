@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Hyperbee.Json.Extensions;
 using Hyperbee.Json.Pointer;
 using Hyperbee.Json.Tests.TestSupport;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -85,5 +86,94 @@ public class JsonPathPointerTests : JsonTestBase
         Assert.IsFalse( JsonPathPointer<JsonNode>.TryGetFromPointer( node, pointer, out var value ) );
         Assert.IsNull( value );
         Assert.ThrowsExactly<NotSupportedException>( () => JsonPathPointer<JsonNode>.FromPointer( node, pointer ) );
+    }
+
+    [TestMethod]
+    public void Extensions_find_the_value()
+    {
+        const string json = """{"a":[1,{"b c":2}],"n":null}""";
+        using var document = JsonDocument.Parse( json );
+        var element = document.RootElement;
+        var node = JsonNode.Parse( json );
+
+        foreach ( var path in new[] { "$.a[1]['b c']", "$['a'][-1]['b c']" } )
+        {
+            Assert.AreEqual( 2, element.FromJsonPathPointer( path ).GetInt32() );
+            Assert.AreEqual( 2, document.FromJsonPathPointer( path ).GetInt32() );
+            Assert.AreEqual( 2, node.FromJsonPathPointer( path ).GetValue<int>() );
+
+            Assert.IsTrue( element.TryGetFromJsonPathPointer( path, out var fromElement ) );
+            Assert.IsTrue( document.TryGetFromJsonPathPointer( path, out var fromDocument ) );
+            Assert.IsTrue( node.TryGetFromJsonPathPointer( path, out var fromNode ) );
+
+            Assert.AreEqual( 2, fromElement.GetInt32() );
+            Assert.AreEqual( 2, fromDocument.GetInt32() );
+            Assert.AreEqual( 2, fromNode.GetValue<int>() );
+        }
+
+        Assert.AreSame( node, node.FromJsonPathPointer( "$" ) );
+    }
+
+    [TestMethod]
+    public void Extensions_tell_a_missing_value_from_null()
+    {
+        const string json = """{"n":null}""";
+        using var document = JsonDocument.Parse( json );
+        var element = document.RootElement;
+        var node = JsonNode.Parse( json );
+
+        Assert.AreEqual( JsonValueKind.Undefined, element.FromJsonPathPointer( "$.x" ).ValueKind );
+        Assert.AreEqual( JsonValueKind.Undefined, document.FromJsonPathPointer( "$.x" ).ValueKind );
+        Assert.IsNull( node.FromJsonPathPointer( "$.x" ) );
+
+        Assert.IsFalse( element.TryGetFromJsonPathPointer( "$.x", out _ ) );
+        Assert.IsFalse( document.TryGetFromJsonPathPointer( "$.x", out _ ) );
+        Assert.IsFalse( node.TryGetFromJsonPathPointer( "$.x", out _ ) );
+
+        Assert.IsTrue( element.TryGetFromJsonPathPointer( "$.n", out var fromElement ) );
+        Assert.IsTrue( document.TryGetFromJsonPathPointer( "$.n", out var fromDocument ) );
+        Assert.IsTrue( node.TryGetFromJsonPathPointer( "$.n", out var fromNode ) );
+
+        Assert.AreEqual( JsonValueKind.Null, fromElement.ValueKind );
+        Assert.AreEqual( JsonValueKind.Null, fromDocument.ValueKind );
+        Assert.IsNull( fromNode );
+    }
+
+    [TestMethod]
+    [DataRow( "$.*" )]
+    [DataRow( "$..a" )]
+    [DataRow( "$.a[0,1]" )]
+    [DataRow( "$.a[" )]
+    [DataRow( "/a/0" )]
+    [DataRow( "" )]
+    public void Extensions_reject_unsupported_paths( string path )
+    {
+        const string json = """{"a":[1,2]}""";
+        using var document = JsonDocument.Parse( json );
+        var element = document.RootElement;
+        var node = JsonNode.Parse( json );
+
+        Assert.IsFalse( element.TryGetFromJsonPathPointer( path, out _ ) );
+        Assert.IsFalse( document.TryGetFromJsonPathPointer( path, out _ ) );
+        Assert.IsFalse( node.TryGetFromJsonPathPointer( path, out _ ) );
+
+        Assert.ThrowsExactly<NotSupportedException>( () => element.FromJsonPathPointer( path ) );
+        Assert.ThrowsExactly<NotSupportedException>( () => document.FromJsonPathPointer( path ) );
+        Assert.ThrowsExactly<NotSupportedException>( () => node.FromJsonPathPointer( path ) );
+    }
+
+    [TestMethod]
+    public void Extensions_reject_a_null_path()
+    {
+        using var document = JsonDocument.Parse( "{}" );
+        var element = document.RootElement;
+        var node = JsonNode.Parse( "{}" );
+
+        Assert.ThrowsExactly<ArgumentNullException>( () => element.FromJsonPathPointer( null ) );
+        Assert.ThrowsExactly<ArgumentNullException>( () => document.FromJsonPathPointer( null ) );
+        Assert.ThrowsExactly<ArgumentNullException>( () => node.FromJsonPathPointer( null ) );
+        Assert.ThrowsExactly<ArgumentNullException>( () => element.TryGetFromJsonPathPointer( null, out _ ) );
+        Assert.ThrowsExactly<ArgumentNullException>( () => document.TryGetFromJsonPathPointer( null, out _ ) );
+        Assert.ThrowsExactly<ArgumentNullException>( () => node.TryGetFromJsonPathPointer( null, out _ ) );
     }
 }

@@ -106,6 +106,8 @@ Hyperbee.Json supports JSON Patch as defined in [RFC 6902](https://www.rfc-edito
 JSON Merge Patch updates a document with a partial document, as defined in [RFC 7396](https://www.rfc-editor.org/rfc/rfc7396.html).
 Properties in the patch are set, and properties that are `null` in the patch are removed.
 
+[Introduction](jsonpatch/merge-patch.html) · [Patch or Merge Patch](jsonpatch/choosing.html)
+
 </div>
 
 <div>

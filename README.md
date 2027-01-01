@@ -136,7 +136,16 @@ Console.WriteLine( node.ToJsonString() );
 // Output: {"title":"Hello!"}
 ```
 
-_Draft: the speed and memory table, the compliance result, and the documentation links go here when they are final._
+| Compared with JsonCons | Average speed     | Average memory |
+|------------------------|-------------------|----------------|
+| Apply a patch          | 2.6 times as fast | 9 times less   |
+| Create a patch         | 6.0 times as fast | 31 times less  |
+
+Creating a patch is 2.5 times as fast on a small document, and 26 times as fast on one with 1,000 properties. Applying one straight to a `Utf8JsonWriter` allocates nothing.
+
+**Compliance:** passes every example in RFC 7396, for both `JsonElement` and `JsonNode`.
+
+[Benchmarks](https://stillpoint-software.github.io/hyperbee.json/benchmarks/jsonmergepatch.html) · [Merge Patch](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/merge-patch.html) · [Patch or Merge Patch](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/choosing.html)
 
 ## JSON Diff
 

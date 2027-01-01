@@ -45,3 +45,14 @@ These averages apply a patch that is already in memory. Hyperbee.Json changes a 
 |                  | ASP.NET Core  | 6.9 times as fast | 60 times less  |
 
 See the [JSON Patch benchmarks](benchmarks/jsonpatch.html) for each operation, and for reading a patch and applying it once.
+
+## JSON Merge Patch
+
+| Hyperbee.Json on `JsonElement` | Against  | Average speed     | Average memory |
+|--------------------------------|----------|-------------------|----------------|
+| Apply a patch                  | JsonCons | 2.6 times as fast | 9 times less   |
+| Create a patch                 | JsonCons | 6.0 times as fast | 31 times less  |
+
+Creating a patch is 2.5 times as fast on a small document, and 26 times as fast on one with 1,000 properties.
+
+See the [JSON Merge Patch benchmarks](benchmarks/jsonmergepatch.html) for each document, and for `JsonNode`.

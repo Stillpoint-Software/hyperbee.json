@@ -1,4 +1,7 @@
-﻿using System.Text.Json;
+﻿using System;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Hyperbee.Json.Pointer;
 using Hyperbee.Json.Tests.TestSupport;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -51,5 +54,36 @@ public class JsonPathPointerTests : JsonTestBase
 
         // assert
         Assert.AreEqual( expected, result );
+    }
+
+    [TestMethod]
+    [DataRow( "$.a[-1]", true )]
+    [DataRow( "$", true )]
+    [DataRow( "$.a[2]", false )]
+    [DataRow( "$.a['0']", false )] // a name is not an index in a path
+    [DataRow( "$[0]", false )]
+    public void TryGetFromPointer_reports_if_the_location_exists( string pointer, bool expected )
+    {
+        const string json = """{"a":[1,2],"0":3}""";
+        using var document = JsonDocument.Parse( json );
+
+        Assert.AreEqual( expected, JsonPathPointer<JsonElement>.TryGetFromPointer( document.RootElement, pointer, out _ ) );
+        Assert.AreEqual( expected, JsonPathPointer<JsonNode>.TryGetFromPointer( JsonNode.Parse( json ), pointer, out _ ) );
+    }
+
+    [TestMethod]
+    [DataRow( "$.*" )]
+    [DataRow( "$..a" )]
+    [DataRow( "$.a[0,1]" )]
+    [DataRow( "$.a[" )]
+    [DataRow( "a" )]
+    [DataRow( "" )]
+    public void Unsupported_paths_are_only_an_error_for_FromPointer( string pointer )
+    {
+        var node = JsonNode.Parse( """{"a":[1,2]}""" );
+
+        Assert.IsFalse( JsonPathPointer<JsonNode>.TryGetFromPointer( node, pointer, out var value ) );
+        Assert.IsNull( value );
+        Assert.ThrowsExactly<NotSupportedException>( () => JsonPathPointer<JsonNode>.FromPointer( node, pointer ) );
     }
 }

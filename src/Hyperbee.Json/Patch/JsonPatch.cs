@@ -4,7 +4,6 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Hyperbee.Json.Core;
 using Hyperbee.Json.Pointer;
-using Hyperbee.Json.Query;
 
 namespace Hyperbee.Json.Patch;
 
@@ -378,34 +377,21 @@ public class JsonPatch : IEnumerable<PatchOperation>
             throw new JsonPatchException( $"The target location's value '{patch.Value}' is not equal the value." );
     }
 
-    private static JsonSegment GetSegments( string path )
+    private static JsonPointer GetSegments( string path )
     {
         if ( path == null )
             throw new JsonPatchException( "The 'path' property was missing." );
 
-        var query = JsonQueryParser.Parse( path, JsonQueryParserOptions.Rfc6902 );
-        return query.Segments.Next; // skip the root segment
+        if ( !JsonPointer.TryParse( path, out var pointer ) || pointer.IsRoot )
+            throw new JsonPatchException( $"The location '{path}' is not supported." );
+
+        return pointer;
     }
 
-    private static void ThrowCycleDetected( JsonSegment toSegment, JsonSegment fromSegment )
+    private static void ThrowCycleDetected( JsonPointer to, JsonPointer from )
     {
-        var from = fromSegment;
-        var to = toSegment;
-
-        while ( true )
-        {
-            if ( from == null || to == null )
-                return;
-
-            if ( from.IsFinal && !to.IsFinal )
-                throw new JsonPatchException( "Cannot patch a child to itself." );
-
-            if ( from.Selectors[0].Value != to.Selectors[0].Value )
-                return;
-
-            from = from.Next;
-            to = to.Next;
-        }
+        if ( to.StartsWith( from ) && to != from )
+            throw new JsonPatchException( "Cannot patch a child to itself." );
     }
 
     private static void ThrowLocationDoesNotExist( string path, JsonNode node )
@@ -437,9 +423,16 @@ public class JsonPatch : IEnumerable<PatchOperation>
         return GetEnumerator();
     }
 
-    private static JsonNode FromPointer( JsonNode jsonNode, JsonSegment segment, out string name, out JsonNode parent )
+    private static JsonNode FromPointer( JsonNode jsonNode, JsonPointer pointer, out string name, out JsonNode parent )
     {
-        name = segment.Last().Selectors[^1].Value;
-        return SegmentPointer<JsonNode>.FromPointer( jsonNode, segment, out parent );
+        name = pointer.Segments[^1];
+        pointer.TryGetParentValue( jsonNode, out parent );
+
+        var hasLocation = parent is JsonObject || parent is JsonArray && (name == "-" || JsonPointer.TryParseIndex( name.AsSpan(), out _ ));
+
+        if ( !hasLocation )
+            parent = null;
+
+        return pointer.TryGetValue( jsonNode, out var value ) ? value : null;
     }
 }

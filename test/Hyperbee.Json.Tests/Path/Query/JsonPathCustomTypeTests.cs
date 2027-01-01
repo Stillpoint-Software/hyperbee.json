@@ -9,6 +9,7 @@ using Hyperbee.Json.Path;
 using Hyperbee.Json.Path.Filters;
 using Hyperbee.Json.Path.Filters.Parser;
 using Hyperbee.Json.Path.Filters.Values;
+using Hyperbee.Json.Pointer;
 using Hyperbee.Json.Query;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -99,6 +100,28 @@ public class JsonPathCustomTypeTests
 
         var exception = Assert.ThrowsExactly<FilterCompilerException>( () => JsonPath<CustomNode>.Select( root, "$[?fail(@) == 1]" ).ToArray() );
         Assert.IsInstanceOfType<InvalidOperationException>( exception.InnerException );
+    }
+
+    [TestMethod]
+    [DataRow( "", """{"a":[1,{"0":2}]}""" )]
+    [DataRow( "/a/0", "1" )]
+    [DataRow( "/a/1/0", "2" )]
+    [DataRow( "#/a/1/0", "2" )]
+    [DataRow( "/a/2", null )]
+    [DataRow( "/a/-1", null )]
+    [DataRow( "/a/01", null )]
+    [DataRow( "/a/0/b", null )]
+    [DataRow( "/b", null )]
+    [DataRow( "/~2", null )]
+    public void Pointer_ShouldReadCustomNodes( string pointer, string expected )
+    {
+        var root = new CustomNode( JsonNode.Parse( """{"a":[1,{"0":2}]}""" ) );
+
+        Assert.AreEqual( expected != null, JsonPointer<CustomNode>.TryGetFromPointer( root, pointer, out var value ) );
+        Assert.AreEqual( expected, value?.Value.ToJsonString() );
+
+        if ( JsonPointer.TryParse( pointer, out var parsed ) )
+            Assert.AreEqual( expected, JsonPointer<CustomNode>.FromPointer( root, parsed )?.Value.ToJsonString() );
     }
 
     // A node type that wraps a JsonNode

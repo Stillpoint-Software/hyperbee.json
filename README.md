@@ -50,12 +50,13 @@ foreach ( var title in document.Select( "$.book[?(@.price < 10)].title" ) )
 // Output: Moby Dick
 ```
 
-| Hyperbee.Json on | Against      | Average speed     | Average memory |
-|------------------|--------------|-------------------|----------------|
-| `JsonElement`    | JsonCons     | 1.9 times as fast | 13 times less  |
-|                  | Newtonsoft   | 1.7 times as fast | 10 times less  |
-| `JsonNode`       | JsonPath.Net | 12 times as fast  | 82 times less  |
-|                  | Newtonsoft   | 2.3 times as fast | 12 times less  |
+| Compared with | Average speed            | Average memory      |
+|---------------|--------------------------|---------------------|
+| JsonCons      | 1.9 times as fast        | 13 times less       |
+| JsonPath.Net  | 12 times as fast         | 82 times less       |
+| Newtonsoft    | 1.7 to 2.3 times as fast | 10 to 12 times less |
+
+Ranges cover `JsonElement` and `JsonNode`.
 
 **Compliance:** passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite) as of 2026-12-31, for both `JsonElement` and `JsonNode`.
 
@@ -75,11 +76,10 @@ Console.WriteLine( document.FromJsonPointer( "/store/book/0/title" ) );
 // Output: Moby Dick
 ```
 
-| Hyperbee.Json on | Against         | Average speed     | Memory per lookup         |
-|------------------|-----------------|-------------------|---------------------------|
-| `JsonElement`    | JsonCons        | 1.7 times as fast | 0 B, against 288 to 376 B |
-|                  | JsonPointer.Net | 1.9 times as fast | 0 B, against 32 to 240 B  |
-| `JsonNode`       | JsonPointer.Net | 2.8 times as fast | 0 B, against 56 to 168 B  |
+| Compared with   | Average speed            | Memory per lookup         |
+|-----------------|--------------------------|---------------------------|
+| JsonCons        | 1.7 times as fast        | 0 B, against 288 to 376 B |
+| JsonPointer.Net | 1.9 to 2.8 times as fast | 0 B, against 32 to 240 B  |
 
 **Compliance:** passes all 24 examples in RFC 6901, for both `JsonElement` and `JsonNode`.
 

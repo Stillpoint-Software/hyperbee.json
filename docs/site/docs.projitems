@@ -13,6 +13,7 @@
     <None Include="$(MSBuildThisFileDirectory)additional-classes\dynamic.md" />
     <None Include="$(MSBuildThisFileDirectory)additional-classes\elements.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks.md" />
+    <None Include="$(MSBuildThisFileDirectory)benchmarks\jsonpointer.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks\method.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks\queries.md" />
     <None Include="$(MSBuildThisFileDirectory)index.md" />
@@ -30,6 +31,7 @@
     <None Include="$(MSBuildThisFileDirectory)jsonpointer.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpointer\converting.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpointer\jsonpath-pointer.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsonpointer\reusing.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpointer\syntax.md" />
   </ItemGroup>
 </Project>

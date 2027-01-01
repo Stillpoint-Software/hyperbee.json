@@ -24,7 +24,7 @@ internal class NodeActions : INodeActions<JsonNode>, IChildReader<JsonNode>
     }
 
     public bool TryGetFromPointer( in JsonNode node, JsonSegment segment, out JsonNode value ) =>
-        SegmentPointer<JsonNode>.TryGetFromPointer( node, segment, out _, out value );
+        SegmentPointer<JsonNode>.TryGetFromPointer( node, segment, out value );
 
     public bool DeepEquals( JsonNode left, JsonNode right ) =>
         JsonNode.DeepEquals( left, right );

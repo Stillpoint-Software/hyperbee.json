@@ -3,7 +3,7 @@ layout: default
 title: JSONPath Pointers
 description: "Find a single JSON value with a normalized JSONPath in place of a JSON Pointer."
 parent: JsonPointer
-nav_order: 2
+nav_order: 3
 ---
 
 # JSONPath Pointers
@@ -36,4 +36,4 @@ The path must be absolute and must identify one location. Dotted names, quoted n
 | `$..title`                 | No, descendants can match many values
 | `$.store.book[0,1]`        | No, unions can match many values
 
-An unsupported path throws a `NotSupportedException`. Use a [JSONPath query](../jsonpath/overview.html) to select more than one value.
+`FromPointer` throws a `NotSupportedException` for an unsupported or invalid path, and `TryGetFromPointer` returns false. Use a [JSONPath query](../jsonpath/overview.html) to select more than one value.

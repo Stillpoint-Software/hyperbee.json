@@ -1,27 +1,29 @@
 ---
 layout: default
 title: Comparison
-description: "Hyperbee.Json compared with JsonPath.Net, JsonCons.JsonPath, and Newtonsoft.Json: supported types, and when to choose each one."
+description: "Hyperbee.Json compared with JsonPath.Net, JsonCons.JsonPath, and Newtonsoft.Json: supported types, conformance, speed, and memory."
 parent: JsonPath
 nav_order: 4
 ---
 
 ## Comparison with Other Libraries
 
-There are other excellent .NET JSONPath libraries, some with excellent communities. This page covers when to choose
-each one. We are interested in growing our community, and invite participation if you have an idea to share, or an improvement to make.
+There are other excellent .NET JSONPath libraries, some with excellent communities. We are interested in growing our community, and invite participation if you have an idea to share, or an improvement to make.
 
 |                         | Hyperbee.Json                | [JsonPath.Net](https://docs.json-everything.net/path/basics/) | [JsonCons.JsonPath](https://danielaparker.github.io/JsonCons.Net/articles/JsonPath/JsonConsJsonPath.html) | [Newtonsoft.Json](https://www.newtonsoft.com/json) |
 |-------------------------|------------------------------|--------------------|-------------------|---------------------|
-| **Queries**             | `JsonElement` and `JsonNode` | `JsonNode`         | `JsonElement`     | `JObject`, `JToken` |
+| **Queries**             | `JsonElement`, `JsonNode`   | `JsonNode`         | `JsonElement`     | `JObject`, `JToken` |
 | **JSON Patch and Diff** | Included                     | Separate package   | Separate package  | No                  |
 
-### When to use each one
+## When to use it
 
-- **Hyperbee.Json:** your code holds both `JsonElement` and `JsonNode`, or you want JSONPath, JSON Pointer, JSON Patch, and JSON Diff in one package.
-- **JsonPath.Net:** you only use `JsonNode`, or already use other json-everything packages such as JsonSchema.Net.
-- **JsonCons.JsonPath:** you only use `JsonElement`, or already use other JsonCons packages.
-- **Newtonsoft.Json:** you already use `JObject`.
+**Use Hyperbee.Json when:**
+
+- Performance and low memory allocations are core concerns.
+- You want an RFC compliant implementation.
+- You want to query `JsonElement` or `JsonNode`.
+- You want JSONPath, JSON Pointer, JSON Patch, and JSON Diff in one package.
+- You need the path of each match, or your own filter functions.
 
 ## Conformance
 

@@ -49,21 +49,33 @@ foreach ( var title in document.Select( "$.book[?(@.price < 10)].title" ) )
 // Output: Moby Dick
 ```
 
-Hyperbee Json is a high-performance JSON library for .NET, providing robust support for JSONPath, JsonPointer, JsonPatch, and JsonDiff. 
-This library is optimized for speed and low memory allocations, and it adheres to relevant RFCs to ensure reliable and predictable behavior.
+`Hyperbee.Json` adds highly optimized implementations of `JsonPath`, `JsonPointer`, `JsonPatch`, and `JsonDiff` to `System.Text.Json`. It works directly on both `JsonElement` and `JsonNode`.
+
+- JSON Path ([RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html))
+- JSON Pointer ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html))
+- JSON Patch ([RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html))
+- JSON Diff
 
 **New in 4.0:** queries run about twice as fast as in 3.5, and most allocate only about 100 bytes, even on large documents. See [What's New in 4.0](jsonpath/whats-new.html).
 
-Hyperbee Json supports both `JsonElement` and `JsonNode`, and can be easily extended to 
-support additional document types and functions.
+## When to use it
+
+**Use Hyperbee.Json when:**
+
+- Performance and low memory allocations are core concerns.
+- You want an RFC compliant implementation.
+- You want to query `JsonElement` or `JsonNode`.
+- You want JSONPath, JSON Pointer, JSON Patch, and JSON Diff in one package.
+- You need the path of each match, or your own filter functions.
 
 ## Features
 
 - **High Performance:** Selects a value from a small document in about 150 ns. [See the benchmarks](benchmarks.html).
 - **Low Memory Allocations:** Most queries that have run before allocate about 100 bytes, even on a document with 20,000 objects. [See the numbers](jsonpath/whats-new.html#less-memory).
-- **Comprehensive JSON Support:** Supports JSONPath, JsonPointer, JsonPatch, and JsonDiff.
-- **Conformance:** Passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite). Adheres to the JSONPath Specification [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), JSONPointer [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html), and JsonPatch [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html).
+- **Comprehensive JSON Support:** JSON Path, JSON Pointer, JSON Patch, and JSON Diff in one package.
+- **Conformance:** Passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite). Follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html) for JSON Path, [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html) for JSON Pointer, and [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html) for JSON Patch.
 - **Supports both `JsonElement` and `JsonNode`:** Works seamlessly with both JSON document types.
+- **No package dependencies** on .NET 10 and 11.
 
 ## What is included
 
@@ -71,10 +83,10 @@ support additional document types and functions.
 
 <div>
 
-### JSONPath
+### JSON Path
 
-JSONPath is a query language for JSON, allowing you to navigate and extract data from JSON documents using a set of path expressions. 
-Hyperbee.Json's JSONPath implementation is designed for optimal performance, ensuring low memory allocations and fast query execution. 
+JSON Path is a query language for JSON, allowing you to navigate and extract data from JSON documents using a set of path expressions. 
+Hyperbee.Json's `JsonPath` implementation is designed for optimal performance, ensuring low memory allocations and fast query execution. 
 It follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), and passes the whole [compliance test suite](jsonpath/overview.html#jsonpath-rfc).
 
 [Overview](jsonpath/overview.html) · [What's new](jsonpath/whats-new.html) · [Syntax](jsonpath/syntax.html) · [Functions](jsonpath/functions.html) · [Comparison](jsonpath/comparison.html)
@@ -83,10 +95,10 @@ It follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), and passes t
 
 <div>
 
-### JSONPointer
+### JSON Pointer
 
-JSONPointer is a syntax for identifying a specific value within a JSON document. It is simple and easy to use, making it an excellent 
-choice for pinpointing exact values. Hyperbee.Json's JsonPointer implementation adheres to [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html).
+JSON Pointer is a syntax for identifying a specific value within a JSON document. It is simple and easy to use, making it an excellent 
+choice for pinpointing exact values. Hyperbee.Json's `JsonPointer` implementation adheres to [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html).
 
 [Introduction](jsonpointer.html) · [Pointer Syntax](jsonpointer/syntax.html) · [JSONPath Pointers](jsonpointer/jsonpath-pointer.html) · [Converting Paths](jsonpointer/converting.html)
 
@@ -94,10 +106,10 @@ choice for pinpointing exact values. Hyperbee.Json's JsonPointer implementation 
 
 <div>
 
-### JSONPatch
+### JSON Patch
 
-JSONPatch is a format for describing changes to a JSON document. It allows you to apply partial modifications to JSON data efficiently. 
-Hyperbee.Json supports JsonPatch as defined in [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html), ensuring compatibility and reliability.
+JSON Patch is a format for describing changes to a JSON document. It allows you to apply partial modifications to JSON data efficiently. 
+Hyperbee.Json supports JSON Patch as defined in [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html), ensuring compatibility and reliability.
 
 [Introduction](jsonpatch.html) · [Applying Patches](jsonpatch/applying.html) · [Operations](jsonpatch/operations.html)
 
@@ -105,9 +117,9 @@ Hyperbee.Json supports JsonPatch as defined in [RFC 6902](https://www.rfc-editor
 
 <div>
 
-### JSONDiff
+### JSON Diff
 
-JSONDiff allows you to compute the difference between two JSON documents, which is useful for versioning and synchronization. 
+JSON Diff allows you to compute the difference between two JSON documents, which is useful for versioning and synchronization. 
 Hyperbee.Json's implementation is optimized for performance and low memory usage, adhering to the standards set in [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html).
 
 [Compare documents](jsonpatch/diff.html) · [Apply a diff](jsonpatch/diff.html#apply-a-diff)
@@ -130,8 +142,7 @@ dotnet add package Hyperbee.Json
 
 Hyperbee.Json is built upon the great work of several open-source projects. Special thanks to:
 
-- System.Text.Json team for their work on the `System.Text.Json` library.
-- Stefan Gossner for the original [JSONPath implementation](https://goessner.net/articles/JsonPath/).
+- Stefan Gössner for the original [JSONPath implementation](https://goessner.net/articles/JsonPath/).
 - Atif Aziz's C# port of Goessner's JSONPath library [.NET JSONPath](https://github.com/atifaziz/JSONPath).  
 - [JSONPath Compliance Test Suite Team](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite).
 - Christoph Burgmer [JSONPath consensus effort](https://cburgmer.github.io/json-path-comparison).

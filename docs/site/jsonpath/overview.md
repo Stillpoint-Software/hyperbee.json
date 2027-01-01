@@ -8,7 +8,7 @@ nav_order: 1
 
 # Hyperbee JsonPath
 
-Hyperbee JsonPath is a high-performance JSONPath parser for `System.Text.Json`, that supports both `JsonElement` and `JsonNode`.
+Hyperbee `JsonPath` is a low allocation, high performance, fully [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html) compliant implementation for `System.Text.Json`. It works directly on both `JsonElement` and `JsonNode`.
 The library is designed to be fast and extensible, allowing support for other JSON document types and functions.
 
 ## Features
@@ -28,7 +28,7 @@ Hyperbee.Json follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html) st
 library that follows the RFC. It also adds a few [extensions](syntax.html#jsonpath-extended-syntax) to filters: math, `in`, and JSON arrays and objects as values.
 
 It passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite)
-as of 2026-12-31, for both `JsonElement` and `JsonNode`. An invalid query is rejected with a message that gives the position of the error.
+as of 2026-12-31, for both `JsonElement` and `JsonNode`.
 
 Upgrading from 3.x? See [What's New in 4.0](whats-new.html), and [Upgrading to 4.0](upgrading.html) for the queries that changed.
 

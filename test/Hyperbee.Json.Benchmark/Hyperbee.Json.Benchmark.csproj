@@ -22,6 +22,7 @@
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
     <PackageReference Include="JsonCons.JsonPath" />
+    <PackageReference Include="JsonCons.Utilities" />
     <PackageReference Include="JsonCraft.JsonPath" />
     <PackageReference Include="JsonPatch.Net" />
     <PackageReference Include="JsonPath.Net" />

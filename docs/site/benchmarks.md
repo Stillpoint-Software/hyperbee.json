@@ -33,3 +33,15 @@ These averages are for the text of a pointer on each call. Hyperbee.Json allocat
 | `JsonNode`       | JsonPointer.Net | 2.8 times as fast | 0 B, against 56 to 168 B  |
 
 See the [JSON Pointer benchmarks](benchmarks/jsonpointer.html) for each pointer, and for pointers that are already parsed.
+
+## JSON Patch
+
+These averages apply a patch that is already in memory. Hyperbee.Json changes a `JsonNode` in place, while JsonPatch.Net returns a copy.
+
+| Hyperbee.Json on | Against       | Average speed     | Average memory |
+|------------------|---------------|-------------------|----------------|
+| `JsonElement`    | JsonCons      | 6.6 times as fast | 3.5 times less |
+| `JsonNode`       | JsonPatch.Net | 5.8 times as fast | 21 times less  |
+|                  | ASP.NET Core  | 6.9 times as fast | 60 times less  |
+
+See the [JSON Patch benchmarks](benchmarks/jsonpatch.html) for each operation, and for reading a patch and applying it once.

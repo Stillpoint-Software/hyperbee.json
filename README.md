@@ -107,9 +107,17 @@ Console.WriteLine( node.ToJsonString() );
 // Output: {"first":"John","last":"Doe"}
 ```
 
-_Draft: the speed and memory table, and the result of the community test suite, go here when they are final._
+| Compared with | Average speed     | Average memory |
+|---------------|-------------------|----------------|
+| JsonCons      | 6.6 times as fast | 3.5 times less |
+| JsonPatch.Net | 5.8 times as fast | 21 times less  |
+| ASP.NET Core  | 6.9 times as fast | 60 times less  |
 
-[Applying patches](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/applying.html) · [Operations](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/operations.html)
+These averages apply a patch that is already in memory. Hyperbee.Json changes a `JsonNode` in place, while JsonPatch.Net returns a copy. With reading the patch included, Hyperbee.Json is 2.5 times as fast as JsonPatch.Net, and allocates 2.5 times less.
+
+**Compliance:** passes all 95 cases in the community [JSON Patch test suite](https://github.com/json-patch/json-patch-tests), for both `JsonElement` and `JsonNode`.
+
+[Benchmarks](https://stillpoint-software.github.io/hyperbee.json/benchmarks/jsonpatch.html) · [Applying patches](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/applying.html) · [Operations](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/operations.html) · [HTTP PATCH in ASP.NET Core](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/aspnetcore.html)
 
 ## JSON Merge Patch
 

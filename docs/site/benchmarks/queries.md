@@ -2,7 +2,7 @@
 layout: default
 title: All Queries
 description: "Time and memory for all 29 JSONPath benchmark queries, for Hyperbee.Json, JsonCons.JsonPath, JsonPath.Net, and Newtonsoft.Json."
-parent: Benchmarks
+parent: JSON Path
 nav_order: 1
 tableOfContents: false
 ---

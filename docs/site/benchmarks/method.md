@@ -2,7 +2,7 @@
 layout: default
 title: How It Was Measured
 description: "How the Hyperbee.Json benchmarks were measured, the library versions, the document, and how to run them yourself."
-parent: Benchmarks
+parent: JSON Path
 nav_order: 2
 ---
 

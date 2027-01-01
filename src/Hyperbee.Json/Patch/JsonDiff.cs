@@ -1,292 +1,132 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Nodes;
-using Hyperbee.Json.Core;
+using System.Text.Json.Serialization.Metadata;
 using Hyperbee.Json.Descriptors;
-using Hyperbee.Json.Internal;
+using Hyperbee.Json.Patch.Diff;
+#if !NETSTANDARD
+using System.Diagnostics.CodeAnalysis;
+#endif
 
 namespace Hyperbee.Json.Patch;
 
+/// <summary>
+/// Compares two JSON documents, and returns the JSON Patch (RFC 6902) operations that turn the first into the second.
+/// </summary>
+/// <typeparam name="TNode">The node type: <see cref="JsonElement"/>, <see cref="JsonNode"/>, or a type that is
+/// registered with <see cref="JsonTypeDescriptorRegistry"/>.</typeparam>
+/// <remarks>
+/// <para>
+/// The operations are <c>add</c>, <c>remove</c>, and <c>replace</c>. Apply them in order, because the index in the
+/// path of an array item depends on the operations before it.
+/// </para>
+/// <para>
+/// Items that were inserted into an array, or removed from it, don't affect the operations for the other items.
+/// Objects in an array are matched by their content, so there is no need to name an identifier property.
+/// </para>
+/// <para>
+/// The names in an object are expected to be unique.
+/// </para>
+/// </remarks>
+/// <example>
+/// <code>
+/// var source = JsonNode.Parse( """{ "first": "John" }""" );
+/// var target = JsonNode.Parse( """{ "first": "John", "last": "Doe" }""" );
+///
+/// var patch = new JsonPatch( JsonDiff&lt;JsonNode&gt;.Diff( source, target ).ToArray() );
+/// patch.Apply( source );
+/// </code>
+/// </example>
 public static class JsonDiff<TNode>
 {
-    private readonly record struct DiffOperation( TNode Source, TNode Target, string Path );
-
-    private static readonly ITypeDescriptor<TNode> Descriptor = JsonTypeDescriptorRegistry.GetDescriptor<TNode>();
-
-    public static IEnumerable<PatchOperation> Diff( object source, object target )
-    {
-        switch ( source )
-        {
-            case TNode sourceNode when target is TNode targetNode:
-                return InternalDiff( sourceNode, targetNode );
-
-            default:
-                {
-                    if ( typeof( TNode ) == typeof( JsonElement ) )
-                    {
-                        var sourceElement = JsonSerializer.SerializeToElement( source );
-                        var targetElement = JsonSerializer.SerializeToElement( target );
-
-                        return JsonDiff<JsonElement>.InternalDiff( sourceElement, targetElement );
-                    }
-
-                    if ( typeof( TNode ) == typeof( JsonNode ) )
-                    {
-                        var sourceNode = JsonSerializer.SerializeToNode( source );
-                        var targetNode = JsonSerializer.SerializeToNode( target );
-
-                        return JsonDiff<JsonNode>.InternalDiff( sourceNode, targetNode );
-                    }
-
-                    throw new NotSupportedException( $"Type {typeof( TNode )} is not supported." );
-                }
-        }
-    }
-
+    /// <summary>
+    /// Compares two documents.
+    /// </summary>
+    /// <param name="source">The document to start from.</param>
+    /// <param name="target">The document to end with.</param>
+    /// <returns>The operations that turn <paramref name="source"/> into <paramref name="target"/>, in the order to
+    /// apply them. It is empty when the documents are equal.</returns>
+    /// <remarks>
+    /// The whole comparison is done when the method returns, so either document can be changed afterwards. A
+    /// <see cref="PatchOperation.Value"/> is the node from <paramref name="target"/> and not a copy of it.
+    /// </remarks>
     public static IEnumerable<PatchOperation> Diff( TNode source, TNode target )
     {
-        return InternalDiff( source, target );
+        // the JIT removes the boxing, and the branches that don't apply
+
+        if ( typeof( TNode ) == typeof( JsonElement ) )
+            return DiffElements( (JsonElement) (object) source, (JsonElement) (object) target );
+
+        if ( typeof( TNode ) == typeof( JsonNode ) )
+            return DiffNodes( (JsonNode) (object) source, (JsonNode) (object) target );
+
+        var reader = new DescriptorDiffReader<TNode>( JsonTypeDescriptorRegistry.GetDescriptor<TNode>() );
+
+        return DiffBuilder<TNode, (TNode, string), DescriptorDiffReader<TNode>>.Diff( reader, source, target );
     }
 
-    private static PatchOperation[] InternalDiff( TNode source, TNode target )
+    /// <summary>
+    /// Compares two objects by their JSON.
+    /// </summary>
+    /// <param name="source">The object to start from. Any object that <see cref="JsonSerializer"/> can write.</param>
+    /// <param name="target">The object to end with.</param>
+    /// <returns>The operations that turn the JSON of <paramref name="source"/> into the JSON of
+    /// <paramref name="target"/>, in the order to apply them.</returns>
+    /// <remarks>
+    /// The objects are written with the default options. An app that is trimmed, or compiled ahead of time, needs
+    /// <see cref="Diff{TValue}(TValue, TValue, JsonTypeInfo{TValue})"/>.
+    /// </remarks>
+    /// <exception cref="NotSupportedException"><typeparamref name="TNode"/> is not <see cref="JsonElement"/> or
+    /// <see cref="JsonNode"/>.</exception>
+#if !NETSTANDARD
+    [RequiresUnreferencedCode( "Serializing an object can require types that are trimmed. Use the overload that takes a JsonTypeInfo." )]
+    [RequiresDynamicCode( "Serializing an object can require code that is generated at run time. Use the overload that takes a JsonTypeInfo." )]
+#endif
+    public static IEnumerable<PatchOperation> Diff( object source, object target )
     {
-        var stack = new Stack<DiffOperation>( 8 );
-        var operations = new List<PatchOperation>( 8 );
+        if ( source is TNode sourceNode && target is TNode targetNode )
+            return Diff( sourceNode, targetNode );
 
-        stack.Push( new DiffOperation( source, target, string.Empty ) );
+        if ( typeof( TNode ) == typeof( JsonElement ) )
+            return DiffElements( JsonSerializer.SerializeToElement( source ), JsonSerializer.SerializeToElement( target ) );
 
-        var accessor = Descriptor.ValueAccessor;
+        if ( typeof( TNode ) == typeof( JsonNode ) )
+            return DiffNodes( JsonSerializer.SerializeToNode( source ), JsonSerializer.SerializeToNode( target ) );
 
-        while ( stack.Count > 0 )
-        {
-            var operation = stack.Pop();
-
-            var sourceKind = accessor.GetNodeKind( operation.Source );
-            var targetKind = accessor.GetNodeKind( operation.Target );
-
-            if ( sourceKind != targetKind )
-            {
-                operations.Add( new PatchOperation { Operation = PatchOperationType.Replace, Path = operation.Path, Value = operation.Target } );
-            }
-            else
-            {
-                switch ( sourceKind )
-                {
-                    case NodeKind.Object:
-                        ProcessObjectDiff( operation, stack, operations );
-                        break;
-
-                    case NodeKind.Array:
-                        ProcessArrayDiff( operation, stack, operations );
-                        break;
-
-                    case NodeKind.Value:
-                    default:
-                        ProcessValueDiff( operation, operations );
-
-                        break;
-                }
-            }
-        }
-
-        return [.. operations];
+        throw new NotSupportedException( $"Type {typeof( TNode )} is not supported." );
     }
 
-    private static void ProcessObjectDiff( DiffOperation operation, Stack<DiffOperation> stack, List<PatchOperation> operations )
+    /// <summary>
+    /// Compares two objects by their JSON, with the metadata from a source generated <c>JsonSerializerContext</c>.
+    /// </summary>
+    /// <typeparam name="TValue">The type of the objects.</typeparam>
+    /// <param name="source">The object to start from.</param>
+    /// <param name="target">The object to end with.</param>
+    /// <param name="jsonTypeInfo">How to write the objects as JSON, which includes the options of its context.</param>
+    /// <returns>The operations that turn the JSON of <paramref name="source"/> into the JSON of
+    /// <paramref name="target"/>, in the order to apply them.</returns>
+    /// <remarks>
+    /// This works in an app that is trimmed, or compiled ahead of time.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="jsonTypeInfo"/> is null.</exception>
+    /// <exception cref="NotSupportedException"><typeparamref name="TNode"/> is not <see cref="JsonElement"/> or
+    /// <see cref="JsonNode"/>.</exception>
+    public static IEnumerable<PatchOperation> Diff<TValue>( TValue source, TValue target, JsonTypeInfo<TValue> jsonTypeInfo )
     {
-        var accessor = Descriptor.ValueAccessor;
+        if ( jsonTypeInfo == null )
+            throw new ArgumentNullException( nameof( jsonTypeInfo ) );
 
-        foreach ( var (value, name) in accessor.EnumerateObject( operation.Source ) )
-        {
-            var propertyPath = Combine( operation.Path, name );
+        if ( typeof( TNode ) == typeof( JsonElement ) )
+            return DiffElements( JsonSerializer.SerializeToElement( source, jsonTypeInfo ), JsonSerializer.SerializeToElement( target, jsonTypeInfo ) );
 
-            if ( accessor.TryGetProperty( operation.Target, name, out var targetValue ) )
-            {
-                stack.Push( new DiffOperation( value, targetValue, propertyPath ) );
-            }
-            else
-            {
-                operations.Add( new PatchOperation { Operation = PatchOperationType.Remove, Path = propertyPath } );
-            }
-        }
+        if ( typeof( TNode ) == typeof( JsonNode ) )
+            return DiffNodes( JsonSerializer.SerializeToNode( source, jsonTypeInfo ), JsonSerializer.SerializeToNode( target, jsonTypeInfo ) );
 
-        foreach ( var (value, name) in accessor.EnumerateObject( operation.Target ) )
-        {
-            var propertyPath = Combine( operation.Path, name );
-
-            if ( accessor.TryGetProperty( operation.Source, name, out _ ) )
-            {
-                continue;
-            }
-
-            operations.Add( new PatchOperation { Operation = PatchOperationType.Add, Path = propertyPath, Value = value } );
-        }
+        throw new NotSupportedException( $"Type {typeof( TNode )} is not supported." );
     }
 
-    private static void ProcessArrayDiff( DiffOperation operation, Stack<DiffOperation> stack, List<PatchOperation> operations )
-    {
-        var accessor = Descriptor.ValueAccessor;
+    private static PatchOperation[] DiffElements( JsonElement source, JsonElement target ) =>
+        DiffBuilder<JsonElement, JsonProperty, ElementDiffReader>.Diff( default, source, target );
 
-        var source = accessor.EnumerateArray( operation.Source ).ToArray();
-        var target = accessor.EnumerateArray( operation.Target ).ToArray();
-
-        var row = source.Length;
-        var col = target.Length;
-
-        var mrow = row + 1;
-        var mcol = col + 1;
-
-        var matrix = mrow + mcol <= 64
-            ? new Matrix( stackalloc byte[mrow * mcol], mrow, mcol )
-            : new Matrix( mrow, mcol );
-
-        try
-        {
-            CalculateLevenshteinMatrix( ref matrix, source, target );
-
-            while ( row > 0 || col > 0 )
-            {
-                if ( row > 0 && matrix[row, col] == matrix[row - 1, col] + 1 )
-                {
-                    var path = Combine( operation.Path, (row - 1).ToString() );
-                    operations.Add( new PatchOperation( PatchOperationType.Remove, path, null, null ) );
-                    row--;
-                }
-                else if ( col > 0 && matrix[row, col] == matrix[row, col - 1] + 1 )
-                {
-                    var path = Combine( operation.Path, (col - 1).ToString() );
-                    operations.Add( new PatchOperation( PatchOperationType.Add, path, null, target[col - 1] ) );
-                    col--;
-                }
-                else if ( row > 0 && col > 0 )
-                {
-                    if ( matrix[row, col] == matrix[row - 1, col - 1] )
-                    {
-                        row--;
-                        col--;
-                    }
-                    else
-                    {
-                        var sourceKind = accessor.GetNodeKind( source[row - 1] );
-                        var targetKind = accessor.GetNodeKind( target[col - 1] );
-                        var path = Combine( operation.Path, (row - 1).ToString() );
-
-                        if ( sourceKind != targetKind )
-                        {
-                            // If they don't match they are always a replacement.
-                            operations.Add( new PatchOperation( PatchOperationType.Replace, path, null, target[col - 1] ) );
-                        }
-                        else
-                        {
-                            // We already check if these were values when calculating the matrix,
-                            // so we know this is an object or array, and we need further processing.
-                            stack.Push( new DiffOperation( source[row - 1], target[col - 1], path ) );
-                        }
-
-                        row--;
-                        col--;
-                    }
-                }
-            }
-        }
-        finally
-        {
-            matrix.Dispose();
-        }
-    }
-
-    private static void ProcessValueDiff( DiffOperation operation, List<PatchOperation> operations )
-    {
-        if ( Descriptor.NodeActions.DeepEquals( operation.Source, operation.Target ) )
-            return;
-
-        operations.Add( new PatchOperation { Operation = PatchOperationType.Replace, Path = operation.Path, Value = operation.Target } );
-    }
-
-    private static void CalculateLevenshteinMatrix( ref Matrix matrix, TNode[] source, TNode[] target )
-    {
-        var accessor = Descriptor.ValueAccessor;
-
-        for ( var row = 0; row <= source.Length; row++ )
-            matrix[row, 0] = row;
-
-        for ( var col = 0; col <= target.Length; col++ )
-            matrix[0, col] = col;
-
-        for ( var row = 1; row <= source.Length; row++ )
-        {
-            for ( int col = 1; col <= target.Length; col++ )
-            {
-                var cost = 1;
-                if ( accessor.TryGetValue( source[row - 1], out var sourceValue ) &&
-                   accessor.TryGetValue( target[col - 1], out var targetValue ) )
-                {
-                    if ( Equals( targetValue, sourceValue ) )
-                        cost = 0;
-                }
-
-                // Calculate the cost of deletion, insertion, and replacement
-                var remove = matrix[row - 1, col] + 1;
-                var add = matrix[row, col - 1] + 1;
-                var replace = matrix[row - 1, col - 1] + cost;
-
-                matrix[row, col] = Math.Min( Math.Min( remove, add ), replace );
-            }
-        }
-    }
-
-    private static string Combine( ReadOnlySpan<char> initial, ReadOnlySpan<char> path )
-    {
-        // Count special characters
-
-        var specialCharCount = 0;
-        for ( var i = 0; i < path.Length; i++ )
-        {
-            if ( path[i] == '/' || path[i] == '~' )
-                specialCharCount++;
-        }
-
-        if ( specialCharCount == 0 )
-            return StringEx.Concat( initial, "/", path );
-
-        // Process special characters
-
-        var size = path.Length + specialCharCount;
-
-        var builder = size <= 512
-            ? new ValueStringBuilder( stackalloc char[size] )
-            : new ValueStringBuilder( size );
-
-        ReadOnlySpan<char> escapeSlash = ['~', '1'];
-        ReadOnlySpan<char> escapeTilde = ['~', '0'];
-
-        var start = 0;
-        for ( var i = 0; i < path.Length; i++ )
-        {
-            switch ( path[i] )
-            {
-                case '/':
-                    if ( i > start )
-                        builder.Append( path[start..i] );
-
-                    builder.Append( escapeSlash );
-                    start = i + 1;
-                    break;
-
-                case '~':
-                    if ( i > start )
-                        builder.Append( path[start..i] );
-
-                    builder.Append( escapeTilde );
-                    start = i + 1;
-                    break;
-            }
-        }
-
-        if ( start < path.Length ) // Append remaining
-            builder.Append( path[start..] );
-
-        var result = StringEx.Concat( initial, "/", builder.AsSpan() );
-        builder.Dispose();
-        return result;
-    }
+    private static PatchOperation[] DiffNodes( JsonNode source, JsonNode target ) =>
+        DiffBuilder<NodeRef, NodeProperty, NodeDiffReader>.Diff( default, new NodeRef( source ), new NodeRef( target ) );
 }

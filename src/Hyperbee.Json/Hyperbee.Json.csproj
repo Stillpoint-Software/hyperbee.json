@@ -2,6 +2,7 @@
 <PropertyGroup>
 <IsPackable>true</IsPackable>
   <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  <IsAotCompatible Condition="'$(TargetFramework)' != 'netstandard2.1'">true</IsAotCompatible>
 <Authors>Stillpoint Software, Inc.</Authors>
   <PackageId>Hyperbee.Json</PackageId>
   <PackageReadmeFile>README.md</PackageReadmeFile>

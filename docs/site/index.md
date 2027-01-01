@@ -114,10 +114,10 @@ Properties in the patch are set, and properties that are `null` in the patch are
 
 ### JSON Diff
 
-JSON Diff allows you to compute the difference between two JSON documents, which is useful for versioning and synchronization. 
-Hyperbee.Json's implementation is optimized for performance and low memory usage, adhering to the standards set in [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html).
+JSON Diff returns the [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html) operations that turn one JSON document into another, which is useful for versioning and synchronization.
+Patches stay small, even when items are added to the front of a long array.
 
-[Compare documents](jsonpatch/diff.html) · [Apply a diff](jsonpatch/diff.html#apply-a-diff)
+[Compare documents](jsonpatch/diff.html) · [Apply a diff](jsonpatch/diff.html#apply-a-diff) · [Arrays](jsonpatch/diff.html#arrays)
 
 </div>
 

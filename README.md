@@ -32,7 +32,7 @@ Targets `net11.0`, `net10.0`, and `netstandard2.1`. MIT licensed. [Read the docu
 
 ## New in 4.0
 
-- **About twice as fast as 3.5.** Across 31 queries, 4.0 is on average 1.9 times as fast as 3.5.2 on `JsonElement`, and 2.1 times as fast on `JsonNode`.
+- **About twice as fast as 3.5.** 4.0 is on average 1.9 times as fast as 3.5.2 on `JsonElement`, and 2.1 times as fast on `JsonNode`.
 - **Far less memory.** Most queries that have run before allocate about 100 bytes, even on large documents. `$..id` on 20,000 objects allocates 112 bytes. In 3.5.2 it allocated 20.6 MB.
 - **New filters are ready in microseconds.** The first use of a filter took over 6 ms in 3.5.2, and takes 2.2 µs in 4.0.
 - **Strict RFC 9535 conformance.** Some queries that 3.x accepted need a small change. See [Upgrading to 4.0](https://stillpoint-software.github.io/hyperbee.json/jsonpath/upgrading.html).
@@ -94,7 +94,7 @@ Hyperbee.Json uses the least memory on all 29 benchmark queries, and it's faster
 | `JsonNode`       | JsonPath.Net | 12 times as fast  | 82 times less  |
 |                  | Newtonsoft   | 2.3 times as fast | 12 times less  |
 
-Here are 10 of the queries, run on the standard book store document. The best result in each row is bold.
+Here are 10 queries, run on the standard book store document. The best result in each row is bold.
 
 ### Time per query
 
@@ -126,13 +126,12 @@ Here are 10 of the queries, run on the standard book store document. The best re
 | `$.store.book[?(@.price > 10 && @.price < 20)]` | 112 B | 1,440 B | **88 B** | 14,616 B | 2,880 B |
 | `$.store.book[?(length(@.title) > 10)]` | **344 B** | 4,376 B | 448 B | 11,848 B | NA |
 
-`NA` means that the library does not support the query. The [Benchmarks](https://stillpoint-software.github.io/hyperbee.json/benchmarks.html) page has all 29 queries, the document, and how these were measured.
+See the [Benchmarks](https://stillpoint-software.github.io/hyperbee.json/benchmarks.html) page for more details.
 
 ## Credits
 
 Hyperbee.Json is built upon the great work of several open-source projects. Special thanks to:
 
-- System.Text.Json team for their work on the `System.Text.Json` library.
 - Stefan Gössner for the original [JSONPath implementation](https://goessner.net/articles/JsonPath/).
 - Atif Aziz's C# port of Goessner's JSONPath library [.NET JSONPath](https://github.com/atifaziz/JSONPath).  
 - [JSONPath Compliance Test Suite Team](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite).

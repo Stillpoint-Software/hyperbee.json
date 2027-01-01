@@ -4,15 +4,30 @@ using Hyperbee.Json.Path.Filters.Values;
 
 namespace Hyperbee.Json.Path.Filters.Parser;
 
+/// <summary>Compares the values of a filter.</summary>
 public interface IValueTypeComparer
 {
+    /// <summary>Compares two values.</summary>
+    /// <param name="left">The left value.</param>
+    /// <param name="right">The right value.</param>
+    /// <param name="operation">The operator of the comparison. It decides the result for values that have no order.</param>
+    /// <returns>Zero when the values are equal, a negative number when <paramref name="left"/> is less, or else a positive number. Values with no order give a result that fails <paramref name="operation"/>.</returns>
     public int Compare( IValueType left, IValueType right, Operator operation );
 
+    /// <summary>Tests a value that stands on its own in a filter.</summary>
+    /// <param name="node">The value.</param>
+    /// <returns>True for a list with any node, and for a value that is not false, zero or empty.</returns>
     public bool Exists( IValueType node );
 
+    /// <summary>Tests whether an array contains a value.</summary>
+    /// <param name="left">The value to find.</param>
+    /// <param name="right">A query that selects the array.</param>
+    /// <returns>True when the array contains the value.</returns>
     public bool In( IValueType left, IValueType right );
 }
 
+/// <summary>Compares the values of a filter by the rules of RFC 9535.</summary>
+/// <typeparam name="TNode">The node type, <see cref="System.Text.Json.JsonElement"/> or <see cref="System.Text.Json.Nodes.JsonNode"/>.</typeparam>
 public class ValueTypeComparer<TNode> : IValueTypeComparer
 {
     private static readonly ITypeDescriptor<TNode> Descriptor =
@@ -45,6 +60,7 @@ public class ValueTypeComparer<TNode> : IValueTypeComparer
      *    - Truthy values: Anything not falsy, including non-empty strings, non-zero numbers, true, arrays, and objects.
      *    - Truthiness is generally not used for comparison operators (==, <) in filter expressions.
      */
+    /// <inheritdoc/>
     public int Compare( IValueType left, IValueType right, Operator operation )
     {
         return Relate( left, right ) switch
@@ -83,6 +99,7 @@ public class ValueTypeComparer<TNode> : IValueTypeComparer
         return equal ? Relation.Equal : Relation.Unordered;
     }
 
+    /// <inheritdoc/>
     public bool In( IValueType left, IValueType right )
     {
         if ( right is not NodeList<TNode> rightList )
@@ -105,6 +122,7 @@ public class ValueTypeComparer<TNode> : IValueTypeComparer
         return false;
     }
 
+    /// <inheritdoc/>
     public bool Exists( IValueType node )
     {
         return node switch

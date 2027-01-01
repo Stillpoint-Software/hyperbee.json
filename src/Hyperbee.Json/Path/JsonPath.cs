@@ -67,13 +67,26 @@ internal static class IndexHelper
     }
 }
 
+/// <summary>Receives each node that a query selects, with its place in the document.</summary>
+/// <typeparam name="TNode">The node type, <see cref="System.Text.Json.JsonElement"/> or <see cref="System.Text.Json.Nodes.JsonNode"/>.</typeparam>
+/// <param name="parent">The parent of the node.</param>
+/// <param name="value">The node.</param>
+/// <param name="key">The name or the index of the node in its parent.</param>
+/// <param name="segment">The segment of the query that selected the node.</param>
 public delegate void NodeProcessorDelegate<TNode>( in TNode parent, in TNode value, string key, in JsonSegment segment );
 
+/// <summary>Runs JSONPath queries, RFC 9535. Parsed queries are cached.</summary>
+/// <typeparam name="TNode">The node type, <see cref="System.Text.Json.JsonElement"/> or <see cref="System.Text.Json.Nodes.JsonNode"/>.</typeparam>
 public static class JsonPath<TNode>
 {
     private static readonly ITypeDescriptor<TNode> Descriptor = JsonTypeDescriptorRegistry.GetDescriptor<TNode>();
     private static readonly BoundedCache<JsonQuery> Queries = new( Compile ); // the filters are bound to the node type
 
+    /// <summary>Selects the nodes that match a query.</summary>
+    /// <param name="value">The root of the document.</param>
+    /// <param name="query">The JSONPath query.</param>
+    /// <param name="processor">Called for each match before it is returned, when given.</param>
+    /// <returns>The matches, in document order. They are found as the result is enumerated.</returns>
     public static IEnumerable<TNode> Select( in TNode value, string query, NodeProcessorDelegate<TNode> processor = null )
     {
         return EnumerateMatches( value, value, GetQuery( query ), processor );

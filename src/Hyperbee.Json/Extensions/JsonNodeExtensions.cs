@@ -15,7 +15,7 @@ public static class JsonNodeExtensions
     /// such as <c>$['store']['book'][0]</c>.
     /// </summary>
     /// <remarks>
-    /// Every node has exactly one normalized path, so the paths can be compared as text. <see cref="JsonNode.GetPath"/>
+    /// Every node has exactly one normalized path, so the paths can be compared as text. <c>JsonNode.GetPath()</c>
     /// uses another notation.
     /// </remarks>
     /// <param name="node">The node.</param>

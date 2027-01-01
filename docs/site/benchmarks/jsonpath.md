@@ -37,7 +37,7 @@ These are all 29 queries, run on the [standard book store document](#the-documen
 | `$.store.book[*]` | 271 ns | 285 ns | **225 ns** | 1,964 ns | 372 ns |
 | `$.store.book[*].author` | 450 ns | 491 ns | **301 ns** | 3,421 ns | 510 ns |
 | `$.store.book[0,1]` | 260 ns | 281 ns | **183 ns** | 1,632 ns | 449 ns |
-| `$.store.book['category','author']` | 155 ns | 196 ns | **125 ns** | 1,052 ns | 459 ns |
+| <code>$.store.book<wbr>[&#39;category&#39;,&#39;author&#39;]</code> | 155 ns | 196 ns | **125 ns** | 1,052 ns | 459 ns |
 | `$.store.book[-1:]` | 245 ns | 251 ns | **184 ns** | 1,352 ns | 363 ns |
 | `$.store.book[:2]` | 272 ns | 305 ns | **219 ns** | 1,566 ns | 388 ns |
 | `$.store.book[0:3:2]` | 303 ns | 282 ns | **237 ns** | 1,504 ns | 439 ns |
@@ -58,15 +58,15 @@ These are all 29 queries, run on the [standard book store document](#the-documen
 |---|---:|---:|---:|---:|---:|
 | `$..[?(@.price < 10)]` | 1,880 ns | 7,716 ns | **1,647 ns** | 24,172 ns | 7,818 ns |
 | `$..book[?@.isbn]` | 1,096 ns | 3,125 ns | **578 ns** | 13,351 ns | NA |
-| `$..book[?@.price == 8.99 && @.category == 'fiction']` | 1,465 ns | 4,115 ns | **1,062 ns** | 22,170 ns | NA |
+| <code>$..book<wbr>[?@.price == 8.99 <wbr>&amp;&amp; @.category == &#39;fiction&#39;]</code> | 1,465 ns | 4,115 ns | **1,062 ns** | 22,170 ns | NA |
 | `$.store.book[?(!@.isbn)]` | 408 ns | 991 ns | **307 ns** | 3,091 ns | NA |
-| `$.store.book[?(@.author && @.title)]` | 611 ns | 1,574 ns | **390 ns** | 5,703 ns | 1,297 ns |
-| `$.store.book[?(@.category == 'fiction')]` | 656 ns | 1,156 ns | **611 ns** | 5,995 ns | 1,102 ns |
-| `$.store.book[?(@.price < 10 \|\| @.category == 'fiction')]` | 913 ns | 2,269 ns | **850 ns** | 10,679 ns | 1,727 ns |
-| `$.store.book[?(@.price < 10)].title` | 758 ns | 1,405 ns | **659 ns** | 6,591 ns | 1,311 ns |
-| `$.store.book[?(@.price == 8.99)]` | 628 ns | 1,301 ns | **600 ns** | 5,707 ns | 1,106 ns |
-| `$.store.book[?(@.price > 10 && @.price < 20)]` | 837 ns | 2,144 ns | **775 ns** | 9,652 ns | 1,644 ns |
-| `$.store.book[?(length(@.title) > 10)]` | **726 ns** | 3,189 ns | 817 ns | 8,963 ns | NA |
+| <code>$.store.book<wbr>[?(@.author <wbr>&amp;&amp; @.title)]</code> | 611 ns | 1,574 ns | **390 ns** | 5,703 ns | 1,297 ns |
+| <code>$.store.book<wbr>[?(@.category == &#39;fiction&#39;)]</code> | 656 ns | 1,156 ns | **611 ns** | 5,995 ns | 1,102 ns |
+| <code>$.store.book<wbr>[?(@.price &lt; 10 <wbr>\|\| @.category == &#39;fiction&#39;)]</code> | 913 ns | 2,269 ns | **850 ns** | 10,679 ns | 1,727 ns |
+| <code>$.store.book<wbr>[?(@.price &lt; 10)].title</code> | 758 ns | 1,405 ns | **659 ns** | 6,591 ns | 1,311 ns |
+| <code>$.store.book<wbr>[?(@.price == 8.99)]</code> | 628 ns | 1,301 ns | **600 ns** | 5,707 ns | 1,106 ns |
+| <code>$.store.book<wbr>[?(@.price &gt; 10 <wbr>&amp;&amp; @.price &lt; 20)]</code> | 837 ns | 2,144 ns | **775 ns** | 9,652 ns | 1,644 ns |
+| <code>$.store.book<wbr>[?(length(@.title) &gt; 10)]</code> | **726 ns** | 3,189 ns | 817 ns | 8,963 ns | NA |
 
 On `$..*`, Newtonsoft also returns the root of the document.
 
@@ -87,7 +87,7 @@ Hyperbee.Json allocates the least memory on every query.
 | `$.store.book[*]` | 112 B | 592 B | **88 B** | 3,240 B | 632 B |
 | `$.store.book[*].author` | 112 B | 720 B | **88 B** | 5,704 B | 784 B |
 | `$.store.book[0,1]` | 112 B | 560 B | **88 B** | 2,656 B | 736 B |
-| `$.store.book['category','author']` | 112 B | 408 B | **88 B** | 2,032 B | 1,000 B |
+| <code>$.store.book<wbr>[&#39;category&#39;,&#39;author&#39;]</code> | 112 B | 408 B | **88 B** | 2,032 B | 1,000 B |
 | `$.store.book[-1:]` | 112 B | 528 B | **88 B** | 2,312 B | 656 B |
 | `$.store.book[:2]` | 112 B | 560 B | **88 B** | 2,624 B | 648 B |
 | `$.store.book[0:3:2]` | 112 B | 560 B | **88 B** | 2,624 B | 696 B |
@@ -108,15 +108,15 @@ Hyperbee.Json allocates the least memory on every query.
 |---|---:|---:|---:|---:|---:|
 | `$..[?(@.price < 10)]` | 112 B | 9,272 B | **88 B** | 42,152 B | 12,272 B |
 | `$..book[?@.isbn]` | 112 B | 3,880 B | **88 B** | 23,048 B | NA |
-| `$..book[?@.price == 8.99 && @.category == 'fiction']` | 112 B | 4,072 B | **88 B** | 32,208 B | NA |
+| <code>$..book<wbr>[?@.price == 8.99 <wbr>&amp;&amp; @.category == &#39;fiction&#39;]</code> | 112 B | 4,072 B | **88 B** | 32,208 B | NA |
 | `$.store.book[?(!@.isbn)]` | 112 B | 1,408 B | **88 B** | 5,520 B | NA |
-| `$.store.book[?(@.author && @.title)]` | 112 B | 1,880 B | **88 B** | 10,240 B | 2,360 B |
-| `$.store.book[?(@.category == 'fiction')]` | 112 B | 1,472 B | **88 B** | 9,288 B | 1,912 B |
-| `$.store.book[?(@.price < 10 \|\| @.category == 'fiction')]` | 112 B | 1,600 B | **88 B** | 15,744 B | 2,872 B |
-| `$.store.book[?(@.price < 10)].title` | 112 B | 1,376 B | **88 B** | 10,096 B | 2,064 B |
-| `$.store.book[?(@.price == 8.99)]` | 112 B | 1,312 B | **88 B** | 8,344 B | 1,920 B |
-| `$.store.book[?(@.price > 10 && @.price < 20)]` | 112 B | 1,440 B | **88 B** | 14,616 B | 2,880 B |
-| `$.store.book[?(length(@.title) > 10)]` | **344 B** | 4,376 B | 448 B | 11,848 B | NA |
+| <code>$.store.book<wbr>[?(@.author <wbr>&amp;&amp; @.title)]</code> | 112 B | 1,880 B | **88 B** | 10,240 B | 2,360 B |
+| <code>$.store.book<wbr>[?(@.category == &#39;fiction&#39;)]</code> | 112 B | 1,472 B | **88 B** | 9,288 B | 1,912 B |
+| <code>$.store.book<wbr>[?(@.price &lt; 10 <wbr>\|\| @.category == &#39;fiction&#39;)]</code> | 112 B | 1,600 B | **88 B** | 15,744 B | 2,872 B |
+| <code>$.store.book<wbr>[?(@.price &lt; 10)].title</code> | 112 B | 1,376 B | **88 B** | 10,096 B | 2,064 B |
+| <code>$.store.book<wbr>[?(@.price == 8.99)]</code> | 112 B | 1,312 B | **88 B** | 8,344 B | 1,920 B |
+| <code>$.store.book<wbr>[?(@.price &gt; 10 <wbr>&amp;&amp; @.price &lt; 20)]</code> | 112 B | 1,440 B | **88 B** | 14,616 B | 2,880 B |
+| <code>$.store.book<wbr>[?(length(@.title) &gt; 10)]</code> | **344 B** | 4,376 B | 448 B | 11,848 B | NA |
 
 ## How it was measured
 

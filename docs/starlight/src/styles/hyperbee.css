@@ -98,6 +98,21 @@
   padding-inline-start: 0.5rem;
 }
 
+/* A long query breaks only at a <wbr>, which adds nothing when it is copied. Indent the second line. */
+.sl-markdown-content td code:has(wbr) {
+  display: inline-block;
+  padding-inline-start: calc(0.375rem + 2ch);
+  text-indent: -2ch;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.sl-markdown-content table:has(wbr) :is(th, td):not(:last-child) {
+  padding-inline-end: 0.75rem;
+}
+.sl-markdown-content table:has(wbr) :is(th, td):first-child {
+  padding-inline-end: 0.25rem;
+}
+
 /* One bullet shape and one rhythm at every level, however the Markdown is spaced. */
 .sl-markdown-content ul {
   list-style-type: disc;

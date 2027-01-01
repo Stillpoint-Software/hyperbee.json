@@ -163,9 +163,16 @@ Console.WriteLine( JsonSerializer.Serialize( source.Diff( target ) ) );
 // Output: [{"op":"add","path":"/last","value":"Doe"}]
 ```
 
-_Draft: the speed and memory table goes here when the JSON Diff benchmarks are final._
+Patches stay small. When one record is inserted at the front of 300, Hyperbee.Json creates 1 operation, and the other two libraries create 1,141.
 
-[Compare documents](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/diff.html) · [Apply a diff](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/diff.html#apply-a-diff)
+| Compared with | Average speed     | Average memory |
+|---------------|-------------------|----------------|
+| JsonCons      | 13 times as fast  | 117 times less |
+| JsonPatch.Net | 1.3 times as fast | 30 times less  |
+
+That insert raises the memory averages. Without it, Hyperbee.Json allocates 56 times less than JsonCons, and 15 times less than JsonPatch.Net.
+
+[Benchmarks](https://stillpoint-software.github.io/hyperbee.json/benchmarks/jsondiff.html) · [Compare documents](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/diff.html) · [Apply a diff](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/diff.html#apply-a-diff)
 
 ## JSON Canonicalization
 

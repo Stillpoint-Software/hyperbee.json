@@ -57,6 +57,19 @@ Creating a patch is 2.5 times as fast on a small document, and 26 times as fast 
 
 See the [JSON Merge Patch benchmarks](benchmarks/jsonmergepatch.html) for each document, and for `JsonNode`.
 
+## JSON Diff
+
+Patches stay small. When one record is inserted at the front of 300, Hyperbee.Json creates 1 operation, and the other two libraries create 1,141.
+
+| Hyperbee.Json on | Against       | Average speed     | Average memory |
+|------------------|---------------|-------------------|----------------|
+| `JsonElement`    | JsonCons      | 13 times as fast  | 117 times less |
+| `JsonNode`       | JsonPatch.Net | 1.3 times as fast | 30 times less  |
+
+That insert raises the memory averages. Without it, Hyperbee.Json allocates 56 times less than JsonCons, and 15 times less than JsonPatch.Net. Against JsonPatch.Net, the speed runs from 4.2 times as fast for that insert to 1.8 times slower for 300 random numbers.
+
+See the [JSON Diff benchmarks](benchmarks/jsondiff.html) for each kind of edit.
+
 ## JSON Canonicalization
 
 | Hyperbee.Json on | Against   | Average speed     | Average memory |

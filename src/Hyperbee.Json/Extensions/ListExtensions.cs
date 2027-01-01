@@ -1,5 +1,6 @@
 ﻿namespace Hyperbee.Json.Extensions;
 
+/// <summary>Extensions for lists.</summary>
 public static class ListExtensions
 {
     internal static IEnumerable<T> EnumerateReverse<T>( this IList<T> list )

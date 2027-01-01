@@ -5,11 +5,17 @@ using Hyperbee.Json.Path.Filters.Values;
 
 namespace Hyperbee.Json.Descriptors.Node.Functions;
 
+/// <summary>The JSONPath function <c>match()</c> for <see cref="System.Text.Json.Nodes.JsonNode"/>.</summary>
 public class MatchNodeFunction() : ExtensionFunction( MatchMethod, CompareConstraint.MustNotCompare, BuiltInFunction.Match )
 {
+    /// <summary>The name that filters use.</summary>
     public const string Name = "match";
     private static readonly MethodInfo MatchMethod = GetMethod<MatchNodeFunction>( nameof( Match ) );
 
+    /// <summary>Tests whether a whole string matches a pattern.</summary>
+    /// <param name="argValue">The string.</param>
+    /// <param name="argPattern">The I-Regexp pattern.</param>
+    /// <returns>True when the whole string matches.</returns>
     public static ScalarValue<bool> Match( IValueType argValue, IValueType argPattern )
     {
         if ( !argValue.TryGetValue<string>( out var value ) || value == null )

@@ -3,12 +3,17 @@ using Hyperbee.Json.Descriptors.Node.Functions;
 
 namespace Hyperbee.Json.Descriptors.Node;
 
+/// <summary>Describes how the library reads a <see cref="System.Text.Json.Nodes.JsonNode"/>.</summary>
 public class NodeTypeDescriptor : ITypeDescriptor<JsonNode>
 {
+    /// <inheritdoc/>
     public IValueAccessor<JsonNode> ValueAccessor { get; } = new NodeValueAccessor();
+    /// <inheritdoc/>
     public INodeActions<JsonNode> NodeActions { get; } = new NodeActions();
+    /// <inheritdoc/>
     public FunctionRegistry Functions { get; } = new();
 
+    /// <summary>Creates the descriptor, with the functions of RFC 9535.</summary>
     public NodeTypeDescriptor()
     {
         Functions.Register( CountNodeFunction.Name, () => new CountNodeFunction() );

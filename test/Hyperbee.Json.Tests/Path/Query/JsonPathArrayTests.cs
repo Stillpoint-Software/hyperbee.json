@@ -1074,10 +1074,10 @@ public class JsonPathArrayTests : JsonTestBase
     }
 
     [TestMethod]
-    [DataRow( "$[*].a", "$[0].a|$[1].a" )]
-    [DataRow( "$[?@.a > 1].a", "$[1].a" )]
-    [DataRow( "$[*].b[*].c", "$[0].b[0].c|$[1].b[0].c|$[1].b[1].c" )]
-    [DataRow( "$[*].b[?@.c > 3].c", "$[1].b[0].c|$[1].b[1].c" )]
+    [DataRow( "$[*].a", "$[0]['a']|$[1]['a']" )]
+    [DataRow( "$[?@.a > 1].a", "$[1]['a']" )]
+    [DataRow( "$[*].b[*].c", "$[0]['b'][0]['c']|$[1]['b'][0]['c']|$[1]['b'][1]['c']" )]
+    [DataRow( "$[*].b[?@.c > 3].c", "$[1]['b'][0]['c']|$[1]['b'][1]['c']" )]
     public void SelectPath_ShouldGiveThePathOfEachMatch( string query, string expected )
     {
         using var document = JsonDocument.Parse( """[{"a":1,"b":[{"c":3}]},{"a":2,"b":[{"c":4},{"c":5}]}]""" );

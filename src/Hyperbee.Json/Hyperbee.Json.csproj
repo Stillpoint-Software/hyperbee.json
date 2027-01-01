@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup>
 <IsPackable>true</IsPackable>
+  <GenerateDocumentationFile>true</GenerateDocumentationFile>
 <Authors>Stillpoint Software, Inc.</Authors>
   <PackageId>Hyperbee.Json</PackageId>
   <PackageReadmeFile>README.md</PackageReadmeFile>

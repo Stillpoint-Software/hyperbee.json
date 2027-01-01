@@ -8,7 +8,7 @@ nav_order: 2
 
 # Dynamic Objects
 
-Basic support is provided for reading and writing JSON through `dynamic` objects. It is intended as a simple helper for basic use cases only.
+Read and write JSON through `dynamic` objects, with the names of the document as properties.
 
 ## Convert to Dynamic
 
@@ -52,8 +52,29 @@ Console.WriteLine( json );
 // Output: {"store":{"bicycle":{"color":"red"}}}
 ```
 
-### Enum handling
+The converter writes any value that `System.Text.Json` can write: objects, arrays, numbers, dates and your own types.
 
-When deserializing, the converter will treat enumerations as strings. You can override this behavior by setting 
-the `TryReadValueHandler` on the converter. This handler will allow you to intercept and convert string and
-numeric values during the deserialization process.
+```csharp
+using System.Dynamic;
+using System.Text.Json;
+using Hyperbee.Json.Dynamic;
+
+var options = new JsonSerializerOptions { Converters = { new DynamicJsonConverter() } };
+
+dynamic order = new ExpandoObject();
+order.id = 7;
+order.total = 19.95m;
+order.lines = new object[] { "pen", 2, true };
+
+string json = JsonSerializer.Serialize<dynamic>( order, options );
+
+Console.WriteLine( json );
+// Output: {"id":7,"total":19.95,"lines":["pen",2,true]}
+```
+
+Threads can share one converter, so you can keep a single `JsonSerializerOptions` for the whole application.
+
+### Converting values as they are read
+
+The converter reads an enumeration as a string. Set `TryReadValueHandler` to convert strings and numbers yourself. The handler 
+gets the [normalized path](elements.html#find-the-path-of-an-element) of each value, so it can convert only the values that you name.

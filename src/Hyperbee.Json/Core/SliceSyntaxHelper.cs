@@ -2,9 +2,15 @@
 
 namespace Hyperbee.Json.Core;
 
+/// <summary>Reads the array slices of JSONPath.</summary>
 public static class SliceSyntaxHelper
 {
     // parse slice expression and return normalized bounds
+    /// <summary>Reads a slice, such as <c>1:5:2</c>, and limits it to the length of an array.</summary>
+    /// <param name="sliceExpr">The slice.</param>
+    /// <param name="length">The length of the array.</param>
+    /// <param name="reverse">True for bounds that visit the same items in the opposite order.</param>
+    /// <returns>The bounds and the step. The step is zero when the slice selects nothing because its step is zero.</returns>
     public static (int Lower, int Upper, int Step) ParseExpression( ReadOnlySpan<char> sliceExpr, int length, bool reverse = false )
     {
         // parse the slice expression and return normalized bounds

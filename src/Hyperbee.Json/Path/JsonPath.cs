@@ -76,9 +76,10 @@ public static class JsonPath<TNode>
 
     public static IEnumerable<TNode> Select( in TNode value, string query, NodeProcessorDelegate<TNode> processor = null )
     {
-        var compiledQuery = Queries.GetOrAdd( query );
-        return EnumerateMatches( value, value, compiledQuery, processor );
+        return EnumerateMatches( value, value, GetQuery( query ), processor );
     }
+
+    internal static JsonQuery GetQuery( string query ) => Queries.GetOrAdd( query );
 
     private static JsonQuery Compile( string query )
     {
@@ -102,7 +103,7 @@ public static class JsonPath<TNode>
 
         var segmentNext = compiledQuery.Segments.Next; // The first segment is always the root; skip it
 
-        if ( compiledQuery.Normalized ) // we can fast path this
+        if ( compiledQuery.Normalized && processor == null ) // we can fast path this
         {
             if ( Descriptor.NodeActions.TryGetFromPointer( in value, segmentNext, out var result ) )
                 return [result];

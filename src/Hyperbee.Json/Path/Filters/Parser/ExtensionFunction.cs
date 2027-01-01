@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using Hyperbee.Json.Path.Filters.Values;
 
 namespace Hyperbee.Json.Path.Filters.Parser;
@@ -41,6 +42,10 @@ public abstract class ExtensionFunction
     internal IValueType Invoke( object[] arguments ) =>
         (IValueType) _methodInfo.Invoke( null, BindingFlags.DoNotWrapExceptions, null, arguments, null );
 
+#if NETSTANDARD
     protected static MethodInfo GetMethod<T>( string methodName ) =>
+#else
+    protected static MethodInfo GetMethod<[DynamicallyAccessedMembers( DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.NonPublicMethods )] T>( string methodName ) =>
+#endif
         typeof( T ).GetMethod( methodName, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static );
 }

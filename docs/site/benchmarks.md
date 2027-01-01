@@ -57,6 +57,19 @@ Creating a patch is 2.5 times as fast on a small document, and 26 times as fast 
 
 See the [JSON Merge Patch benchmarks](benchmarks/jsonmergepatch.html) for each document, and for `JsonNode`.
 
+## JSON Canonicalization
+
+| Hyperbee.Json on | Against   | Average speed     | Average memory |
+|------------------|-----------|-------------------|----------------|
+| `JsonElement`    | Jcs.Net   | 5.6 times as fast | 43 times less  |
+|                  | MackySoft | 2.9 times as fast | 24 times less  |
+| `JsonNode`       | Jcs.Net   | 7.0 times as fast | 46 times less  |
+|                  | MackySoft | 4.1 times as fast | 27 times less  |
+| JSON text        | Jcs.Net   | 5.7 times as fast | 43 times less  |
+|                  | MackySoft | 4.3 times as fast | 26 times less  |
+
+See the [JSON Canonicalization benchmarks](benchmarks/jsoncanonicalization.html) for each document.
+
 ## Helpers
 
 See the [helpers benchmarks](benchmarks/helpers.html) for matches with their paths, comparison, changes by query, and dynamic objects.

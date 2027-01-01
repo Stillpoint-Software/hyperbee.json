@@ -181,7 +181,16 @@ Console.WriteLine( JsonCanonicalizer.CanonicalizeToString( document.RootElement 
 // Output: {"a":"x","b":2.5}
 ```
 
-_Draft: the speed and memory table, the compliance result, and the documentation links go here when they are final._
+| Compared with | Average speed            | Average memory      |
+|---------------|--------------------------|---------------------|
+| Jcs.Net       | 5.6 to 7.0 times as fast | 43 to 46 times less |
+| MackySoft     | 2.9 to 4.3 times as fast | 24 to 27 times less |
+
+Ranges cover `JsonElement`, `JsonNode`, and JSON text. Writing a `JsonElement` to a buffer you reuse allocates nothing on .NET 10 and 11.
+
+**Compliance:** gives the expected result for all 100 million numbers and every document in the test data of the RFC's author.
+
+[Benchmarks](https://stillpoint-software.github.io/hyperbee.json/benchmarks/jsoncanonicalization.html) · [Introduction](https://stillpoint-software.github.io/hyperbee.json/jsoncanonicalization.html)
 
 ## Helpers
 

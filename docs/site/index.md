@@ -128,6 +128,8 @@ Hyperbee.Json's implementation is optimized for performance and low memory usage
 JSON Canonicalization writes equal documents as the same bytes, as defined in [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785.html),
 so that you can hash or sign them.
 
+[Introduction](jsoncanonicalization.html)
+
 </div>
 
 </div>

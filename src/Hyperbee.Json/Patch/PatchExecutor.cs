@@ -114,9 +114,10 @@ internal static class PatchExecutor
     /// <summary>
     /// Applies the operations in order. When one fails, <paramref name="root"/> and its contents are as they were.
     /// </summary>
-    public static bool TryExecute( ref JsonNode root, List<PatchOperation> source, PreparedOperation[] operations, RootMode mode, out JsonPatchError error, out Exception exception )
+    public static bool TryExecute( ref JsonNode root, List<PatchOperation> source, PreparedOperation[] operations, RootMode mode, long maxCopySize, out JsonPatchError error, out Exception exception )
     {
         var original = root;
+        var budget = new CopyBudget( maxCopySize );
         var log = new UndoLog();
         var completed = false;
         var index = 0;
@@ -136,7 +137,7 @@ internal static class PatchExecutor
                              (index < operations.Length - 1 ||
                               (mode == RootMode.InPlace && (operation.Path.IsRoot || !ReferenceEquals( root, original ))));
 
-                var kind = Execute( ref root, operation, record, ref log, out var atFrom );
+                var kind = Execute( ref root, operation, record, ref log, ref budget, out var atFrom );
 
                 if ( kind == JsonPatchErrorKind.None )
                     continue;
@@ -183,7 +184,7 @@ internal static class PatchExecutor
         return new JsonPatchError( kind, index, operation, atFrom ? operation.From : operation.Path );
     }
 
-    private static JsonPatchErrorKind Execute( ref JsonNode root, in PreparedOperation operation, bool record, ref UndoLog log, out bool atFrom )
+    private static JsonPatchErrorKind Execute( ref JsonNode root, in PreparedOperation operation, bool record, ref UndoLog log, ref CopyBudget budget, out bool atFrom )
     {
         JsonPatchErrorKind kind;
         UndoEntry undo;
@@ -206,6 +207,9 @@ internal static class PatchExecutor
 
             case PatchOperationType.Copy:
                 kind = Find( root, operation.From.Segments, out var source );
+
+                if ( kind == JsonPatchErrorKind.None )
+                    kind = budget.Spend( source );
 
                 if ( kind != JsonPatchErrorKind.None )
                 {

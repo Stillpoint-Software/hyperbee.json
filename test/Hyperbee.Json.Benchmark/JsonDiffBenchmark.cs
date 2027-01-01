@@ -2,6 +2,8 @@
 using System.Text.Json.Nodes;
 using BenchmarkDotNet.Attributes;
 using Hyperbee.Json.Patch;
+using JsonConsUtilities = JsonCons.Utilities;
+using JsonEverything = Json.Patch;
 
 namespace Hyperbee.Json.Benchmark;
 
@@ -31,14 +33,18 @@ public class JsonDiffBenchmark
     }
 
     [Benchmark]
-    public void JsonDiff_JsonElement()
+    public object Hyperbee_JsonElement() => JsonDiff<JsonElement>.Diff( _elementSource, _elementTarget );
+
+    [Benchmark]
+    public object Hyperbee_JsonNode() => JsonDiff<JsonNode>.Diff( _nodeSource, _nodeTarget );
+
+    [Benchmark]
+    public object JsonCons_JsonElement()
     {
-        _ = JsonDiff<JsonElement>.Diff( _elementSource, _elementTarget ).ToArray();
+        using var patch = JsonConsUtilities.JsonPatch.FromDiff( _elementSource, _elementTarget );
+        return patch.RootElement.ValueKind;
     }
 
     [Benchmark]
-    public void JsonDiff_JsonNode()
-    {
-        _ = JsonDiff<JsonNode>.Diff( _nodeSource, _nodeTarget ).ToArray();
-    }
+    public object JsonEverything_JsonNode() => JsonEverything.PatchExtensions.CreatePatch( _nodeSource, _nodeTarget );
 }

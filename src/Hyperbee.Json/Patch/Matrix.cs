@@ -1,9 +1,15 @@
 ﻿// ReSharper disable FieldCanBeMadeReadOnly.Local
 
 using System.Buffers;
+using System.ComponentModel;
 
 namespace Hyperbee.Json.Patch;
 
+/// <summary>
+/// A table of numbers on the stack, or on a pooled array when it is large.
+/// </summary>
+[Obsolete( "JsonDiff no longer uses this type." )]
+[EditorBrowsable( EditorBrowsableState.Never )]
 public ref struct Matrix
 {
     // dispose will reset values, so don't use readonly
@@ -12,6 +18,10 @@ public ref struct Matrix
     private int _rows;
     private int _cols;
 
+    /// <summary>Creates a table on a buffer of bytes, for at most 64 values that are each at most 255.</summary>
+    /// <param name="arrayBuffer">The buffer, with one byte for each value.</param>
+    /// <param name="rows">The number of rows.</param>
+    /// <param name="columns">The number of columns.</param>
     public Matrix( Span<byte> arrayBuffer, int rows, int columns )
     {
         var totalElements = rows * columns;
@@ -29,6 +39,9 @@ public ref struct Matrix
         _cols = columns;
     }
 
+    /// <summary>Creates a table on a pooled array, which <see cref="Dispose"/> returns.</summary>
+    /// <param name="rows">The number of rows.</param>
+    /// <param name="columns">The number of columns.</param>
     public Matrix( int rows, int columns )
     {
         _rows = rows;
@@ -38,6 +51,9 @@ public ref struct Matrix
         _pooledArray = ArrayPool<int>.Shared.Rent( rows * columns );
     }
 
+    /// <summary>Gets or sets one value.</summary>
+    /// <param name="row">The row, from zero.</param>
+    /// <param name="column">The column, from zero.</param>
     public int this[int row, int column]
     {
         readonly get
@@ -73,6 +89,7 @@ public ref struct Matrix
             throw new ArgumentOutOfRangeException( nameof( column ), $"Index {nameof( column )} is out of bounds." );
     }
 
+    /// <summary>Returns the pooled array. Don't use the table afterwards.</summary>
     public void Dispose()
     {
         var pooledArray = _pooledArray;

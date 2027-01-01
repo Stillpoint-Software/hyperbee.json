@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Hyperbee.Json.Descriptors;
 using Hyperbee.Json.Descriptors.Node;
+using Hyperbee.Json.Patch;
 using Hyperbee.Json.Path;
 using Hyperbee.Json.Path.Filters;
 using Hyperbee.Json.Path.Filters.Parser;
@@ -55,6 +56,19 @@ public class JsonPathCustomTypeTests
         var results = new JsonArray( JsonPath<CustomNode>.Select( root, query ).Select( x => x.Value?.DeepClone() ).ToArray() );
 
         Assert.AreEqual( expected, results.ToJsonString() );
+    }
+
+    [TestMethod]
+    public void Diff_ShouldReadCustomNodes()
+    {
+        const string source = """{"id":1,"items":[{"n":1,"v":true},{"n":2,"v":"a/b"},[1,2.5]],"old":null}""";
+        const string target = """{"id":1,"items":[{"n":0,"v":"new"},{"n":1,"v":true},{"n":2,"v":"c"},[1,2.5]],"a/b":{}}""";
+
+        var expected = JsonDiff<JsonNode>.Diff( JsonNode.Parse( source ), JsonNode.Parse( target ) ).ToArray();
+        var actual = JsonDiff<CustomNode>.Diff( new CustomNode( JsonNode.Parse( source ) ), new CustomNode( JsonNode.Parse( target ) ) ).ToArray();
+
+        Assert.HasCount( 4, expected );
+        CollectionAssert.AreEqual( expected.Select( x => (x.Operation, x.Path) ).ToArray(), actual.Select( x => (x.Operation, x.Path) ).ToArray() );
     }
 
     [TestMethod]

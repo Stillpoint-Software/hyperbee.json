@@ -1,7 +1,11 @@
 # Hyperbee.Json
 
-`Hyperbee.Json` adds JSON Path ([RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html)), JSON Pointer ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html)),
-JSON Patch ([RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html)), and JSON Diff to `System.Text.Json`. It works directly on both `JsonElement` and `JsonNode`.
+`Hyperbee.Json` adds highly optimized implementations of `JsonPath`, `JsonPointer`, `JsonPatch`, and `JsonDiff` to `System.Text.Json`. It works directly on both `JsonElement` and `JsonNode`. 
+
+- JSON Path ([RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html))
+- JSON Pointer ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html))
+- JSON Patch ([RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html))
+- JSON Diff 
 
 ```
 dotnet add package Hyperbee.Json

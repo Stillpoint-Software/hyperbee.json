@@ -62,7 +62,7 @@ These also use the book store document.
 
 - **Setup:** .NET 10 on a computer with an Intel Core i9-9980HK processor at 2.40 GHz, which was also doing other work. The methods took turns in one process, so the load affected all of them. Each number is the median of five runs. Times on your computer will differ.
 - **Work included:** the documents are already parsed, and the text of every path is read. JsonCons and JsonPath.Net reuse a parsed query. Hyperbee.Json and Newtonsoft.Json get the query text on each call.
-- **Documents:** the [book store](method.html#the-document), and an array of 20,000 objects with an `id` and a `price`.
+- **Documents:** the [book store](jsonpath.html#the-document), and an array of 20,000 objects with an `id` and a `price`.
 - **Versions:** JsonCons.JsonPath 1.1.0, JsonPath.Net 3.2.1, and Newtonsoft.Json 13.0.4.
 
 To run the BenchmarkDotNet version of these yourself, clone the [repository](https://github.com/Stillpoint-Software/hyperbee.json) and run this in `test/Hyperbee.Json.Benchmark`:

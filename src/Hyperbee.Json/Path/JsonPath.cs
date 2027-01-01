@@ -33,7 +33,6 @@
 #endregion
 
 using System.Collections;
-using System.Collections.Concurrent;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -73,11 +72,11 @@ public delegate void NodeProcessorDelegate<TNode>( in TNode parent, in TNode val
 public static class JsonPath<TNode>
 {
     private static readonly ITypeDescriptor<TNode> Descriptor = JsonTypeDescriptorRegistry.GetDescriptor<TNode>();
-    private static readonly ConcurrentDictionary<string, JsonQuery> Queries = new(); // the filters are bound to the node type
+    private static readonly BoundedCache<JsonQuery> Queries = new( Compile ); // the filters are bound to the node type
 
     public static IEnumerable<TNode> Select( in TNode value, string query, NodeProcessorDelegate<TNode> processor = null )
     {
-        var compiledQuery = Queries.GetOrAdd( query, static key => Compile( key ) );
+        var compiledQuery = Queries.GetOrAdd( query );
         return EnumerateMatches( value, value, compiledQuery, processor );
     }
 

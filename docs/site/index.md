@@ -84,7 +84,7 @@ It follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), and passes t
 JSON Pointer is a syntax for identifying a specific value within a JSON document. It is simple and easy to use, making it an excellent 
 choice for pinpointing exact values. Hyperbee.Json's `JsonPointer` implementation adheres to [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html).
 
-[Introduction](jsonpointer.html) · [Pointer Syntax](jsonpointer/syntax.html) · [JSONPath Pointers](jsonpointer/jsonpath-pointer.html) · [Converting Paths](jsonpointer/converting.html)
+[Introduction](jsonpointer.html) · [Pointer Syntax](jsonpointer/syntax.html) · [Reusing Pointers](jsonpointer/reusing.html) · [JSONPath Pointers](jsonpointer/jsonpath-pointer.html) · [Converting Paths](jsonpointer/converting.html)
 
 </div>
 

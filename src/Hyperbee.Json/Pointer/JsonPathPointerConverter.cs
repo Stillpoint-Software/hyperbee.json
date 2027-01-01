@@ -1,269 +1,163 @@
 ﻿using System.Text;
-using Hyperbee.Json.Core;
+using Hyperbee.Json.Internal;
+using Hyperbee.Json.Path;
+using Hyperbee.Json.Query;
 
 namespace Hyperbee.Json.Pointer;
 
+/// <summary>
+/// Options for <see cref="JsonPathPointerConverter"/>.
+/// </summary>
 [Flags]
 public enum JsonPointerConvertOptions
 {
+    /// <summary>
+    /// A plain pointer, or a path that uses dots where it can.
+    /// </summary>
     Default = 0x00,
+
+    /// <summary>
+    /// Returns the pointer as a URI fragment, such as <c>#/store/book/0</c>.
+    /// </summary>
     Fragment = 0x01,
+
+    /// <summary>
+    /// Returns the path as an RFC 9535 normalized path, such as <c>$['store']['book'][0]</c>.
+    /// </summary>
+    Normalized = 0x02,
 }
 
+/// <summary>
+/// Converts between JSON Pointer (RFC 6901) and JSONPath (RFC 9535).
+/// </summary>
 public static class JsonPathPointerConverter
 {
+    /// <summary>
+    /// Converts a path that identifies one location to a pointer.
+    /// </summary>
+    /// <param name="jsonPath">The path, such as <c>$.store.book[0]</c>.</param>
+    /// <param name="options">Use <see cref="JsonPointerConvertOptions.Fragment"/> for a URI fragment.</param>
+    /// <returns>The pointer. The root <c>$</c> gives an empty pointer, or <c>#</c> as a fragment.</returns>
+    /// <exception cref="NotSupportedException">
+    /// The path is not valid, can match several values, or has a negative index. A pointer cannot express the last two.
+    /// </exception>
     public static string ConvertJsonPathToJsonPointer( ReadOnlySpan<char> jsonPath, JsonPointerConvertOptions options = JsonPointerConvertOptions.Default )
     {
-        var fragment = options.HasFlag( JsonPointerConvertOptions.Fragment );
+        var builder = new StringBuilder( jsonPath.Length + 8 );
 
-        if ( jsonPath.IsEmpty || jsonPath.SequenceEqual( "$".AsSpan() ) )
-        {
-            return fragment ? "#/" : "/";
-        }
+        if ( !jsonPath.IsEmpty )
+            AppendPointer( builder, jsonPath );
 
-        var jsonPointer = new StringBuilder( fragment ? "#/" : "/" );
-        var i = 0;
+        var pointer = builder.ToString();
 
-        while ( i < jsonPath.Length )
-        {
-            switch ( jsonPath[i] )
-            {
-                case '$':
-                    i++;
-                    break;
-                case '[':
-                    i++;
-                    var quote = jsonPath[i];
-                    switch ( quote )
-                    {
-                        case '\'':
-                        case '"':
-                            {
-                                i++;
-                                var start = i;
-                                while ( i < jsonPath.Length && (jsonPath[i] != quote || i > start && jsonPath[i - 1] == '\\') )
-                                {
-                                    i++;
-                                }
-
-                                JsonPointerAppendEscaped( jsonPointer, jsonPath[start..i], true );
-                                i += 2; // Skip the closing ']'
-                                break;
-                            }
-                        default:
-                            {
-                                var start = i;
-                                while ( i < jsonPath.Length && jsonPath[i] != ']' )
-                                {
-                                    i++;
-                                }
-
-                                jsonPointer.Append( jsonPath[start..i] ).Append( '/' );
-                                i++;
-                                break;
-                            }
-                    }
-
-                    break;
-                case '.':
-                    i++;
-                    var startDot = i;
-                    while ( i < jsonPath.Length && jsonPath[i] != '.' && jsonPath[i] != '[' )
-                    {
-                        i++;
-                    }
-
-                    JsonPointerAppendEscaped( jsonPointer, jsonPath[startDot..i], false );
-                    break;
-                default:
-                    throw new InvalidOperationException( $"Unexpected character '{jsonPath[i]}' in JSONPath." );
-            }
-        }
-
-        if ( jsonPointer.Length > 1 )
-        {
-            // Remove trailing slash
-            jsonPointer.Length--;
-        }
-
-        return jsonPointer.ToString();
+        return (options & JsonPointerConvertOptions.Fragment) != 0
+            ? PointerText.EncodeFragment( pointer.AsSpan() )
+            : pointer;
     }
 
-    private static void JsonPointerAppendEscaped( StringBuilder jsonPointer, ReadOnlySpan<char> itemSpan, bool isQuoted )
+    private static void AppendPointer( StringBuilder builder, ReadOnlySpan<char> jsonPath )
     {
-        var replacementCount = 0;
+        var query = Rfc9535QueryParser.Parse( jsonPath );
 
-        foreach ( var c in itemSpan )
+        if ( jsonPath[0] != '$' || !query.Normalized )
+            throw new NotSupportedException( $"The path '{jsonPath.ToString()}' can match more than one location, so it has no JSON Pointer." );
+
+        for ( var segment = query.Segments.Next; !segment.IsFinal; segment = segment.Next )
         {
-            if ( isQuoted && c == '/' || c == '~' || c == '/' )
-            {
-                replacementCount++;
-            }
+            var (value, kind) = segment.Selectors[0];
+
+            if ( kind == SelectorKind.Index && value[0] == '-' )
+                throw new NotSupportedException( $"The path '{jsonPath.ToString()}' has a negative index, which JSON Pointer does not support." );
+
+            PointerText.AppendEscaped( builder, value.AsSpan() );
         }
-
-        if ( replacementCount == 0 )
-        {
-            jsonPointer.Append( itemSpan ).Append( '/' );
-            return;
-        }
-
-        var length = itemSpan.Length + replacementCount;
-        var buffer = length <= 256 ? stackalloc char[length] : new char[length];
-
-        var bufferIndex = 0;
-        for ( var i = 0; i < itemSpan.Length; i++ )
-        {
-            if ( itemSpan[i] == '\\' && isQuoted )
-            {
-                // Skip the escape character and append the next character directly
-                buffer[bufferIndex++] = itemSpan[++i];
-            }
-            else
-            {
-                switch ( itemSpan[i] )
-                {
-                    case '~':
-                        buffer[bufferIndex++] = '~';
-                        buffer[bufferIndex++] = '0';
-                        break;
-                    case '/':
-                        buffer[bufferIndex++] = '~';
-                        buffer[bufferIndex++] = '1';
-                        break;
-                    default:
-                        buffer[bufferIndex++] = itemSpan[i];
-                        break;
-                }
-            }
-        }
-
-        jsonPointer.Append( buffer[..bufferIndex] ).Append( '/' );
     }
 
+    /// <summary>
+    /// Converts a pointer to a path.
+    /// </summary>
+    /// <param name="jsonPointer">The pointer, or its URI fragment form.</param>
+    /// <param name="options">Use <see cref="JsonPointerConvertOptions.Normalized"/> for a normalized path.</param>
+    /// <returns>The path. An empty pointer gives <c>$</c>.</returns>
+    /// <remarks>
+    /// A pointer does not say if <c>/0</c> is an array index or a property name, and a path must. A segment that
+    /// can be an array index becomes one.
+    /// </remarks>
+    /// <exception cref="FormatException">The text is not a valid pointer.</exception>
     public static string ConvertJsonPointerToJsonPath( ReadOnlySpan<char> jsonPointer, JsonPointerConvertOptions options = JsonPointerConvertOptions.Default )
     {
-        if ( jsonPointer.IsEmpty || jsonPointer is "/" or "#/" )
+        var normalized = (options & JsonPointerConvertOptions.Normalized) != 0;
+        var builder = new StringBuilder( "$", jsonPointer.Length + 16 );
+
+        foreach ( var segment in JsonPointer.Parse( jsonPointer ).Segments )
         {
-            return "$";
+            if ( JsonPointer.TryParseIndex( segment.AsSpan(), out _ ) )
+                builder.Append( '[' ).Append( segment ).Append( ']' );
+            else if ( !normalized && IsShorthandName( segment ) )
+                builder.Append( '.' ).Append( segment );
+            else
+                AppendQuotedName( builder, segment );
         }
 
-        var jsonPath = new StringBuilder( "$" );
-
-        if ( jsonPointer[0] == '#' )
-        {
-            jsonPointer = jsonPointer[1..];
-        }
-
-        var i = 0;
-        var item = new ValueStringBuilder( stackalloc char[512] );
-
-        while ( i < jsonPointer.Length )
-        {
-            switch ( jsonPointer[i] )
-            {
-                case '/':
-                    {
-                        i++;
-                        var start = i;
-
-                        while ( i < jsonPointer.Length && jsonPointer[i] != '/' )
-                        {
-                            i++;
-                        }
-
-                        var pointerSpan = jsonPointer[start..i];
-                        item.Clear();
-
-                        for ( var j = 0; j < pointerSpan.Length; j++ )
-                        {
-                            if ( pointerSpan[j] != '~' )
-                            {
-                                item.Append( pointerSpan[j] );
-                                continue;
-                            }
-
-                            switch ( pointerSpan[j + 1] )
-                            {
-                                case '1':
-                                    item.Append( '/' );
-                                    j++;
-                                    break;
-                                case '0':
-                                    item.Append( '~' );
-                                    j++;
-                                    break;
-                                default:
-                                    item.Append( '~' );
-                                    break;
-                            }
-                        }
-
-                        var itemSpan = item.AsSpan();
-
-                        if ( int.TryParse( itemSpan, out _ ) )
-                        {
-                            jsonPath.Append( '[' ).Append( itemSpan ).Append( ']' );
-                        }
-                        else if ( !HasSpecialCharacters( itemSpan ) )
-                        {
-                            jsonPath.Append( '.' ).Append( itemSpan );
-                        }
-                        else
-                        {
-                            JsonPathAppendEscaped( jsonPath, itemSpan );
-                        }
-
-                        break;
-                    }
-            }
-        }
-
-        return jsonPath.ToString();
-
-        // Helper method to determine if a property name is simple (no special characters)
-
-        static bool HasSpecialCharacters( ReadOnlySpan<char> propertyName )
-        {
-            foreach ( var c in propertyName )
-            {
-                if ( !char.IsLetterOrDigit( c ) && c != '_' )
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
+        return builder.ToString();
     }
 
-    private static void JsonPathAppendEscaped( StringBuilder jsonPath, ReadOnlySpan<char> itemSpan )
+    // The names that RFC 9535 allows after a dot
+
+    private static bool IsShorthandName( string name )
     {
-        jsonPath.Append( "['" );
+        if ( name.Length == 0 || CharEx.IsAsciiDigit( name[0] ) )
+            return false;
 
-        var lastPos = 0;
-        for ( var j = 0; j < itemSpan.Length; j++ )
+        foreach ( var c in name )
         {
-            if ( itemSpan[j] != '\'' )
-            {
-                continue;
-            }
-
-            if ( j > lastPos )
-            {
-                jsonPath.Append( itemSpan[lastPos..j] ); // Append the chunk before the escape character
-            }
-
-            jsonPath.Append( "\\'" );
-            lastPos = j + 1; // Update the last position to after the escape character
+            if ( c is not (>= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or >= '\u0080') )
+                return false;
         }
 
-        // Append any remaining part of the string after the last escape character
-        if ( lastPos < itemSpan.Length )
+        return true;
+    }
+
+    // The escapes of a normalized path, RFC 9535 section 2.7
+
+    private static void AppendQuotedName( StringBuilder builder, string name )
+    {
+        builder.Append( "['" );
+
+        foreach ( var c in name )
         {
-            jsonPath.Append( itemSpan[lastPos..] );
+            switch ( c )
+            {
+                case '\'':
+                    builder.Append( @"\'" );
+                    break;
+                case '\\':
+                    builder.Append( @"\\" );
+                    break;
+                case '\b':
+                    builder.Append( @"\b" );
+                    break;
+                case '\f':
+                    builder.Append( @"\f" );
+                    break;
+                case '\n':
+                    builder.Append( @"\n" );
+                    break;
+                case '\r':
+                    builder.Append( @"\r" );
+                    break;
+                case '\t':
+                    builder.Append( @"\t" );
+                    break;
+                case < ' ':
+                    builder.Append( @"\u00" ).Append( ((int) c).ToString( "x2" ) );
+                    break;
+                default:
+                    builder.Append( c );
+                    break;
+            }
         }
 
-        jsonPath.Append( "']" );
+        builder.Append( "']" );
     }
 }
-

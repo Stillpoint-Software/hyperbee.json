@@ -21,3 +21,15 @@ Hyperbee.Json is built for low allocation and high performance, on both `JsonEle
 |                  | Newtonsoft   | 2.3 times as fast | 12 times less  |
 
 See the [JSON Path benchmarks](benchmarks/jsonpath.html) for the time and memory of each query.
+
+## JSON Pointer
+
+These averages are for the text of a pointer on each call. Hyperbee.Json allocates nothing to find a value.
+
+| Hyperbee.Json on | Against         | Average speed     | Memory per lookup         |
+|------------------|-----------------|-------------------|---------------------------|
+| `JsonElement`    | JsonCons        | 1.7 times as fast | 0 B, against 288 to 376 B |
+|                  | JsonPointer.Net | 1.9 times as fast | 0 B, against 32 to 240 B  |
+| `JsonNode`       | JsonPointer.Net | 2.8 times as fast | 0 B, against 56 to 168 B  |
+
+See the [JSON Pointer benchmarks](benchmarks/jsonpointer.html) for each pointer, and for pointers that are already parsed.

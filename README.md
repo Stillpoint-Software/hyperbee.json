@@ -75,11 +75,15 @@ Console.WriteLine( document.FromJsonPointer( "/store/book/0/title" ) );
 // Output: Moby Dick
 ```
 
-_Draft: the speed and memory table goes here when the JSON Pointer benchmarks are final._
+| Hyperbee.Json on | Against         | Average speed     | Memory per lookup         |
+|------------------|-----------------|-------------------|---------------------------|
+| `JsonElement`    | JsonCons        | 1.7 times as fast | 0 B, against 288 to 376 B |
+|                  | JsonPointer.Net | 1.9 times as fast | 0 B, against 32 to 240 B  |
+| `JsonNode`       | JsonPointer.Net | 2.8 times as fast | 0 B, against 56 to 168 B  |
 
-**Compliance:** gives the RFC 6901 result for all 24 of the examples in the RFC.
+**Compliance:** passes all 24 examples in RFC 6901, for both `JsonElement` and `JsonNode`.
 
-[Introduction](https://stillpoint-software.github.io/hyperbee.json/jsonpointer.html) · [Syntax](https://stillpoint-software.github.io/hyperbee.json/jsonpointer/syntax.html) · [Converting paths](https://stillpoint-software.github.io/hyperbee.json/jsonpointer/converting.html)
+[Benchmarks](https://stillpoint-software.github.io/hyperbee.json/benchmarks/jsonpointer.html) · [Introduction](https://stillpoint-software.github.io/hyperbee.json/jsonpointer.html) · [Syntax](https://stillpoint-software.github.io/hyperbee.json/jsonpointer/syntax.html) · [Reusing pointers](https://stillpoint-software.github.io/hyperbee.json/jsonpointer/reusing.html) · [Converting paths](https://stillpoint-software.github.io/hyperbee.json/jsonpointer/converting.html)
 
 ## JSON Patch
 

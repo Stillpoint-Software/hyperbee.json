@@ -26,7 +26,7 @@ public class JsonPointerBenchmark
         }
         """;
 
-    [Params( "/store/book/0/title", "/store/book/3/price", "/store/bicycle/color" )]
+    [Params( "/store", "/store/bicycle/color", "/store/book/0/title", "/store/book/2/isbn", "/store/book/3/price" )]
     public string Pointer;
 
     private JsonElement _element;

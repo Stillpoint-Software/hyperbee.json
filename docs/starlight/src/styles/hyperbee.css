@@ -57,6 +57,12 @@
   font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
   font-weight: 650;
 }
+/* Half of Starlight's gap between the banner and the text. Small screens already have a small one. */
+@media (min-width: 50rem) {
+  [data-has-hero] .hero {
+    padding-bottom: clamp(1rem, 5vmin - 0.25rem, 4.25rem);
+  }
+}
 
 .sl-markdown-content .hb-cards {
   display: grid;

@@ -13,12 +13,15 @@
     <None Include="$(MSBuildThisFileDirectory)additional-classes\dynamic.md" />
     <None Include="$(MSBuildThisFileDirectory)additional-classes\elements.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks.md" />
+    <None Include="$(MSBuildThisFileDirectory)benchmarks\jsonmergepatch.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks\method.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks\queries.md" />
     <None Include="$(MSBuildThisFileDirectory)index.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch\applying.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsonpatch\choosing.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch\diff.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsonpatch\merge-patch.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch\operations.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpath\comparison.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpath\functions.md" />

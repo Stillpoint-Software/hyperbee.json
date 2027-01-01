@@ -54,3 +54,8 @@ JsonPatch supports `add`, `copy`, `move`, `remove`, `replace`, and `test`. See [
 ### JsonDiff
 
 `JsonDiff` compares two documents and returns the operations that turn the first into the second. See [JsonDiff](jsonpatch/diff.html).
+
+### JSON Merge Patch
+
+`JsonMergePatch` applies and creates partial documents, as defined in [RFC 7396](https://www.rfc-editor.org/rfc/rfc7396.html). See [Merge Patch](jsonpatch/merge-patch.html),
+and [Patch or Merge Patch](jsonpatch/choosing.html) to decide between the two.

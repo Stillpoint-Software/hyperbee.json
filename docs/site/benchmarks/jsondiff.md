@@ -15,8 +15,8 @@ Hyperbee.Json `JsonDiff` is a low allocation, high performance diff that creates
 
 | Hyperbee.Json on | Against       | Average speed     | Average memory |
 |------------------|---------------|-------------------|----------------|
-| `JsonElement`    | JsonCons      | 13 times as fast  | 117 times less |
-| `JsonNode`       | JsonPatch.Net | 1.3 times as fast | 30 times less  |
+| `JsonElement`    | JsonCons      | 14 times as fast  | 117 times less |
+| `JsonNode`       | JsonPatch.Net | 1.7 times as fast | 32 times less  |
 
 ## Patch size
 
@@ -35,14 +35,14 @@ A small patch is faster to send, store, and apply. These are the operations in e
 
 | Documents | Hyperbee<br>`JsonElement` | JsonCons<br>`JsonElement` | Hyperbee<br>`JsonNode` | JsonPatch.Net<br>`JsonNode` |
 |---|---:|---:|---:|---:|
-| Small object: `replace`, `add` | **0.45 µs** | 4.01 µs | **0.45 µs** | 0.95 µs |
-| Small object: `replace`, `remove` | 0.60 µs | 4.16 µs | **0.53 µs** | 0.61 µs |
-| Insert one record at the front | **29 µs** | 3,979 µs | 108 µs | 459 µs |
-| Change one value in 10 records | **65 µs** | 1,181 µs | 193 µs | 439 µs |
-| Change every record, and insert one | **498 µs** | 7,049 µs | 545 µs | 549 µs |
-| Shuffle the records | 394 µs | 3,242 µs | 391 µs | **379 µs** |
-| Replace every record | 414 µs | 2,853 µs | 478 µs | **376 µs** |
-| Random numbers | 62 µs | 462 µs | 93 µs | **52 µs** |
+| Small object: `replace`, `add` | 0.44 µs | 3.89 µs | **0.39 µs** | 0.74 µs |
+| Small object: `replace`, `remove` | 0.36 µs | 3.01 µs | **0.33 µs** | 0.50 µs |
+| Insert one record at the front | **14 µs** | 2,603 µs | 69 µs | 370 µs |
+| Change one value in 10 records | **35 µs** | 802 µs | 84 µs | 284 µs |
+| Change every record, and insert one | **362 µs** | 3,096 µs | 370 µs | 369 µs |
+| Shuffle the records | **276 µs** | 2,620 µs | 280 µs | 360 µs |
+| Replace every record | 340 µs | 2,689 µs | **332 µs** | 355 µs |
+| Random numbers | 50 µs | 359 µs | **46 µs** | 51 µs |
 
 ## Memory allocated per diff
 
@@ -52,21 +52,21 @@ A small patch is faster to send, store, and apply. These are the operations in e
 | Small object: `replace`, `remove` | 184 B | 3,592 B | **152 B** | 744 B |
 | Insert one record at the front | 120 B | 2,459,816 B | **88 B** | 412,984 B |
 | Change one value in 10 records | 1,112 B | 676,480 B | **792 B** | 226,376 B |
-| Change every record, and insert one | 33,720 B | 2,768,528 B | **24,088 B** | 453,648 B |
+| Change every record, and insert one | 33,720 B | 2,768,535 B | **24,088 B** | 453,648 B |
 | Shuffle the records | 29,336 B | 2,442,080 B | **20,440 B** | 411,376 B |
 | Replace every record | 28,824 B | 2,463,627 B | **19,224 B** | 413,688 B |
-| Random numbers | **27,512 B** | 349,744 B | 32,984 B | 70,544 B |
+| Random numbers | 27,512 B | 349,744 B | **18,584 B** | 70,544 B |
 
 Working memory is pooled, so the memory is the operations themselves.
 
 ## How it was measured
 
-- **Setup:** .NET 10 and BenchmarkDotNet 0.15.8 on a computer with an Intel Core i9-9980HK processor at 2.40 GHz, which was also doing other work. Each time is the mean of up to 12 rounds, without outliers. Differences of less than about 15% are within the noise. In a second check, where the libraries took turns in one process, the averages were 12 and 1.4 times as fast. Times on your computer will differ.
+- **Setup:** .NET 10 and BenchmarkDotNet 0.15.8 on a computer with an Intel Core i9-9980HK processor at 2.40 GHz, which was also doing other work. Each time is the mean of up to 12 rounds, without outliers. Differences of less than about 10% are within the noise. In a second check, where the libraries took turns in one process, the averages were 14 and 1.6 times as fast. Times on your computer will differ.
 - **Small objects:** three properties, where one changes and one is added, or one changes and one is removed.
 - **Records:** 300 objects with five properties: `id`, `title`, `category`, `price`, and `version`.
 - **Random numbers:** two arrays of 300 random numbers from 0 to 99, with nothing else in common.
 - **Diff only:** the documents are already parsed. Hyperbee.Json and JsonPatch.Net return operations. JsonCons returns the patch as a `JsonDocument`, and its numbers include creating that document.
-- **Averages:** the geometric mean over the eight rows. Inserting at the front has the largest differences. Without that row, memory is 56 times less than JsonCons, and 15 times less than JsonPatch.Net.
+- **Averages:** the geometric mean over the eight rows. Inserting at the front has the largest differences. Without that row, memory is 56 times less than JsonCons, and 16 times less than JsonPatch.Net.
 - **Versions:** JsonPatch.Net 5.1.1, and JsonCons.Utilities 1.0.0, which supports `JsonElement` only.
 
 To compare the libraries yourself, clone the [repository](https://github.com/Stillpoint-Software/hyperbee.json) and run this in `test/Hyperbee.Json.Benchmark`:

@@ -12,6 +12,7 @@
 - Results are read as you ask for them. On `JsonElement`, `Select( ... ).First()` doesn't read the rest of a large array.
 - 4.0 is about twice as fast as 3.5, and rejects some queries that 3.x accepted. See "What's New in 4.0" and "Upgrading to 4.0".
 - Use it when performance and low memory allocations matter, when you want an RFC compliant implementation, to query `JsonElement` or `JsonNode`, or when one package should cover JSONPath, Pointer, Patch, and Diff.
+- Hash or sign: `using Hyperbee.Json.Canonicalization;` then `JsonCanonicalizer.Canonicalize( element )` returns RFC 8785 (JCS) canonical UTF-8. It takes a `JsonElement`, a `JsonNode`, or JSON text, and throws `JsonCanonicalizationException` for repeated property names, invalid Unicode, and numbers outside the range of a double.
 - It reads `System.Text.Json` types, not Newtonsoft.Json types such as `JObject`.
 - Follows RFC 9535 and passes all 753 cases of the JSONPath Compliance Test Suite. Invalid queries throw `NotSupportedException` with the position of the error.
 - Write `$['a-b']` for a name with a hyphen, and lowercase `true`, `false`, and `null`. `^` and `$` are not anchors in `match()` and `search()`; `match()` already covers the whole string.

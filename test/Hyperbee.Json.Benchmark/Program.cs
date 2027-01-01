@@ -11,7 +11,7 @@ if ( args is ["verify-outside"] )
 }
 
 // These have their own job, because they run in process
-string[] inProcess = [nameof( OutsideBenchmark ), nameof( HelperBenchmark )];
+string[] inProcess = [nameof( OutsideBenchmark ), nameof( HelperBenchmark ), nameof( CanonicalizationBenchmark )];
 var addJob = !args.Any( x => inProcess.Any( name => x.Contains( name, StringComparison.OrdinalIgnoreCase ) ) );
 
 BenchmarkSwitcher.FromAssembly( typeof( Program ).Assembly ).Run( args, new Config( addJob ) );

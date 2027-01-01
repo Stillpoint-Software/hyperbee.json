@@ -102,3 +102,4 @@ Console.WriteLine( JsonPointer<JsonNode>.FromPointer( node, "/name" ) );
 - [Reusing Pointers](jsonpointer/reusing.html) parses, builds, and compares pointers.
 - [JSONPath Pointers](jsonpointer/jsonpath-pointer.html) finds a single value using JSONPath notation.
 - [Converting Paths](jsonpointer/converting.html) translates between JSON Pointer and JSONPath.
+- [Benchmarks](benchmarks/jsonpointer.html) compares the speed and memory with other libraries.

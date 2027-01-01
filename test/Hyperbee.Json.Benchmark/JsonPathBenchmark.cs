@@ -9,11 +9,11 @@ using JsonEverything = Json.Path;
 
 namespace Hyperbee.Json.Benchmark;
 
-// Compares JSONPath libraries on the book store document. The README and the Performance page of the docs show the results.
+// Compares JSONPath libraries on the book store document. The README and the docs show the results.
 //
-// Every library selects from a document that is already parsed, and every match is read. JsonCons and
-// JsonEverything reuse a parsed query. Newtonsoft takes the query text on every call, and Hyperbee.Json looks
-// the text up in its query cache.
+// Only the query is timed. The documents are parsed in the setup, and the first runs of each query are warmup, which
+// isn't counted. Every match is read. JsonCons and JsonEverything reuse a parsed query. Newtonsoft takes the query text
+// on every call, and Hyperbee.Json looks the text up in its query cache.
 
 [WarmupCount( 8 )]
 [IterationCount( 15 )]

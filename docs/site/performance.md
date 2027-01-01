@@ -18,8 +18,11 @@ compare version 4.0 with other .NET libraries.
 | `JsonNode`       | JsonPath.Net               | 12 times as fast  | 82 times less      |
 | `JsonNode`       | Newtonsoft.Json, `JObject` | 2.3 times as fast | 12 times less      |
 
-On `JsonNode`, Hyperbee.Json is faster than JsonPath.Net on all 29 queries. On `JsonElement`, it is faster than JsonCons.JsonPath on 28 of 29. It
-allocates the least memory on every query.
+Hyperbee.Json allocates the least memory on every query. On `JsonNode`, it is faster than JsonPath.Net on all 29 queries. On `JsonElement`, it is faster
+than JsonCons.JsonPath on 28 of 29, all except `$.store.book[0:3:2]`. On both, it is faster than Newtonsoft.Json on 24 of the 25 queries that
+Newtonsoft.Json can read, all except `$..*`.
+
+Only the query is timed: the document is already parsed, and the first run of each query isn't counted. See [how this was measured](#how-this-was-measured).
 
 ## Paths
 
@@ -121,7 +124,7 @@ Memory allocated, in bytes:
 
 ## How this was measured
 
-- **Fair start:** every library selects from a document that is already parsed, and every match is read, except where the table says "first match".
+- **Only the query is timed:** every library selects from a document that is already parsed. The first runs of each query are warmup and aren't counted. Every match is read, except where the table says "first match".
 - **Parsed queries:** JsonCons.JsonPath and JsonPath.Net reuse a parsed query. Hyperbee.Json and Newtonsoft.Json get the query text on each call. Hyperbee.Json finds it in its cache.
 - **Versions:** Hyperbee.Json 4.0.0, JsonCons.JsonPath 1.1.0, JsonPath.Net 3.2.1, and Newtonsoft.Json 13.0.4.
 - **Machine:** .NET 10 on a shared cloud machine with an Intel Xeon processor at 2.60 GHz, with BenchmarkDotNet 0.15.8. Each number is the median of five runs.

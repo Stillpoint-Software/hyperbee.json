@@ -7,6 +7,46 @@ JSON Patch ([RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html)), and JSON D
 dotnet add package Hyperbee.Json
 ```
 
+## Performance
+
+Hyperbee.Json is fast, and it allocates very little. Across 29 JSONPath queries, it is faster on average than each library below, and it allocates
+the least memory on every query:
+
+| Hyperbee.Json on | Compared with              | Average speed     | Average allocation |
+|------------------|----------------------------|-------------------|--------------------|
+| `JsonElement`    | JsonCons.JsonPath          | 1.9 times as fast | 13 times less      |
+| `JsonElement`    | Newtonsoft.Json, `JObject` | 1.7 times as fast | 10 times less      |
+| `JsonNode`       | JsonPath.Net               | 12 times as fast  | 82 times less      |
+| `JsonNode`       | Newtonsoft.Json, `JObject` | 2.3 times as fast | 12 times less      |
+
+Time for six of the queries, in nanoseconds:
+
+| Query                                           | Hyperbee `JsonElement` | Hyperbee `JsonNode` | JsonCons `JsonElement` | JsonPath.Net `JsonNode` | Newtonsoft `JObject` |
+|-------------------------------------------------|-----------------------:|--------------------:|-----------------------:|------------------------:|---------------------:|
+| `$.store.book[0].title`                         |                    177 |                  97 |                    248 |                   1,758 |                  441 |
+| `$.store.book[*].author`                        |                    450 |                 301 |                    491 |                   3,421 |                  510 |
+| `$..author`                                     |                    869 |                 477 |                  2,043 |                  11,946 |                1,111 |
+| `$.store.book[?(@.price < 10)].title`           |                    758 |                 659 |                  1,405 |                   6,591 |                1,311 |
+| `$.store.book[?(@.price > 10 && @.price < 20)]` |                    837 |                 775 |                  2,144 |                   9,652 |                1,644 |
+| `$..[?(@.price < 10)]`                          |                  1,880 |               1,647 |                  7,716 |                  24,172 |                7,818 |
+
+Memory allocated by the same queries, in bytes:
+
+| Query                                           | Hyperbee `JsonElement` | Hyperbee `JsonNode` | JsonCons `JsonElement` | JsonPath.Net `JsonNode` | Newtonsoft `JObject` |
+|-------------------------------------------------|-----------------------:|--------------------:|-----------------------:|------------------------:|---------------------:|
+| `$.store.book[0].title`                         |                     32 |                  24 |                    448 |                   3,024 |                  760 |
+| `$.store.book[*].author`                        |                    112 |                  88 |                    720 |                   5,704 |                  784 |
+| `$..author`                                     |                    112 |                  88 |                  2,856 |                  20,096 |                  336 |
+| `$.store.book[?(@.price < 10)].title`           |                    112 |                  88 |                  1,376 |                  10,096 |                2,064 |
+| `$.store.book[?(@.price > 10 && @.price < 20)]` |                    112 |                  88 |                  1,440 |                  14,616 |                2,880 |
+| `$..[?(@.price < 10)]`                          |                    112 |                  88 |                  9,232 |                  42,152 |               12,272 |
+
+Measured on the standard book store document with BenchmarkDotNet and .NET 10, on a shared cloud machine with an Intel Xeon processor at 2.60 GHz.
+Only the query is timed: the document is already parsed, and the first run of each query isn't counted. Each number is the median of five runs.
+See [all 29 queries and how they were measured](https://stillpoint-software.github.io/hyperbee.json/performance.html).
+
+## Example
+
 ```csharp
 using System.Text.Json;
 using Hyperbee.Json.Extensions;
@@ -68,21 +108,6 @@ Hyperbee.Json caches parsed queries, so passing the same query text again skips 
 | JSON Pointer | Find one value by its exact location                     | [Introduction](https://stillpoint-software.github.io/hyperbee.json/jsonpointer.html), [Syntax](https://stillpoint-software.github.io/hyperbee.json/jsonpointer/syntax.html) |
 | JSON Patch   | Apply a list of changes to a document                    | [Applying Patches](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/applying.html), [Operations](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/operations.html) |
 | JSON Diff    | Get the changes that turn one document into another      | [JsonDiff](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/diff.html) |
-
-## Performance
-
-On average, Hyperbee.Json is 1.9 times as fast as JsonCons.JsonPath on `JsonElement`, and 12 times as fast as JsonPath.Net on `JsonNode`. These are 5 of the
-29 queries in the benchmark, with the time in nanoseconds:
-
-| Query                                 | Hyperbee `JsonElement` | Hyperbee `JsonNode` | JsonCons `JsonElement` | JsonPath.Net `JsonNode` | Newtonsoft `JObject` |
-|---------------------------------------|-----------------------:|--------------------:|-----------------------:|------------------------:|---------------------:|
-| `$.store.book[0].title`               |                    177 |                  97 |                    248 |                   1,758 |                  441 |
-| `$.store.book[*].author`              |                    450 |                 301 |                    491 |                   3,421 |                  510 |
-| `$..author`                           |                    869 |                 477 |                  2,043 |                  11,946 |                1,111 |
-| `$.store.book[?(@.price < 10)].title` |                    758 |                 659 |                  1,405 |                   6,591 |                1,311 |
-| `$..[?(@.price < 10)]`                |                  1,880 |               1,647 |                  7,716 |                  24,172 |                7,818 |
-
-[Performance](https://stillpoint-software.github.io/hyperbee.json/performance.html) has all the queries, the memory each one allocates, and how they were measured.
 
 ## Conformance
 

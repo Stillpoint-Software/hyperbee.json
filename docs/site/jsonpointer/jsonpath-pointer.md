@@ -8,21 +8,37 @@ nav_order: 3
 
 # JSONPath Pointers
 
-`JsonPathPointer` acts like JSON Pointer, but takes a JSONPath expression. It returns a single value, without the cost of running a full query.
+`FromJsonPathPointer` acts like `FromJsonPointer`, but takes a JSONPath expression. It returns a single value, without the cost of running a full query. It works on `JsonDocument`, `JsonElement` and `JsonNode`.
 
 ```csharp
 using System.Text.Json;
-using Hyperbee.Json.Pointer;
+using Hyperbee.Json.Extensions;
 
 using var document = JsonDocument.Parse( """{ "store": { "book": [ { "title": "Moby Dick" } ] } }""" );
 
-var title = JsonPathPointer<JsonElement>.FromPointer( document.RootElement, "$.store.book[0].title" );
+var title = document.FromJsonPathPointer( "$.store.book[0].title" );
 
 Console.WriteLine( title.GetString() );
 // Output: Moby Dick
 ```
 
-`JsonPathPointer` also provides `TryGetFromPointer`, which reports whether the value was found.
+## Missing Values
+
+`FromJsonPathPointer` returns the default value when nothing is found: `null` for a `JsonNode`, or an element with a `ValueKind` of `Undefined` for a `JsonElement`.
+Use `TryGetFromJsonPathPointer` to tell a missing value from a JSON `null`.
+
+```csharp
+using System.Text.Json.Nodes;
+using Hyperbee.Json.Extensions;
+
+var node = JsonNode.Parse( """{ "name": "Ann", "email": null }""" );
+
+Console.WriteLine( node.TryGetFromJsonPathPointer( "$.email", out _ ) );
+Console.WriteLine( node.TryGetFromJsonPathPointer( "$.age", out _ ) );
+// Output:
+// True
+// False
+```
 
 ## Supported Syntax
 
@@ -36,4 +52,8 @@ The path must be absolute and must identify one location. Dotted names, quoted n
 | `$..title`                 | No, descendants can match many values
 | `$.store.book[0,1]`        | No, unions can match many values
 
-`FromPointer` throws a `NotSupportedException` for an unsupported or invalid path, and `TryGetFromPointer` returns false. Use a [JSONPath query](../jsonpath/overview.html) to select more than one value.
+`FromJsonPathPointer` throws a `NotSupportedException` for an unsupported or invalid path, and `TryGetFromJsonPathPointer` returns false. Use a [JSONPath query](../jsonpath/overview.html) to select more than one value.
+
+## Other Node Types
+
+The extension methods call `JsonPathPointer<TNode>`. Use its `FromPointer` and `TryGetFromPointer` methods directly for other node types.

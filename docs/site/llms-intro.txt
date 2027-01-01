@@ -5,7 +5,7 @@
 - Install: `dotnet add package Hyperbee.Json`
 - Query: `using Hyperbee.Json.Extensions;` then `document.Select( "$.store.book[?(@.price < 10)].title" )`. It works the same on `JsonDocument`, `JsonElement`, and `JsonNode`.
 - There is no non-generic `JsonPath` class. Use the `Select` extension methods or `JsonPath<TNode>.Select`.
-- Find one value: `document.FromJsonPointer( "/store/book/0" )`, or `TryGetFromJsonPointer`. Use `JsonPointer.Parse` to keep and build pointers.
+- Find one value: `document.FromJsonPointer( "/store/book/0" )`, or `TryGetFromJsonPointer`. With a JSONPath location, use `document.FromJsonPathPointer( "$.store.book[0]" )`. Use `JsonPointer.Parse` to keep and build pointers.
 - Parsed queries are cached, so passing the same query text again skips the parsing. Most cached queries allocate about 100 bytes, whatever the size of the document.
 - `SelectPath` returns each match with its RFC 9535 normalized path, such as `$['store']['book'][0]`. It works on `JsonDocument`, `JsonElement`, and `JsonNode`.
 - To change a `JsonNode`, use `SetMatches( query, value )`, `UpdateMatches( query, function )`, or `RemoveMatches( query )`. Each returns the number of matches.

@@ -1,15 +1,33 @@
 # Hyperbee.Json
 
-`Hyperbee.Json` adds highly optimized implementations of `JsonPath`, `JsonPointer`, `JsonPatch`, and `JsonDiff` to `System.Text.Json`. It works directly on both `JsonElement` and `JsonNode`. 
+`Hyperbee.Json` is a high performance JSON toolkit for .NET, built for backend services and the pressure of enterprise workloads. It adds JSON Path, JSON Pointer, JSON Patch, JSON Merge Patch, JSON Diff, and JSON Canonicalization to `System.Text.Json`.
 
-- JSON Path ([RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html))
-- JSON Pointer ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html))
-- JSON Patch ([RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html))
-- JSON Diff 
+On a busy server, the cost of handling JSON is paid on every request, and every allocation is more work for the garbage collector. `Hyperbee.Json` is designed to keep both small.
+
+- **Full support for `JsonElement` and `JsonNode`.** Every capability works with both. Use `JsonElement` for fast, read-only access, and `JsonNode` when you need to make changes.
+- **Low allocation.** Most JSON Path queries that have run before allocate about 100 bytes, even on a document with 20,000 objects.
+- **High performance.** JSON Path is on average 1.9 times as fast as JsonCons on `JsonElement`, and 12 times as fast as JsonPath.Net on `JsonNode`.
+- **RFC compliant.** Each standard is implemented to its RFC. JSON Path passes all 753 cases in the JSONPath Compliance Test Suite.
+- **Ready for production.** There are no package dependencies on .NET 10 and 11. Parsed queries are cached and shared between threads, so you get full speed from plain query text.
 
 ```
 dotnet add package Hyperbee.Json
 ```
+
+| Capability                                      | Standard                                                    | Use it to                                            |
+|-------------------------------------------------|-------------------------------------------------------------|------------------------------------------------------|
+| [JSON Path](#json-path)                         | [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html)     | Select values with a query                           |
+| [JSON Pointer](#json-pointer)                   | [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html)     | Find one value by its exact location                 |
+| [JSON Patch](#json-patch)                       | [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html)     | Apply a list of changes to a document                |
+| [JSON Merge Patch](#json-merge-patch)           | [RFC 7396](https://www.rfc-editor.org/rfc/rfc7396.html)     | Update a document with a partial document            |
+| [JSON Diff](#json-diff)                         | Creates [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html) patches | Get the changes that turn one document into another  |
+| [JSON Canonicalization](#json-canonicalization) | [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785.html)     | Get the same bytes for equal documents, to hash or sign |
+
+Targets `net11.0`, `net10.0`, and `netstandard2.1`. MIT licensed. [Read the documentation](https://stillpoint-software.github.io/hyperbee.json/).
+
+## JSON Path
+
+Select values from a document with a query. Filters, slices, descendants, and your own filter functions are supported, and `SelectPath` also returns the path of each match.
 
 ```csharp
 using System.Text.Json;
@@ -32,59 +50,6 @@ foreach ( var title in document.Select( "$.book[?(@.price < 10)].title" ) )
 // Output: Moby Dick
 ```
 
-Targets `net11.0`, `net10.0`, and `netstandard2.1`. MIT licensed. [Read the documentation](https://stillpoint-software.github.io/hyperbee.json/).
-
-## New in 4.0
-
-- **About twice as fast as 3.5.** 4.0 is on average 1.9 times as fast as 3.5.2 on `JsonElement`, and 2.1 times as fast on `JsonNode`.
-- **Far less memory.** Most queries that have run before allocate about 100 bytes, even on large documents. `$..id` on 20,000 objects allocates 112 bytes. In 3.5.2 it allocated 20.6 MB.
-- **New filters are ready in microseconds.** The first use of a filter took over 6 ms in 3.5.2, and takes 2.2 µs in 4.0.
-- **Strict RFC 9535 conformance.** Some queries that 3.x accepted need a small change. See [Upgrading to 4.0](https://stillpoint-software.github.io/hyperbee.json/jsonpath/upgrading.html).
-- **No package dependencies** on .NET 10 and 11.
-
-[What's New in 4.0](https://stillpoint-software.github.io/hyperbee.json/jsonpath/whats-new.html) has the timings and how they were measured.
-
-## When to use it
-
-**Use Hyperbee.Json when:**
-
-- Performance and low memory allocations are core concerns.
-- You want an RFC compliant implementation.
-- You want to query `JsonElement` or `JsonNode`.
-- You want JSONPath, JSON Pointer, JSON Patch, and JSON Diff in one package.
-- You need the path of each match, or your own filter functions.
-
-## Compared with other libraries
-
-|                          | Hyperbee.Json               | JsonPath.Net       | JsonCons.JsonPath | Newtonsoft.Json     |
-|--------------------------|-----------------------------|--------------------|-------------------|---------------------|
-| **Queries**              | `JsonElement`, `JsonNode`   | `JsonNode`         | `JsonElement`     | `JObject`, `JToken` |
-| **JSON Patch and Diff**  | Included                    | Separate package   | Separate package  | No                  |
-
-Hyperbee.Json caches parsed queries, so passing the same query text again skips the parsing. You get this speed without managing query objects yourself.
-
-## What is included
-
-| Feature      | Use it to                                                | Documentation |
-|--------------|----------------------------------------------------------|---------------|
-| JSON Path    | Select values with a query                               | [Overview](https://stillpoint-software.github.io/hyperbee.json/jsonpath/overview.html), [What's new](https://stillpoint-software.github.io/hyperbee.json/jsonpath/whats-new.html), [Syntax](https://stillpoint-software.github.io/hyperbee.json/jsonpath/syntax.html), [Functions](https://stillpoint-software.github.io/hyperbee.json/jsonpath/functions.html) |
-| JSON Pointer | Find one value by its exact location                     | [Introduction](https://stillpoint-software.github.io/hyperbee.json/jsonpointer.html), [Syntax](https://stillpoint-software.github.io/hyperbee.json/jsonpointer/syntax.html) |
-| JSON Patch   | Apply a list of changes to a document                    | [Applying Patches](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/applying.html), [Operations](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/operations.html) |
-| JSON Diff    | Get the changes that turn one document into another      | [JsonDiff](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/diff.html) |
-
-## Conformance
-
-It passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite)
-as of 2026-12-31, for both `JsonElement` and `JsonNode`. 
-
-## Target frameworks
-
-`net11.0`, `net10.0`, `netstandard2.1`.
-
-## Benchmarks
-
-Hyperbee.Json `JsonPath` is a low allocation, high performance, fully [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html) compliant implementation.
-
 | Hyperbee.Json on | Against      | Average speed     | Average memory |
 |------------------|--------------|-------------------|----------------|
 | `JsonElement`    | JsonCons     | 1.9 times as fast | 13 times less  |
@@ -92,39 +57,114 @@ Hyperbee.Json `JsonPath` is a low allocation, high performance, fully [RFC 9535]
 | `JsonNode`       | JsonPath.Net | 12 times as fast  | 82 times less  |
 |                  | Newtonsoft   | 2.3 times as fast | 12 times less  |
 
-Here are 10 queries, run on the standard book store document. The best result in each row is bold.
+**Compliance:** passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite) as of 2026-12-31, for both `JsonElement` and `JsonNode`.
 
-### Time per query
+[Benchmarks](https://stillpoint-software.github.io/hyperbee.json/benchmarks/jsonpath.html) · [Overview](https://stillpoint-software.github.io/hyperbee.json/jsonpath/overview.html) · [Syntax](https://stillpoint-software.github.io/hyperbee.json/jsonpath/syntax.html) · [Functions](https://stillpoint-software.github.io/hyperbee.json/jsonpath/functions.html) · [Comparison](https://stillpoint-software.github.io/hyperbee.json/jsonpath/comparison.html) · [What's new in 4.0](https://stillpoint-software.github.io/hyperbee.json/jsonpath/whats-new.html)
 
-| Query | Hyperbee<br>`JsonElement` | JsonCons<br>`JsonElement` | Hyperbee<br>`JsonNode` | JsonPath.Net<br>`JsonNode` | Newtonsoft<br>`JObject` |
-|---|---:|---:|---:|---:|---:|
-| `$.store.book[0].title` | 177 ns | 248 ns | **97 ns** | 1,758 ns | 441 ns |
-| `$.store.book[*].author` | 450 ns | 491 ns | **301 ns** | 3,421 ns | 510 ns |
-| `$.store.book[0:3:2]` | 303 ns | 282 ns | **237 ns** | 1,504 ns | 439 ns |
-| `$..author` | 869 ns | 2,043 ns | **477 ns** | 11,946 ns | 1,111 ns |
-| `$..['bicycle','price']` | 1,347 ns | 2,841 ns | **668 ns** | 13,709 ns | 1,478 ns |
-| `$..*` | 1,304 ns | 3,328 ns | 1,174 ns | 17,594 ns | **1,145 ns** |
-| `$..book[?@.isbn]` | 1,096 ns | 3,125 ns | **578 ns** | 13,351 ns | NA |
-| `$.store.book[?(@.price < 10)].title` | 758 ns | 1,405 ns | **659 ns** | 6,591 ns | 1,311 ns |
-| `$.store.book[?(@.price > 10 && @.price < 20)]` | 837 ns | 2,144 ns | **775 ns** | 9,652 ns | 1,644 ns |
-| `$.store.book[?(length(@.title) > 10)]` | **726 ns** | 3,189 ns | 817 ns | 8,963 ns | NA |
+## JSON Pointer
 
-### Memory allocated per query
+Go straight to one value by its exact location. Parse a pointer once to reuse it, or pass its text.
 
-| Query | Hyperbee<br>`JsonElement` | JsonCons<br>`JsonElement` | Hyperbee<br>`JsonNode` | JsonPath.Net<br>`JsonNode` | Newtonsoft<br>`JObject` |
-|---|---:|---:|---:|---:|---:|
-| `$.store.book[0].title` | 32 B | 448 B | **24 B** | 3,024 B | 760 B |
-| `$.store.book[*].author` | 112 B | 720 B | **88 B** | 5,704 B | 784 B |
-| `$.store.book[0:3:2]` | 112 B | 560 B | **88 B** | 2,624 B | 696 B |
-| `$..author` | 112 B | 2,856 B | **88 B** | 20,096 B | 336 B |
-| `$..['bicycle','price']` | 112 B | 4,128 B | **88 B** | 22,296 B | 696 B |
-| `$..*` | 112 B | 5,912 B | **88 B** | 28,344 B | 320 B |
-| `$..book[?@.isbn]` | 112 B | 3,880 B | **88 B** | 23,048 B | NA |
-| `$.store.book[?(@.price < 10)].title` | 112 B | 1,376 B | **88 B** | 10,096 B | 2,064 B |
-| `$.store.book[?(@.price > 10 && @.price < 20)]` | 112 B | 1,440 B | **88 B** | 14,616 B | 2,880 B |
-| `$.store.book[?(length(@.title) > 10)]` | **344 B** | 4,376 B | 448 B | 11,848 B | NA |
+```csharp
+using System.Text.Json;
+using Hyperbee.Json.Extensions;
 
-See the [Benchmarks](https://stillpoint-software.github.io/hyperbee.json/benchmarks.html) page for more details.
+using var document = JsonDocument.Parse( """{ "store": { "book": [ { "title": "Moby Dick" } ] } }""" );
+
+Console.WriteLine( document.FromJsonPointer( "/store/book/0/title" ) );
+// Output: Moby Dick
+```
+
+_Draft: the speed and memory table goes here when the JSON Pointer benchmarks are final._
+
+**Compliance:** gives the RFC 6901 result for all 24 of the examples in the RFC.
+
+[Introduction](https://stillpoint-software.github.io/hyperbee.json/jsonpointer.html) · [Syntax](https://stillpoint-software.github.io/hyperbee.json/jsonpointer/syntax.html) · [Converting paths](https://stillpoint-software.github.io/hyperbee.json/jsonpointer/converting.html)
+
+## JSON Patch
+
+Apply a list of changes to a document. If one of them fails, the changes that already ran are undone.
+
+```csharp
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Hyperbee.Json.Patch;
+
+var node = JsonNode.Parse( """{ "first": "John" }""" );
+
+var patch = JsonSerializer.Deserialize<JsonPatch>(
+"""
+[ { "op": "add", "path": "/last", "value": "Doe" } ]
+""" );
+
+patch.Apply( node );
+
+Console.WriteLine( node.ToJsonString() );
+// Output: {"first":"John","last":"Doe"}
+```
+
+_Draft: the speed and memory table, and the result of the community test suite, go here when they are final._
+
+[Applying patches](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/applying.html) · [Operations](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/operations.html)
+
+## JSON Merge Patch
+
+Update a document with a partial document. Properties in the patch are set, and properties that are `null` in the patch are removed. `Create` makes a merge patch from two documents.
+
+```csharp
+using System.Text.Json.Nodes;
+using Hyperbee.Json.Patch;
+
+var node = JsonNode.Parse( """{ "title": "Goodbye!", "draft": true }""" );
+var patch = JsonNode.Parse( """{ "title": "Hello!", "draft": null }""" );
+
+node = JsonMergePatch.Apply( node, patch );
+
+Console.WriteLine( node.ToJsonString() );
+// Output: {"title":"Hello!"}
+```
+
+_Draft: the speed and memory table, the compliance result, and the documentation links go here when they are final._
+
+## JSON Diff
+
+Compare two documents and get the JSON Patch operations that turn one into the other.
+
+```csharp
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Hyperbee.Json.Extensions;
+
+var source = JsonNode.Parse( """{ "first": "John" }""" );
+var target = JsonNode.Parse( """{ "first": "John", "last": "Doe" }""" );
+
+Console.WriteLine( JsonSerializer.Serialize( source.Diff( target ) ) );
+// Output: [{"op":"add","path":"/last","value":"Doe"}]
+```
+
+_Draft: the speed and memory table goes here when the JSON Diff benchmarks are final._
+
+[Compare documents](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/diff.html) · [Apply a diff](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/diff.html#apply-a-diff)
+
+## JSON Canonicalization
+
+Write equal documents as the same bytes, whatever their property order, white space, or number format, so that you can hash or sign them.
+
+```csharp
+using System.Text.Json;
+using Hyperbee.Json.Canonicalization;
+
+using var document = JsonDocument.Parse( """{ "b": 2.50, "a": "x" }""" );
+
+Console.WriteLine( JsonCanonicalizer.CanonicalizeToString( document.RootElement ) );
+// Output: {"a":"x","b":2.5}
+```
+
+_Draft: the speed and memory table, the compliance result, and the documentation links go here when they are final._
+
+## Helpers
+
+Convert a `JsonElement` to a `JsonNode`, find the path of an element, compare documents by content, and read JSON through `dynamic` objects. See [Additional Classes](https://stillpoint-software.github.io/hyperbee.json/additional-classes.html).
 
 ## Credits
 

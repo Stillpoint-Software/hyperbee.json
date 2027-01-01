@@ -24,9 +24,19 @@ hero:
       variant: minimal
 ---
 
-```bash
-dotnet add package Hyperbee.Json
-```
+`Hyperbee.Json` is a high performance JSON toolkit for .NET, built for backend services and the pressure of enterprise workloads. It adds JSON Path, JSON Pointer, JSON Patch, JSON Merge Patch, JSON Diff, and JSON Canonicalization to `System.Text.Json`.
+
+On a busy server, the cost of handling JSON is paid on every request, and every allocation is more work for the garbage collector. `Hyperbee.Json` is designed to keep both small.
+
+- **Full support for `JsonElement` and `JsonNode`.** Every capability works with both. Use `JsonElement` for fast, read-only access, and `JsonNode` when you need to make changes.
+- **Low allocation.** Most JSON Path queries that have run before allocate about 100 bytes, even on a document with 20,000 objects.
+- **High performance.** JSON Path is on average 1.9 times as fast as JsonCons on `JsonElement`, and 12 times as fast as JsonPath.Net on `JsonNode`.
+- **RFC compliant.** Each standard is implemented to its RFC. JSON Path passes all 753 cases in the JSONPath Compliance Test Suite.
+- **Ready for production.** There are no package dependencies on .NET 10 and 11. Parsed queries are cached and shared between threads, so you get full speed from plain query text.
+
+[See the benchmarks](benchmarks.html) and [What's New in 4.0](jsonpath/whats-new.html).
+
+## Example JsonPath query
 
 ```csharp
 using System.Text.Json;
@@ -49,18 +59,6 @@ foreach ( var title in document.Select( "$.book[?(@.price < 10)].title" ) )
 // Output: Moby Dick
 ```
 
-`Hyperbee.Json` is a high performance JSON toolkit for .NET, built for backend services and the pressure of enterprise workloads. It adds JSON Path, JSON Pointer, JSON Patch, JSON Merge Patch, JSON Diff, and JSON Canonicalization to `System.Text.Json`.
-
-On a busy server, the cost of handling JSON is paid on every request, and every allocation is more work for the garbage collector. `Hyperbee.Json` is designed to keep both small.
-
-- **Full support for `JsonElement` and `JsonNode`.** Every capability works with both. Use `JsonElement` for fast, read-only access, and `JsonNode` when you need to make changes.
-- **Low allocation.** Most JSON Path queries that have run before allocate about 100 bytes, even on a document with 20,000 objects.
-- **High performance.** JSON Path is on average 1.9 times as fast as JsonCons on `JsonElement`, and 12 times as fast as JsonPath.Net on `JsonNode`.
-- **RFC compliant.** Each standard is implemented to its RFC. JSON Path passes all 753 cases in the JSONPath Compliance Test Suite.
-- **Ready for production.** There are no package dependencies on .NET 10 and 11. Parsed queries are cached and shared between threads, so you get full speed from plain query text.
-
-[See the benchmarks](benchmarks.html) and [What's New in 4.0](jsonpath/whats-new.html).
-
 ## What is included
 
 <div class="hb-cards">
@@ -69,11 +67,9 @@ On a busy server, the cost of handling JSON is paid on every request, and every 
 
 ### JSON Path
 
-JSON Path is a query language for JSON, allowing you to navigate and extract data from JSON documents using a set of path expressions. 
-Hyperbee.Json's `JsonPath` implementation is designed for optimal performance, ensuring low memory allocations and fast query execution. 
-It follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), and passes the whole [compliance test suite](jsonpath/overview.html#jsonpath-rfc).
+Select values with a query. [RFC&nbsp;9535](https://www.rfc-editor.org/rfc/rfc9535.html).
 
-[Overview](jsonpath/overview.html) · [What's new](jsonpath/whats-new.html) · [Syntax](jsonpath/syntax.html) · [Functions](jsonpath/functions.html) · [Comparison](jsonpath/comparison.html)
+[Overview](jsonpath/overview.html) · [Syntax](jsonpath/syntax.html) · [Functions](jsonpath/functions.html)
 
 </div>
 
@@ -81,10 +77,9 @@ It follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), and passes t
 
 ### JSON Pointer
 
-JSON Pointer is a syntax for identifying a specific value within a JSON document. It is simple and easy to use, making it an excellent 
-choice for pinpointing exact values. Hyperbee.Json's `JsonPointer` implementation adheres to [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html).
+Find one value by its exact location. [RFC&nbsp;6901](https://www.rfc-editor.org/rfc/rfc6901.html).
 
-[Introduction](jsonpointer.html) · [Pointer Syntax](jsonpointer/syntax.html) · [Reusing Pointers](jsonpointer/reusing.html) · [JSONPath Pointers](jsonpointer/jsonpath-pointer.html) · [Converting Paths](jsonpointer/converting.html)
+[Introduction](jsonpointer.html) · [Syntax](jsonpointer/syntax.html) · [Reusing pointers](jsonpointer/reusing.html)
 
 </div>
 
@@ -92,10 +87,9 @@ choice for pinpointing exact values. Hyperbee.Json's `JsonPointer` implementatio
 
 ### JSON Patch
 
-JSON Patch is a format for describing changes to a JSON document. It allows you to apply partial modifications to JSON data efficiently. 
-Hyperbee.Json supports JSON Patch as defined in [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html), ensuring compatibility and reliability.
+Apply a list of changes to a document. [RFC&nbsp;6902](https://www.rfc-editor.org/rfc/rfc6902.html).
 
-[Introduction](jsonpatch.html) · [Applying Patches](jsonpatch/applying.html) · [Operations](jsonpatch/operations.html)
+[Introduction](jsonpatch.html) · [Applying patches](jsonpatch/applying.html) · [Operations](jsonpatch/operations.html)
 
 </div>
 
@@ -103,8 +97,7 @@ Hyperbee.Json supports JSON Patch as defined in [RFC 6902](https://www.rfc-edito
 
 ### JSON Merge Patch
 
-JSON Merge Patch updates a document with a partial document, as defined in [RFC 7396](https://www.rfc-editor.org/rfc/rfc7396.html).
-Properties in the patch are set, and properties that are `null` in the patch are removed.
+Update a document with a partial document. [RFC&nbsp;7396](https://www.rfc-editor.org/rfc/rfc7396.html).
 
 [Introduction](jsonpatch/merge-patch.html) · [Patch or Merge Patch](jsonpatch/choosing.html)
 
@@ -114,10 +107,9 @@ Properties in the patch are set, and properties that are `null` in the patch are
 
 ### JSON Diff
 
-JSON Diff returns the [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html) operations that turn one JSON document into another, which is useful for versioning and synchronization.
-Patches stay small, even when items are added to the front of a long array.
+Get the changes that turn one document into another, as a small JSON Patch.
 
-[Compare documents](jsonpatch/diff.html) · [Apply a diff](jsonpatch/diff.html#apply-a-diff) · [Arrays](jsonpatch/diff.html#arrays)
+[Introduction](jsonpatch/diff.html) · [Apply a diff](jsonpatch/diff.html#apply-a-diff)
 
 </div>
 
@@ -125,8 +117,7 @@ Patches stay small, even when items are added to the front of a long array.
 
 ### JSON Canonicalization
 
-JSON Canonicalization writes equal documents as the same bytes, as defined in [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785.html),
-so that you can hash or sign them.
+Get the same bytes for equal documents, to hash or sign. [RFC&nbsp;8785](https://www.rfc-editor.org/rfc/rfc8785.html).
 
 [Introduction](jsoncanonicalization.html)
 

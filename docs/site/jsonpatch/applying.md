@@ -154,6 +154,42 @@ if ( !patch.TryApply( node, out var result, out var error ) )
 | `InvalidValue`      | The value is a `JsonElement` with nothing in it
 | `InvalidOperation`  | The `PatchOperationType` is not a defined one
 | `DuplicateProperty` | An object has two properties with the same name
+| `CopyTooLarge`      | The `copy` operations copied more than `MaxCopySize` allows
+| `CopyTooDeep`       | A `copy` of a value that is nested more than 1,000 levels deep
+
+## Limits on copy
+
+A `copy` of a document into itself doubles it. Without a limit, a patch of 30 short operations could use all the memory of your server, so
+`JsonPatch` limits what one patch can copy.
+
+`MaxCopySize` is the total for all `copy` operations each time the patch is applied, in bytes of JSON text. The default is 4 MB
+(`JsonPatch.DefaultMaxCopySize`). Set it before you apply the patch:
+
+```csharp
+using System.Text.Json.Nodes;
+using Hyperbee.Json.Patch;
+
+var node = JsonNode.Parse( """{ "a": 1 }""" );
+
+var patch = new JsonPatch { MaxCopySize = 1_000 };
+
+for ( var i = 0; i < 30; i++ )
+    patch.Copy( "", $"/copy{i}" );
+
+if ( !patch.TryApply( node, out _, out var error ) )
+    Console.WriteLine( $"{error.Kind} in operation {error.OperationIndex}" );
+
+Console.WriteLine( node.ToJsonString() );
+// Output: CopyTooLarge in operation 6
+// Output: {"a":1}
+```
+
+- **To allow more,** set a higher number. `long.MaxValue` allows any size.
+- **To refuse every `copy`,** set 0.
+
+The other operations need no limit, because they add no more than the patch itself holds.
+
+A `copy` also fails when its value is nested more than 1,000 levels deep. That is as deep as `Utf8JsonWriter` can write by default.
 
 ## Reading a patch
 

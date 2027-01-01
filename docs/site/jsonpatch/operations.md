@@ -21,6 +21,8 @@ Each operation has an `op` and a `path`. Paths use [JSON Pointer](../jsonpointer
 
 Names are lowercase, as in RFC 6902. A property whose value is `null` exists, so every operation can use it.
 
+A patch can copy 4 MB in total, unless you change `MaxCopySize`. See [Limits on copy](applying.html#limits-on-copy).
+
 ## Example
 
 ```csharp

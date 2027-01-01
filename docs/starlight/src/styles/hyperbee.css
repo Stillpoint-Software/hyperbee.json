@@ -87,11 +87,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Leave room for five number columns next to a long query. */
-.sl-markdown-content :is(th, td):is([align='right'], [style*='right']) {
-  padding-inline-start: 0.5rem;
-}
-
 /* One bullet shape and one rhythm at every level, however the Markdown is spaced. */
 .sl-markdown-content ul {
   list-style-type: disc;

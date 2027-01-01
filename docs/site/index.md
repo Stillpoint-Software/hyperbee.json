@@ -6,7 +6,7 @@ nav_order: 1
 tableOfContents: false
 hero:
   title: Fast JSON queries for .NET
-  tagline: JSONPath, JsonPointer, JsonPatch, and JsonDiff for System.Text.Json. High performance and low allocations on both JsonElement and JsonNode.
+  tagline: JSONPath, JsonPointer, JsonPatch, and JsonDiff for System.Text.Json, with support for both JsonElement and JsonNode.
   image:
     alt: Hyperbee logo
     light: ../starlight/src/assets/hyperbee-light.svg
@@ -15,8 +15,8 @@ hero:
     - text: Get started
       link: jsonpath/overview.html
       icon: right-arrow
-    - text: Performance
-      link: performance.html
+    - text: Benchmarks
+      link: benchmarks.html
       variant: secondary
     - text: View on GitHub
       link: https://github.com/Stillpoint-Software/hyperbee.json
@@ -27,46 +27,6 @@ hero:
 ```bash
 dotnet add package Hyperbee.Json
 ```
-
-## Performance
-
-Hyperbee.Json is fast, and it allocates very little. Across 29 JSONPath queries, it is faster on average than each library below, and it allocates
-the least memory on every query:
-
-| Hyperbee.Json on | Compared with              | Average speed     | Average allocation |
-|------------------|----------------------------|-------------------|--------------------|
-| `JsonElement`    | JsonCons.JsonPath          | 1.9 times as fast | 13 times less      |
-| `JsonElement`    | Newtonsoft.Json, `JObject` | 1.7 times as fast | 10 times less      |
-| `JsonNode`       | JsonPath.Net               | 12 times as fast  | 82 times less      |
-| `JsonNode`       | Newtonsoft.Json, `JObject` | 2.3 times as fast | 12 times less      |
-
-Time for six of the queries, in nanoseconds:
-
-| Query                                           | Hyperbee `JsonElement` | Hyperbee `JsonNode` | JsonCons `JsonElement` | JsonPath.Net `JsonNode` | Newtonsoft `JObject` |
-|-------------------------------------------------|-----------------------:|--------------------:|-----------------------:|------------------------:|---------------------:|
-| `$.store.book[0].title`                         |                    177 |                  97 |                    248 |                   1,758 |                  441 |
-| `$.store.book[*].author`                        |                    450 |                 301 |                    491 |                   3,421 |                  510 |
-| `$..author`                                     |                    869 |                 477 |                  2,043 |                  11,946 |                1,111 |
-| `$.store.book[?(@.price < 10)].title`           |                    758 |                 659 |                  1,405 |                   6,591 |                1,311 |
-| `$.store.book[?(@.price > 10 && @.price < 20)]` |                    837 |                 775 |                  2,144 |                   9,652 |                1,644 |
-| `$..[?(@.price < 10)]`                          |                  1,880 |               1,647 |                  7,716 |                  24,172 |                7,818 |
-
-Memory allocated by the same queries, in bytes:
-
-| Query                                           | Hyperbee `JsonElement` | Hyperbee `JsonNode` | JsonCons `JsonElement` | JsonPath.Net `JsonNode` | Newtonsoft `JObject` |
-|-------------------------------------------------|-----------------------:|--------------------:|-----------------------:|------------------------:|---------------------:|
-| `$.store.book[0].title`                         |                     32 |                  24 |                    448 |                   3,024 |                  760 |
-| `$.store.book[*].author`                        |                    112 |                  88 |                    720 |                   5,704 |                  784 |
-| `$..author`                                     |                    112 |                  88 |                  2,856 |                  20,096 |                  336 |
-| `$.store.book[?(@.price < 10)].title`           |                    112 |                  88 |                  1,376 |                  10,096 |                2,064 |
-| `$.store.book[?(@.price > 10 && @.price < 20)]` |                    112 |                  88 |                  1,440 |                  14,616 |                2,880 |
-| `$..[?(@.price < 10)]`                          |                    112 |                  88 |                  9,232 |                  42,152 |               12,272 |
-
-Measured on the standard book store document with BenchmarkDotNet and .NET 10, on a shared cloud machine with an Intel Xeon processor at 2.60 GHz.
-Only the query is timed: the document is already parsed, and the first run of each query isn't counted. Each number is the median of five runs.
-See [all 29 queries and how they were measured](performance.html).
-
-## Example
 
 ```csharp
 using System.Text.Json;
@@ -99,7 +59,7 @@ support additional document types and functions.
 
 ## Features
 
-- **High Performance:** Selects a value from a small document in about 150 ns. [See the benchmarks](performance.html).
+- **High Performance:** Selects a value from a small document in about 150 ns. [See the benchmarks](benchmarks.html).
 - **Low Memory Allocations:** Most queries that have run before allocate about 100 bytes, even on a document with 20,000 objects. [See the numbers](jsonpath/whats-new.html#less-memory).
 - **Comprehensive JSON Support:** Supports JSONPath, JsonPointer, JsonPatch, and JsonDiff.
 - **Conformance:** Passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite). Adheres to the JSONPath Specification [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), JSONPointer [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html), and JsonPatch [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html).

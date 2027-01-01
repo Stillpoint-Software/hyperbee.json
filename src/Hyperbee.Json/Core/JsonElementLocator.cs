@@ -18,14 +18,12 @@ internal sealed class JsonElementLocator : IDisposable
     private struct Level
     {
         public JsonElement Container;
-        public JsonElement.ArrayEnumerator Items;
+        public JsonElement.ArrayEnumerator Items; // these are one child ahead
         public JsonElement.ObjectEnumerator Properties;
         public bool IsArray;
 
-        public JsonElement Child; // the current child, and the one after it
-        public JsonElement Next;
-        public JsonProperty ChildProperty;
-        public JsonProperty NextProperty;
+        public JsonElement Child;
+        public JsonProperty Property; // the child with its name, in an object
         public int ChildIdx;
         public int NextIdx;
         public int Index;
@@ -93,7 +91,7 @@ internal sealed class JsonElementLocator : IDisposable
                 if ( level.IsArray )
                     _path.AppendIndex( level.Index );
                 else
-                    _path.AppendName( level.ChildProperty );
+                    _path.AppendName( level.Property );
 
                 level.PathEnd = _path.Length;
             }
@@ -171,8 +169,16 @@ internal sealed class JsonElementLocator : IDisposable
 
         while ( level.NextIdx <= targetIdx )
         {
-            level.Child = level.Next;
-            level.ChildProperty = level.NextProperty;
+            if ( level.IsArray )
+            {
+                level.Child = level.Items.Current;
+            }
+            else
+            {
+                level.Property = level.Properties.Current;
+                level.Child = level.Property.Value;
+            }
+
             level.ChildIdx = level.NextIdx;
             level.Index++;
 
@@ -184,23 +190,10 @@ internal sealed class JsonElementLocator : IDisposable
 
     private static void ReadNext( ref Level level )
     {
-        if ( level.IsArray ? !level.Items.MoveNext() : !level.Properties.MoveNext() )
-        {
-            level.NextIdx = int.MaxValue;
-            return;
-        }
-
         if ( level.IsArray )
-        {
-            level.Next = level.Items.Current;
-        }
+            level.NextIdx = level.Items.MoveNext() ? JsonElementAccessor.GetIdx( level.Items.Current ) : int.MaxValue;
         else
-        {
-            level.NextProperty = level.Properties.Current;
-            level.Next = level.NextProperty.Value;
-        }
-
-        level.NextIdx = JsonElementAccessor.GetIdx( level.Next );
+            level.NextIdx = level.Properties.MoveNext() ? JsonElementAccessor.GetIdx( level.Properties.Current.Value ) : int.MaxValue;
     }
 
     private static JsonElement[] ReadItems( in JsonElement array )

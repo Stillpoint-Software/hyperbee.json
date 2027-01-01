@@ -128,26 +128,41 @@ internal readonly struct NodeDiffReader : IDiffReader<NodeRef, NodeProperty>
 
         // a parsed value is backed by an element
 
-        if ( value.TryGetValue( out JsonElement element ) )
-            return ElementDiffReader.Read( element );
+        return value.TryGetValue( out JsonElement element )
+            ? ElementDiffReader.Read( element )
+            : GetCreatedDigest( value );
+    }
 
+    private static Digest GetCreatedDigest( JsonValue value )
+    {
         // a value that was created in code only converts to its own type
 
-        if ( value.TryGetValue( out string text ) )
-            return new Digest( DigestHash.FromText( text ), text.Length + 2 );
+        switch ( value.GetValueKind() )
+        {
+            case JsonValueKind.String when value.TryGetValue( out string text ):
+                return new Digest( DigestHash.FromText( text ), text.Length + 2 );
 
-        if ( value.TryGetValue( out bool boolean ) )
-            return boolean ? new Digest( DigestHash.True, 4 ) : new Digest( DigestHash.False, 5 );
+            case JsonValueKind.True:
+                return new Digest( DigestHash.True, 4 );
 
-        if ( value.TryGetValue( out int integer ) )
-            return DigestHash.ReadNumber( integer );
+            case JsonValueKind.False:
+                return new Digest( DigestHash.False, 5 );
 
-        if ( value.TryGetValue( out long longInteger ) )
-            return DigestHash.ReadNumber( longInteger );
+            case JsonValueKind.Number when value.TryGetValue( out int integer ):
+                return DigestHash.ReadNumber( integer );
 
-        if ( value.TryGetValue( out double number ) )
-            return DigestHash.ReadNumber( number );
+            case JsonValueKind.Number when value.TryGetValue( out long longInteger ):
+                return DigestHash.ReadNumber( longInteger );
 
+            case JsonValueKind.Number when value.TryGetValue( out double number ):
+                return DigestHash.ReadNumber( number );
+        }
+
+        return GetWrittenDigest( value );
+    }
+
+    private static Digest GetWrittenDigest( JsonValue value )
+    {
         // decimal, DateTime, Guid, and so on: read the value as it is written
 
         using var document = JsonDocument.Parse( value.ToJsonString() );

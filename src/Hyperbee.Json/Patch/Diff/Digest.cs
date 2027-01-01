@@ -39,6 +39,58 @@ internal static class DigestHash
     /// </summary>
     public static ulong FromNumber( ReadOnlySpan<byte> text )
     {
+        // most numbers are short, and have no exponent
+
+        const int maxDigits = 19; // what always fits
+
+        return text.Length <= maxDigits && TryReadShortNumber( text, out var hash )
+            ? hash
+            : FromAnyNumber( text );
+    }
+
+    private static bool TryReadShortNumber( ReadOnlySpan<byte> text, out ulong hash )
+    {
+        var index = text.Length > 0 && text[0] == '-' ? 1 : 0;
+        var negative = index != 0;
+        var digits = 0UL;
+        var point = text.Length;
+
+        for ( ; index < text.Length; index++ )
+        {
+            var digit = (uint) text[index] - '0';
+
+            if ( digit <= 9 )
+            {
+                digits = digits * 10 + digit;
+            }
+            else if ( text[index] == '.' )
+            {
+                point = index + 1;
+            }
+            else
+            {
+                hash = 0;
+                return false;
+            }
+        }
+
+        var decimals = text.Length - point;
+
+        while ( decimals > 0 && digits % 10 == 0 )
+        {
+            digits /= 10;
+            decimals--;
+        }
+
+        hash = decimals == 0
+            ? FromInteger( digits, negative )
+            : FromFraction( digits, -decimals, negative );
+
+        return true;
+    }
+
+    private static ulong FromAnyNumber( ReadOnlySpan<byte> text )
+    {
         // read the digits as an integer without the zeros at its end, and a power of ten
 
         var (digits, power, zeros, decimals) = (0UL, 0, 0, 0);
@@ -80,24 +132,44 @@ internal static class DigestHash
                     for ( ; zeros > 0; zeros-- )
                         digits *= 10;
 
-                    digits = digits * 10 + value - '0'; // it wraps when there are many digits, which is fine for a hash
+                    digits = digits * 10 + value - '0';
                     decimals += fraction ? 1 : 0;
                     break;
             }
         }
 
-        if ( digits == 0 )
-            return Prime2;
+        var exponent = (long) power - decimals + zeros;
 
-        return Mix( negative ? ~digits : digits, (ulong) ((long) power - decimals + zeros) );
+        if ( digits == 0 || exponent >= 0 )
+        {
+            // an integer, which wraps to the same value as when its digits are written in full. After 64 times there
+            // is nothing left of it.
+
+            for ( var count = Math.Min( exponent, 64 ); count > 0; count-- )
+                digits *= 10;
+
+            return FromInteger( digits, negative );
+        }
+
+        return FromFraction( digits, exponent, negative );
     }
+
+    private static ulong FromFraction( ulong digits, long exponent, bool negative ) =>
+        Mix( negative ? ~digits : digits, (ulong) exponent );
+
+    private static ulong FromInteger( ulong value, bool negative ) =>
+        Mix( negative ? 0 - value : value, Prime2 );
 
     public static Digest ReadNumber( long value )
     {
-        Span<byte> text = stackalloc byte[32];
-        Utf8Formatter.TryFormat( value, text, out var length );
+        var negative = value < 0;
+        var magnitude = negative ? 0UL - (ulong) value : (ulong) value;
+        var length = negative ? 2 : 1;
 
-        return new Digest( FromNumber( text[..length] ), length );
+        for ( var rest = magnitude; rest >= 10; rest /= 10 )
+            length++;
+
+        return new Digest( FromInteger( magnitude, negative ), length );
     }
 
     public static Digest ReadNumber( double value )
@@ -111,15 +183,23 @@ internal static class DigestHash
 
     public static ulong FromBytes( ReadOnlySpan<byte> text )
     {
-        var hash = (ulong) text.Length;
+        var hash = (ulong) text.Length * Prime2;
 
         for ( ; text.Length >= 8; text = text[8..] )
             hash = Mix( hash, BinaryPrimitives.ReadUInt64LittleEndian( text ) );
 
         var tail = 0UL;
 
-        foreach ( var value in text )
-            tail = (tail << 8) | value;
+        if ( text.Length >= 4 )
+        {
+            // the two reads overlap when there are fewer than eight bytes
+
+            tail = ((ulong) BinaryPrimitives.ReadUInt32LittleEndian( text ) << 32) | BinaryPrimitives.ReadUInt32LittleEndian( text[^4..] );
+        }
+        else if ( text.Length > 0 )
+        {
+            tail = ((ulong) text[0] << 16) | ((ulong) text[text.Length >> 1] << 8) | text[^1];
+        }
 
         return Mix( hash, tail );
     }

@@ -5,18 +5,23 @@ namespace Hyperbee.Json.Patch.Diff;
 /// <summary>
 /// A pooled hash table that has two numbers for each key. Both are zero for a new key.
 /// </summary>
+/// <remarks>
+/// The caller must set the first number of a key that it adds, because zero means that the slot is free.
+/// </remarks>
 internal readonly struct KeyMap
 {
+    internal struct Entry
+    {
+        public ulong Key;
+        public int First;
+        public int Second;
+    }
+
     // random, so that a document can't be written to fill slots that are next to each other
     private static readonly ulong Multiplier = BitConverter.ToUInt64( Guid.NewGuid().ToByteArray(), 8 ) | 1;
 
-    private readonly ulong[] _keys;
-    private readonly bool[] _used;
+    private readonly Entry[] _entries;
     private readonly int _shift;
-
-    public int[] First { get; }
-
-    public int[] Second { get; }
 
     public KeyMap( int capacity )
     {
@@ -30,15 +35,11 @@ internal readonly struct KeyMap
         var length = 1 << bits;
 
         _shift = 64 - bits;
-        _keys = ArrayPool<ulong>.Shared.Rent( length );
-        _used = ArrayPool<bool>.Shared.Rent( length );
-        First = ArrayPool<int>.Shared.Rent( length );
-        Second = ArrayPool<int>.Shared.Rent( length );
-
-        _used.AsSpan( 0, length ).Clear();
-        First.AsSpan( 0, length ).Clear();
-        Second.AsSpan( 0, length ).Clear();
+        _entries = ArrayPool<Entry>.Shared.Rent( length );
+        _entries.AsSpan( 0, length ).Clear();
     }
+
+    public ref Entry this[int slot] => ref _entries[slot];
 
     /// <summary>
     /// The slot of a key, or -1.
@@ -46,15 +47,13 @@ internal readonly struct KeyMap
     public int Find( ulong key )
     {
         var slot = Search( key );
-        return _used[slot] ? slot : -1;
+        return _entries[slot].First != 0 ? slot : -1;
     }
 
     public int GetOrAdd( ulong key )
     {
         var slot = Search( key );
-
-        _keys[slot] = key;
-        _used[slot] = true;
+        _entries[slot].Key = key;
 
         return slot;
     }
@@ -64,17 +63,11 @@ internal readonly struct KeyMap
         var last = (1 << (64 - _shift)) - 1;
         var slot = (int) ((key * Multiplier) >> _shift);
 
-        while ( _used[slot] && _keys[slot] != key )
+        while ( _entries[slot].First != 0 && _entries[slot].Key != key )
             slot = (slot + 1) & last;
 
         return slot;
     }
 
-    public void Dispose()
-    {
-        ArrayPool<ulong>.Shared.Return( _keys );
-        ArrayPool<bool>.Shared.Return( _used );
-        ArrayPool<int>.Shared.Return( First );
-        ArrayPool<int>.Shared.Return( Second );
-    }
+    public void Dispose() => ArrayPool<Entry>.Shared.Return( _entries );
 }

@@ -37,6 +37,11 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
         /// The lowest cost of a child that is not in the other item.
         /// </summary>
         public int MinChildCost { get; init; }
+
+        /// <summary>
+        /// Whether the item has so many children that no source item has, that it always is smaller to replace.
+        /// </summary>
+        public bool IsNew { get; init; }
     }
 
     private readonly record struct ChildDigest( ulong Name, ulong Hash, int Size, bool IsContainer );
@@ -88,11 +93,11 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
                 break;
 
             while ( sourceStart < sourceEnd && targetStart < targetEnd && _reader.DeepEquals( _items[source + sourceStart], _items[target + targetStart] ) )
-                _matches[matches + sourceStart++] = targetStart++;
+                _matches[matches + sourceStart++] = targetStart++ | IsEqual;
         }
 
         while ( sourceStart < sourceEnd && targetStart < targetEnd && _reader.DeepEquals( _items[source + sourceEnd - 1], _items[target + targetEnd - 1] ) )
-            _matches[matches + --sourceEnd] = --targetEnd;
+            _matches[matches + --sourceEnd] = --targetEnd | IsEqual;
 
         sourceCount = sourceEnd - sourceStart;
         targetCount = targetEnd - targetStart;
@@ -110,6 +115,7 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
 
         AddDigests( source + sourceStart, sourceCount );
         AddDigests( target + targetStart, targetCount );
+        OrderChildren( digests );
 
         var onlyValues = true;
 
@@ -249,7 +255,8 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
         var height = sourceEnd - sourceStart;
         var width = targetEnd - targetStart;
 
-        var costs = ArrayPool<long>.Shared.Rent( width + 1 ); // the costs of one row
+        var costArray = ArrayPool<long>.Shared.Rent( width + 1 );
+        var costs = costArray.AsSpan( 0, width + 1 ); // the costs of one row
         var steps = ArrayPool<byte>.Shared.Rent( height * width ); // the last step to each cell
 
         // where to leave the window: the last cell, unless there is more to align
@@ -265,9 +272,17 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
         var adds = partial ? ArrayPool<long>.Shared.Rent( width + 1 ) : null; // the cost to add all up to a column
 
         if ( partial )
-            costs.AsSpan( 0, width + 1 ).CopyTo( adds );
+            costs.CopyTo( adds );
 
         var targets = _digests.AsSpan( target, width );
+
+        // what the loop needs of each target, close together
+
+        var columnArray = ArrayPool<TargetColumn>.Shared.Rent( width );
+        var columns = columnArray.AsSpan( 0, width );
+
+        for ( var x = 0; x < width; x++ )
+            columns[x] = new TargetColumn( targets[x] );
 
         for ( var y = 1; y <= height; y++ )
         {
@@ -278,12 +293,20 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
             costs[0] = left;
 
             var line = steps.AsSpan( (y - 1) * width, width );
+            var otherBits = ~item.ChildBits;
 
-            for ( var x = 1; x <= width; x++ )
+            for ( var index = 0; index < line.Length; index++ )
             {
+                var x = index + 1;
                 var above = costs[x];
+                ref readonly var columnTarget = ref columns[index];
 
-                var cost = diagonal + GetChangeCost( item, targets[x - 1], out _ );
+                // most pairs are clearly too different, and the bits show that without a look at the children
+
+                var cost = diagonal + (CountBits( columnTarget.ChildBits & otherBits ) > columnTarget.MaxOtherBits
+                    ? columnTarget.AddCost
+                    : GetChangeCost( item, targets[index], out _ ));
+
                 var step = pair;
 
                 if ( above + OperationCost < cost )
@@ -292,7 +315,7 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
                     step = remove;
                 }
 
-                var addCost = left + OperationCost + targets[x - 1].Size;
+                var addCost = left + columnTarget.AddCost;
 
                 if ( addCost < cost )
                 {
@@ -300,7 +323,7 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
                     step = add;
                 }
 
-                line[x - 1] = step;
+                line[index] = step;
                 costs[x] = left = cost;
                 diagonal = above;
 
@@ -337,8 +360,9 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
             }
         }
 
-        ArrayPool<long>.Shared.Return( costs );
+        ArrayPool<long>.Shared.Return( costArray );
         ArrayPool<byte>.Shared.Return( steps );
+        ArrayPool<TargetColumn>.Shared.Return( columnArray );
 
         if ( partial )
             ArrayPool<long>.Shared.Return( adds );
@@ -346,12 +370,23 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
         return (sourceNext, targetNext);
     }
 
+    private readonly struct TargetColumn( in ItemDigest target )
+    {
+        public readonly ulong ChildBits = target.ChildBits;
+
+        // the cost to add the target, which is also the cost to replace another item with it
+        public readonly long AddCost = OperationCost + target.Size;
+
+        // with more bits than this that the source doesn't have, it is smaller to replace the source
+        public readonly int MaxOtherBits = target.IsNew ? -1 : (int) Math.Min( 64, (OperationCost + (long) target.Size) / target.MinChildCost );
+    }
+
     // the cost to turn one item into another, and whether it is to replace the item as a whole
 
     private long GetChangeCost( int source, int target, out bool replace ) =>
         GetChangeCost( _digests[source], _digests[target], out replace );
 
-    [MethodImpl( MethodImplOptions.AggressiveInlining )]
+    [MethodImpl( MethodImplOptions.NoInlining )] // the loop over a table is faster without it
     private long GetChangeCost( in ItemDigest source, in ItemDigest target, out bool replace )
     {
         replace = false;
@@ -393,7 +428,7 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
         var sources = _children.AsSpan( source.ChildStart, source.ChildCount );
         var targets = _children.AsSpan( target.ChildStart, target.ChildCount );
 
-        // the children of an object are in the order of their names
+        // the children of both objects have the same order
 
         var (sourceIndex, targetIndex, cost) = (0, 0, 0L);
 
@@ -472,44 +507,58 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
         var (source, target) = (alignment.Source, alignment.Target);
         var sourceCount = sourceEnd - sourceStart;
 
-        var keys = new KeyMap( anchors == AnchorKind.Item ? sourceCount : CountChildren( source + sourceStart, source + sourceEnd - 1 ) );
+        var keyCount = anchors == AnchorKind.Item ? sourceCount : CountChildren( source + sourceStart, source + sourceEnd - 1 );
+        var keys = new KeyMap( keyCount );
         var candidates = ArrayPool<int>.Shared.Rent( sourceCount ); // a target index for each source item, or -1
+        var slots = ArrayPool<int>.Shared.Rent( Math.Max( sourceCount, keyCount ) ); // the slot of each source key
+        var slotCount = 0;
 
         for ( var index = sourceStart; index < sourceEnd; index++ )
         {
             for ( var (key, count) = (0, CountKeys( source + index, anchors )); key < count; key++ )
             {
-                ref var item = ref keys.First[keys.GetOrAdd( GetKey( source + index, key, anchors ) )];
+                var slot = keys.GetOrAdd( GetKey( source + index, key, anchors ) );
+                ref var item = ref keys[slot].First;
+
                 item = item == 0 ? index + 1 : -1;
+                slots[slotCount++] = slot;
             }
         }
 
         for ( var index = targetStart; index < targetEnd; index++ )
         {
+            var newCost = 0L; // the cost of the children that no source item has
+
             for ( var (key, count) = (0, CountKeys( target + index, anchors )); key < count; key++ )
             {
                 var slot = keys.Find( GetKey( target + index, key, anchors ) );
 
                 if ( slot >= 0 )
-                    keys.Second[slot] = keys.Second[slot] == 0 ? index + 1 : -1;
+                    keys[slot].Second = keys[slot].Second == 0 ? index + 1 : -1;
+                else if ( anchors == AnchorKind.Child )
+                    newCost += GetMinCost( _children[_digests[target + index].ChildStart + key] );
             }
+
+            if ( newCost > OperationCost + (long) _digests[target + index].Size )
+                _digests[target + index] = _digests[target + index] with { IsNew = true };
         }
 
         // each key that occurs once in both is a vote for a pair of items, and the pair with the most votes wins
 
         const int maxVotes = 16;
         Span<int> votes = stackalloc int[maxVotes];
+        slotCount = 0;
 
         for ( var index = sourceStart; index < sourceEnd; index++ )
         {
             var voteCount = 0;
 
-            for ( var (key, count) = (0, CountKeys( source + index, anchors )); key < count && voteCount < maxVotes; key++ )
+            for ( var count = CountKeys( source + index, anchors ); count > 0; count-- )
             {
-                var slot = keys.Find( GetKey( source + index, key, anchors ) );
+                var slot = slots[slotCount++];
 
-                if ( keys.First[slot] > 0 && keys.Second[slot] > 0 )
-                    votes[voteCount++] = keys.Second[slot] - 1;
+                if ( voteCount < maxVotes && keys[slot].First > 0 && keys[slot].Second > 0 )
+                    votes[voteCount++] = keys[slot].Second - 1;
             }
 
             candidates[index - sourceStart] = GetMostFrequent( votes[..voteCount] );
@@ -523,6 +572,7 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
         ArrayPool<int>.Shared.Return( chain );
 
         ArrayPool<int>.Shared.Return( candidates );
+        ArrayPool<int>.Shared.Return( slots );
         keys.Dispose();
     }
 
@@ -690,10 +740,6 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
             : GetContainerDigest( node, kind, keepChildren: true );
 
         var count = _children.Count - start;
-
-        if ( kind == NodeKind.Object && count > 1 )
-            SortByName( start, count );
-
         var (bits, minCost) = (0UL, int.MaxValue);
 
         foreach ( ref readonly var child in _children.AsSpan( start, count ) )
@@ -703,6 +749,58 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
         }
 
         _digests.Add( new ItemDigest( digest.Hash, digest.Size, kind, start, count ) { ChildBits = bits, MinChildCost = minCost } );
+    }
+
+    /// <summary>
+    /// Gives the children of the objects the same order, so that two objects can be compared from start to end.
+    /// </summary>
+    private void OrderChildren( int firstDigest )
+    {
+        // records usually have the same names in the same order already
+
+        var digests = _digests.AsSpan( firstDigest, _digests.Count - firstDigest );
+        ReadOnlySpan<ChildDigest> first = default;
+        var sort = false;
+
+        foreach ( ref readonly var digest in digests )
+        {
+            if ( digest.Kind != NodeKind.Object )
+                continue;
+
+            ReadOnlySpan<ChildDigest> children = _children.AsSpan( digest.ChildStart, digest.ChildCount );
+
+            if ( first.IsEmpty )
+                first = children;
+
+            if ( !HasSameNames( first, children ) )
+            {
+                sort = true;
+                break;
+            }
+        }
+
+        if ( !sort )
+            return;
+
+        foreach ( ref readonly var digest in digests )
+        {
+            if ( digest.Kind == NodeKind.Object && digest.ChildCount > 1 )
+                SortByName( digest.ChildStart, digest.ChildCount );
+        }
+    }
+
+    private static bool HasSameNames( ReadOnlySpan<ChildDigest> left, ReadOnlySpan<ChildDigest> right )
+    {
+        if ( left.Length != right.Length )
+            return false;
+
+        for ( var index = 0; index < left.Length; index++ )
+        {
+            if ( left[index].Name != right[index].Name )
+                return false;
+        }
+
+        return true;
     }
 
     private Digest GetContainerDigest( TNode node, NodeKind kind, bool keepChildren )

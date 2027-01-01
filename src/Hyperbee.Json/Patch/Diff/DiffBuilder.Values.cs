@@ -33,7 +33,7 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
 
         for ( var index = 0; index < height; index++ )
         {
-            ref var first = ref rows.First[rows.GetOrAdd( _digests[source + index].Hash )];
+            ref var first = ref rows[rows.GetOrAdd( _digests[source + index].Hash )].First;
             next[index] = first;
             first = index + 1;
         }
@@ -53,7 +53,7 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
         for ( var x = 1; x <= width; x++ )
         {
             var slot = rows.Find( _digests[target + x - 1].Hash );
-            var equalRows = slot < 0 ? 0 : rows.First[slot];
+            var equalRows = slot < 0 ? 0 : rows[slot].First;
 
             for ( var index = equalRows; index > 0; index = next[index - 1] )
                 equal[(index - 1) >> 6] |= 1UL << ((index - 1) & 63);

@@ -23,10 +23,12 @@ internal readonly struct ElementDiffReader : IDiffReader<JsonElement, JsonProper
 
     internal static bool AreEqual( JsonElement left, JsonElement right )
     {
-        if ( left.ValueKind != right.ValueKind )
+        var kind = left.ValueKind;
+
+        if ( kind != right.ValueKind )
             return false;
 
-        if ( left.ValueKind is JsonValueKind.True or JsonValueKind.False or JsonValueKind.Null or JsonValueKind.Undefined )
+        if ( kind is JsonValueKind.True or JsonValueKind.False or JsonValueKind.Null or JsonValueKind.Undefined )
             return true;
 
 #if !NETSTANDARD
@@ -132,15 +134,7 @@ internal readonly struct ElementDiffReader : IDiffReader<JsonElement, JsonProper
                     if ( !raw.Contains( (byte) '\\' ) )
                         return new Digest( DigestHash.FromBytes( raw[1..^1] ), raw.Length );
 #endif
-                    try
-                    {
-                        var text = node.GetString()!;
-                        return new Digest( DigestHash.FromText( text ), text.Length + 2 );
-                    }
-                    catch ( InvalidOperationException )
-                    {
-                        return new Digest( 0, 8 ); // an escaped surrogate that is not a part of a pair
-                    }
+                    return ReadText( node );
                 }
 
             case JsonValueKind.Number:
@@ -163,6 +157,19 @@ internal readonly struct ElementDiffReader : IDiffReader<JsonElement, JsonProper
 
             default:
                 return new Digest( DigestHash.Null, 4 );
+        }
+    }
+
+    private static Digest ReadText( JsonElement node )
+    {
+        try
+        {
+            var text = node.GetString()!;
+            return new Digest( DigestHash.FromText( text ), text.Length + 2 );
+        }
+        catch ( InvalidOperationException )
+        {
+            return new Digest( 0, 8 ); // an escaped surrogate that is not a part of a pair
         }
     }
 }

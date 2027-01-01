@@ -90,9 +90,9 @@ Hyperbee.Json uses the least memory on all 29 benchmark queries, and it's faster
 | Hyperbee.Json on | Against      | Average speed     | Average memory |
 |------------------|--------------|-------------------|----------------|
 | `JsonElement`    | JsonCons     | 1.9 times as fast | 13 times less  |
-| `JsonElement`    | Newtonsoft   | 1.7 times as fast | 10 times less  |
+|                  | Newtonsoft   | 1.7 times as fast | 10 times less  |
 | `JsonNode`       | JsonPath.Net | 12 times as fast  | 82 times less  |
-| `JsonNode`       | Newtonsoft   | 2.3 times as fast | 12 times less  |
+|                  | Newtonsoft   | 2.3 times as fast | 12 times less  |
 
 Here are 10 of the queries, run on the standard book store document. The best result in each row is bold.
 

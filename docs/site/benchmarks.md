@@ -14,9 +14,9 @@ and is faster on average than each of the other libraries:
 | Hyperbee.Json on | Compared with              | Average speed     | Average allocation |
 |------------------|----------------------------|-------------------|--------------------|
 | `JsonElement`    | JsonCons.JsonPath          | 1.9 times as fast | 13 times less      |
-| `JsonElement`    | Newtonsoft.Json, `JObject` | 1.7 times as fast | 10 times less      |
+|                  | Newtonsoft.Json, `JObject` | 1.7 times as fast | 10 times less      |
 | `JsonNode`       | JsonPath.Net               | 12 times as fast  | 82 times less      |
-| `JsonNode`       | Newtonsoft.Json, `JObject` | 2.3 times as fast | 12 times less      |
+|                  | Newtonsoft.Json, `JObject` | 2.3 times as fast | 12 times less      |
 
 > .NET 10, BenchmarkDotNet on an Intel Xeon 2.60GHz cloud machine, median of five runs. `#First()` takes only the first match. `NA` indicates the library
 > does not support that query.

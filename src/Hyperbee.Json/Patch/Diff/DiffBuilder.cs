@@ -23,6 +23,9 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
     // above this many comparisons of names, look the names up in a dictionary
     private const int MaxNameComparisons = 1024;
 
+    // in _matches, for an item that was compared and is equal. No array has this many items in practice.
+    private const int IsEqual = 1 << 30;
+
     [ThreadStatic]
     private static DiffBuilder<TNode, TProperty, TReader> _idle;
 
@@ -257,7 +260,7 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
     private void DiffItems( int sourceStart, int sourceCount, int targetStart, int targetCount, int offset )
     {
         // _matches has the target index for each source item, or -1 when the item is removed. The indexes only go
-        // up, so a target item that has no source item is added.
+        // up, so a target item that has no source item is added. IsEqual marks the items that need no other look.
 
         var (matches, digests, children) = (_matches.Count, _digests.Count, _children.Count);
         _matches.AddSpan( sourceCount ).Fill( -1 );
@@ -288,7 +291,7 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
                 continue;
             }
 
-            var next = sourceIndex < sourceCount ? _matches[matches + sourceIndex] : targetCount;
+            var next = sourceIndex < sourceCount ? _matches[matches + sourceIndex] & ~IsEqual : targetCount;
 
             for ( ; targetIndex < next; targetIndex++ )
                 AddItemOperation( PatchOperationType.Add, offset + targetIndex, _items[targetStart + targetIndex], hasValue: true );
@@ -306,8 +309,8 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
         {
             targetIndex = _matches[matches + sourceIndex];
 
-            if ( targetIndex < 0 )
-                continue;
+            if ( targetIndex < 0 || (targetIndex & IsEqual) != 0 )
+                continue; // removed, or equal
 
             var source = _items[sourceStart + sourceIndex];
             var target = _items[targetStart + targetIndex];
@@ -347,6 +350,7 @@ internal sealed partial class DiffBuilder<TNode, TProperty, TReader>
 
         AddDigest( source );
         AddDigest( target );
+        OrderChildren( digests );
         DiffItem( source, target, digests, digests + 1 );
 
         _digests.Truncate( digests );

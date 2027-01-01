@@ -7,15 +7,15 @@ Intel Core i9-9980HK CPU 2.40GHz, 1 CPU, 16 logical and 8 physical cores
   .NET 10 : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
 
 
- | Method                   |        Mean |      Error |     StdDev |  Allocated
- | :----------------------- | ----------: | ---------: | ---------: | ---------:
- | Hyperbee_JsonElement     |    448.1 ns |   52.32 ns |   34.61 ns |      224 B
- | Hyperbee_JsonNode        |    451.3 ns |   34.38 ns |   24.86 ns |      160 B
- | JsonEverything_JsonNode  |    947.6 ns |   99.09 ns |   71.65 ns |      944 B
- | JsonCons_JsonElement     |  4,009.1 ns |  168.08 ns |  131.23 ns |     4296 B
- |                          |             |            |            |           
- | Hyperbee_JsonNode        |    531.3 ns |   54.48 ns |   42.54 ns |      152 B
- | Hyperbee_JsonElement     |    595.6 ns |   96.63 ns |   75.44 ns |      184 B
- | JsonEverything_JsonNode  |    613.4 ns |   72.10 ns |   56.29 ns |      744 B
- | JsonCons_JsonElement     |  4,162.8 ns |  453.76 ns |  354.27 ns |     3592 B
+ | Method                   |        Mean |      Error |    StdDev |  Allocated
+ | :----------------------- | ----------: | ---------: | --------: | ---------:
+ | Hyperbee_JsonNode        |    394.5 ns |   13.21 ns |   8.74 ns |      160 B
+ | Hyperbee_JsonElement     |    439.7 ns |   24.07 ns |  18.79 ns |      224 B
+ | JsonEverything_JsonNode  |    743.3 ns |   93.95 ns |  73.35 ns |      944 B
+ | JsonCons_JsonElement     |  3,894.2 ns |  120.39 ns |  79.63 ns |     4296 B
+ |                          |             |            |           |           
+ | Hyperbee_JsonNode        |    332.8 ns |   23.37 ns |  16.90 ns |      152 B
+ | Hyperbee_JsonElement     |    359.9 ns |   12.50 ns |   8.27 ns |      184 B
+ | JsonEverything_JsonNode  |    498.3 ns |   33.79 ns |  24.43 ns |      744 B
+ | JsonCons_JsonElement     |  3,009.2 ns |   70.74 ns |  46.79 ns |     3592 B
 ```

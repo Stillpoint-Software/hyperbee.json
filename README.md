@@ -167,10 +167,10 @@ Patches stay small. When one record is inserted at the front of 300, Hyperbee.Js
 
 | Compared with | Average speed     | Average memory |
 |---------------|-------------------|----------------|
-| JsonCons      | 13 times as fast  | 117 times less |
-| JsonPatch.Net | 1.3 times as fast | 30 times less  |
+| JsonCons      | 14 times as fast  | 117 times less |
+| JsonPatch.Net | 1.7 times as fast | 32 times less  |
 
-That insert raises the memory averages. Without it, Hyperbee.Json allocates 56 times less than JsonCons, and 15 times less than JsonPatch.Net.
+That insert raises the memory averages. Without it, Hyperbee.Json allocates 56 times less than JsonCons, and 16 times less than JsonPatch.Net.
 
 [Benchmarks](https://stillpoint-software.github.io/hyperbee.json/benchmarks/jsondiff.html) · [Compare documents](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/diff.html) · [Apply a diff](https://stillpoint-software.github.io/hyperbee.json/jsonpatch/diff.html#apply-a-diff)
 

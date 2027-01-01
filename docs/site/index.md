@@ -75,6 +75,7 @@ foreach ( var title in document.Select( "$.book[?(@.price < 10)].title" ) )
 - **Comprehensive JSON Support:** JSON Path, JSON Pointer, JSON Patch, and JSON Diff in one package.
 - **Conformance:** Passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite). Follows [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html) for JSON Path, [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html) for JSON Pointer, and [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html) for JSON Patch.
 - **Supports both `JsonElement` and `JsonNode`:** Works seamlessly with both JSON document types.
+- **No package dependencies** on .NET 10 and 11.
 
 ## What is included
 

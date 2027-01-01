@@ -15,6 +15,9 @@ hero:
     - text: Get started
       link: jsonpath/overview.html
       icon: right-arrow
+    - text: Benchmarks
+      link: benchmarks.html
+      variant: secondary
     - text: View on GitHub
       link: https://github.com/Stillpoint-Software/hyperbee.json
       icon: external
@@ -56,7 +59,7 @@ support additional document types and functions.
 
 ## Features
 
-- **High Performance:** Selects a value from a small document in about 150 ns. [See the timings](jsonpath/whats-new.html#faster-queries).
+- **High Performance:** Selects a value from a small document in about 150 ns. [See the benchmarks](benchmarks.html).
 - **Low Memory Allocations:** Most queries that have run before allocate about 100 bytes, even on a document with 20,000 objects. [See the numbers](jsonpath/whats-new.html#less-memory).
 - **Comprehensive JSON Support:** Supports JSONPath, JsonPointer, JsonPatch, and JsonDiff.
 - **Conformance:** Passes all 753 cases in the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite). Adheres to the JSONPath Specification [RFC 9535](https://www.rfc-editor.org/rfc/rfc9535.html), JSONPointer [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html), and JsonPatch [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html).

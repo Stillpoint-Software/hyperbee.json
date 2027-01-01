@@ -9,19 +9,17 @@ using JsonEverything = Json.Path;
 
 namespace Hyperbee.Json.Benchmark;
 
+// Compares JSONPath libraries on the book store document. The README and the docs show the results.
+//
+// Only the query is timed. The documents are parsed in the setup, and the first runs of each query are warmup, which
+// isn't counted. Every match is read. JsonCons and JsonEverything reuse a parsed query. Newtonsoft takes the query text
+// on every call, and Hyperbee.Json looks the text up in its query cache.
 
+[WarmupCount( 8 )]
+[IterationCount( 15 )]
+[IterationTime( 100 )]
 public class JsonPathBenchmark
 {
-    /*
-    [Params(
-|      | `$..* First()`
-       | `$..*`
-       | `$..price`
-       | `$.store.book[?(@.price == 8.99)]`
-       | `$.store.book[0]`
-    )]
-    */
-
     [Params(
         // Root and Wildcard
         "$",
@@ -71,7 +69,10 @@ public class JsonPathBenchmark
     public JsonNode _node;
     public JsonElement _element;
     private JObject _jObject;
-
+    private JsonSelector _jsonCons;
+    private JsonEverything.JsonPath _jsonEverything;
+    private string _query;
+    private bool _first;
 
     public Consumer _consumer = new();
 
@@ -122,6 +123,10 @@ public class JsonPathBenchmark
         _jObject = JObject.Parse( Document );
         _node = JsonNode.Parse( Document )!;
         _element = JsonDocument.Parse( Document ).RootElement;
+
+        (_query, _first) = GetFilter();
+        _jsonCons = JsonSelector.Parse( _query );
+        _jsonEverything = JsonEverything.JsonPath.Parse( _query );
     }
 
     public (string, bool) GetFilter()
@@ -142,58 +147,17 @@ public class JsonPathBenchmark
     }
 
     [Benchmark( Description = "Hyperbee.JsonElement" )]
-    public void Hyperbee_JsonElement()
-    {
-        var (filter, first) = GetFilter();
-        var select = _element.Select( filter );
+    public void Hyperbee_JsonElement() => Consume( _element.Select( _query ), _first );
 
-        Consume( select, first );
-    }
+    [Benchmark( Description = "Hyperbee.JsonNode" )]
+    public void Hyperbee_JsonNode() => Consume( _node.Select( _query ), _first );
 
-    //[Benchmark( Description = "Hyperbee.JsonNode" )]
-    public void Hyperbee_JsonNode()
-    {
-        var (filter, first) = GetFilter();
+    [Benchmark( Description = "Newtonsoft.JObject" )]
+    public void Newtonsoft_JObject() => Consume( _jObject.SelectTokens( _query ), _first );
 
-        var node = JsonNode.Parse( Document )!;
-        var select = node.Select( filter );
+    [Benchmark( Description = "JsonEverything.JsonNode" )]
+    public void JsonEverything_JsonNode() => Consume( _jsonEverything.Evaluate( _node ).Matches!, _first );
 
-        Consume( select, first );
-    }
-
-    //[Benchmark( Description = "Newtonsoft.JObject" )]
-    public void Newtonsoft_JObject()
-    {
-        var (filter, first) = GetFilter();
-
-        var jObject = JObject.Parse( Document );
-        var select = jObject.SelectTokens( filter );
-
-        Consume( select, first );
-    }
-
-    //[Benchmark( Description = "JsonEverything.JsonNode" )]
-    public void JsonEverything_JsonNode()
-    {
-        var (filter, first) = GetFilter();
-
-        var path = JsonEverything.JsonPath.Parse( filter );
-        var node = JsonNode.Parse( Document )!;
-        var select = path.Evaluate( node ).Matches!;
-
-        Consume( select, first );
-    }
-
-    //[Benchmark( Description = "JsonCons.JsonElement" )]
-    public void JsonCons_JsonElement()
-    {
-        var (filter, first) = GetFilter();
-
-        var path = JsonSelector.Parse( filter )!;
-        var element = JsonDocument.Parse( Document ).RootElement;
-        var select = path.Select( element );
-
-        Consume( select, first );
-    }
-
+    [Benchmark( Description = "JsonCons.JsonElement" )]
+    public void JsonCons_JsonElement() => Consume( _jsonCons.Select( _element ), _first );
 }

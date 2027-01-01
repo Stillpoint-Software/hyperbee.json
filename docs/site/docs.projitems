@@ -13,6 +13,7 @@
     <None Include="$(MSBuildThisFileDirectory)additional-classes\dynamic.md" />
     <None Include="$(MSBuildThisFileDirectory)additional-classes\elements.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks.md" />
+    <None Include="$(MSBuildThisFileDirectory)benchmarks\jsonpath.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks\jsonmergepatch.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks\jsonpointer.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks\jsonpatch.md" />

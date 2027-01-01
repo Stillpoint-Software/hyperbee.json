@@ -109,9 +109,9 @@ Console.WriteLine( node.ToJsonString() );
 
 | Compared with | Average speed     | Average memory |
 |---------------|-------------------|----------------|
-| JsonCons      | 6.6 times as fast | 3.5 times less |
-| JsonPatch.Net | 5.8 times as fast | 21 times less  |
-| ASP.NET Core  | 6.9 times as fast | 60 times less  |
+| JsonCons      | 6.4 times as fast | 3.5 times less |
+| JsonPatch.Net | 5.6 times as fast | 21 times less  |
+| ASP.NET Core  | 6.5 times as fast | 60 times less  |
 
 These averages apply a patch that is already in memory. Hyperbee.Json changes a `JsonNode` in place, while JsonPatch.Net returns a copy. With reading the patch included, Hyperbee.Json is 2.5 times as fast as JsonPatch.Net, and allocates 2.5 times less.
 

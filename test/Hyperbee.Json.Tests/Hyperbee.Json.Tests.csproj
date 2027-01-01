@@ -14,6 +14,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="TestSupport\Json\BookStore.json" />
+    <EmbeddedResource Include="Patch\Suite\*.json" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />

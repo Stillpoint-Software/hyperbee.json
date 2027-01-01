@@ -3,416 +3,170 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Hyperbee.Json.Core;
-using Hyperbee.Json.Pointer;
 
 namespace Hyperbee.Json.Patch;
 
-// https://datatracker.ietf.org/doc/html/rfc6902/
-
+/// <summary>
+/// A JSON Patch: a list of operations that change a JSON document, as defined by
+/// <see href="https://www.rfc-editor.org/rfc/rfc6902.html">RFC 6902</see>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Deserialize a patch from JSON, or create one from <see cref="PatchOperation"/> values.
+/// </para>
+/// <para>
+/// A patch applies completely or not at all. When an operation fails, the operations before it are undone.
+/// </para>
+/// <para>
+/// A patch can be applied any number of times, and by several threads at once.
+/// The documents it is applied to must not be shared between threads.
+/// </para>
+/// </remarks>
 [JsonConverter( typeof( JsonPatchConverter ) )]
 public class JsonPatch : IEnumerable<PatchOperation>
 {
-    private readonly List<PatchOperation> _operations = [];
+    private readonly List<PatchOperation> _operations;
+    private PreparedOperation[] _prepared;
 
+    /// <summary>Creates a patch from operations.</summary>
+    /// <param name="operations">The operations, in the order they apply.</param>
     public JsonPatch( params PatchOperation[] operations )
     {
-        _operations.AddRange( operations );
+        _operations = [.. operations];
     }
 
-    public void Apply( JsonNode node ) => Apply( node, _operations );
+    /// <summary>Creates a patch from operations, such as the result of a diff.</summary>
+    /// <param name="operations">The operations, in the order they apply.</param>
+    public JsonPatch( IEnumerable<PatchOperation> operations )
+    {
+        _operations = [.. operations];
+    }
 
+    private JsonPatch( List<PatchOperation> operations, bool _ )
+    {
+        _operations = operations;
+    }
+
+    // Takes ownership of the list, so the converter does not copy it.
+    internal static JsonPatch FromList( List<PatchOperation> operations ) => new( operations, true );
+
+    /// <summary>
+    /// Applies the patch to a node in place.
+    /// </summary>
+    /// <param name="node">The document to change. It is unchanged when the patch fails.</param>
+    /// <exception cref="JsonPatchException">
+    /// An operation failed, or the patch replaced the whole document with a different type of value. An object
+    /// cannot become an array in place, so use <see cref="ApplyTo"/> for such a patch.
+    /// </exception>
+    public void Apply( JsonNode node )
+    {
+        if ( !TryRun( ref node, RootMode.InPlace, out var error, out var exception ) )
+            throw new JsonPatchException( error, exception );
+    }
+
+    /// <summary>
+    /// Applies the patch to an element, and returns the result as a new document.
+    /// </summary>
+    /// <param name="element">The document to read. It does not change.</param>
+    /// <returns>The patched document, or null when it is a JSON null.</returns>
+    /// <remarks>
+    /// The result reads unchanged parts from <paramref name="element"/>, so keep its <see cref="JsonDocument"/>
+    /// open while you use the result, or pass <see cref="JsonElement.Clone"/>.
+    /// </remarks>
+    /// <exception cref="JsonPatchException">An operation failed.</exception>
     public JsonNode Apply( JsonElement element )
     {
         var node = JsonNodeFactory.Create( element );
-        Apply( node, _operations );
+
+        if ( !TryRun( ref node, RootMode.Discard, out var error, out var exception ) )
+            throw new JsonPatchException( error, exception );
 
         return node;
     }
 
+    /// <summary>
+    /// Applies operations to a node in place.
+    /// </summary>
+    /// <param name="node">The document to change. It is unchanged when an operation fails.</param>
+    /// <param name="patches">The operations, in the order they apply.</param>
+    /// <exception cref="JsonPatchException">An operation failed. See <see cref="Apply(JsonNode)"/>.</exception>
     public static void Apply( JsonNode node, List<PatchOperation> patches )
     {
-        var undoOperations = new Stack<PatchOperation>();
+        Exception exception = null;
 
-        try
-        {
-            ApplyInternal( node, patches, undoOperations.Push );
-        }
-        catch
-        {
-            try
-            {
-                ApplyInternal( node, undoOperations, null );
-            }
-            catch
-            {
-                throw new JsonPatchException( "Failed patch rollback." );
-            }
-
-            throw;
-        }
+        if ( !PatchExecutor.TryPrepare( patches, out var prepared, out var error ) ||
+             !PatchExecutor.TryExecute( ref node, patches, prepared, RootMode.InPlace, out error, out exception ) )
+            throw new JsonPatchException( error, exception );
     }
 
-    private static void ApplyInternal( JsonNode node, IEnumerable<PatchOperation> patches, Action<PatchOperation> undo )
+    /// <summary>
+    /// Applies the patch to a node, and returns the root of the patched document.
+    /// </summary>
+    /// <param name="node">The document to change. It is unchanged when the patch fails.</param>
+    /// <returns>
+    /// <paramref name="node"/> itself, changed in place, unless the patch replaced the whole document. Then it is
+    /// the new root, or null when the new root is a JSON null or was removed.
+    /// </returns>
+    /// <exception cref="JsonPatchException">An operation failed.</exception>
+    /// <example>
+    /// <code>
+    /// node = patch.ApplyTo( node );
+    /// </code>
+    /// </example>
+    public JsonNode ApplyTo( JsonNode node )
     {
-        foreach ( var patch in patches )
-        {
-            switch ( patch.Operation )
-            {
-                case PatchOperationType.Add:
-                    AddOperation( node, patch, undo );
-                    break;
+        if ( !TryRun( ref node, RootMode.Return, out var error, out var exception ) )
+            throw new JsonPatchException( error, exception );
 
-                case PatchOperationType.Copy:
-                    CopyOperation( node, patch, undo );
-                    break;
-
-                case PatchOperationType.Move:
-                    MoveOperation( node, patch, undo );
-                    break;
-
-                case PatchOperationType.Remove:
-                    RemoveOperation( node, patch, undo );
-                    break;
-
-                case PatchOperationType.Replace:
-                    ReplaceOperation( node, patch, undo );
-                    break;
-
-                case PatchOperationType.Test:
-                    TestOperation( node, patch );
-                    break;
-
-                default:
-                    throw new JsonPatchException( $"'{patch.Operation}' is an invalid operation." );
-            }
-        }
+        return node;
     }
 
-    private static void AddOperation( JsonNode node, PatchOperation patch, Action<PatchOperation> undo )
+    /// <summary>
+    /// Applies the patch to a node, without throwing when an operation fails.
+    /// </summary>
+    /// <param name="node">The document to change. It is unchanged when the patch fails.</param>
+    /// <param name="result">The root of the patched document, as <see cref="ApplyTo"/> returns it. Null when the patch fails.</param>
+    /// <returns>True when the whole patch applied.</returns>
+    public bool TryApply( JsonNode node, out JsonNode result ) => TryApply( node, out result, out _ );
+
+    /// <summary>
+    /// Applies the patch to a node, and reports the reason when an operation fails.
+    /// </summary>
+    /// <param name="node">The document to change. It is unchanged when the patch fails.</param>
+    /// <param name="result">The root of the patched document, as <see cref="ApplyTo"/> returns it. Null when the patch fails.</param>
+    /// <param name="error">Why the patch failed, and which operation failed.</param>
+    /// <returns>True when the whole patch applied.</returns>
+    public bool TryApply( JsonNode node, out JsonNode result, out JsonPatchError error )
     {
-        var segment = GetSegments( patch.Path );
-        var target = FromPointer( node, segment, out var name, out var parent );
-
-        ThrowLocationDoesNotExist( patch.Path, parent );
-
-        switch ( parent )
-        {
-            case JsonObject _ when target != null:
-                undo?.Invoke( new PatchOperation( PatchOperationType.Replace, patch.Path, null, target ) );
-                target.ReplaceWith( PatchValue( patch ) );
-                break;
-
-            case JsonObject jsonObject:
-                undo?.Invoke( new PatchOperation( PatchOperationType.Remove, patch.Path, null, null ) );
-                jsonObject.Add( name, PatchValue( patch ) );
-                break;
-
-            case JsonArray jsonArray:
-
-                if ( name == "-" ) // special segment name for end of array
-                {
-                    var endPath = string.Concat( patch.Path[..^1], jsonArray.Count );
-                    undo?.Invoke( new PatchOperation( PatchOperationType.Remove, endPath, null, null ) );
-                    jsonArray.Add( PatchValue( patch ) );
-                }
-                else if ( int.TryParse( name, out var index ) )
-                {
-                    if ( index < 0 || index > jsonArray.Count )
-                        throw new JsonPatchException( $"The target location '{patch.Path}' was out of range." );
-
-                    undo?.Invoke( new PatchOperation( PatchOperationType.Remove, patch.Path, null, null ) );
-                    jsonArray.Insert( index, PatchValue( patch ) );
-                }
-                else
-                {
-                    throw new JsonPatchException( $"The target location '{patch.Path}' was an invalid index." );
-                }
-
-                break;
-        }
+        var applied = TryRun( ref node, RootMode.Return, out error, out _ );
+        result = applied ? node : null;
+        return applied;
     }
 
-    private static void CopyOperation( JsonNode node, PatchOperation patch, Action<PatchOperation> undo )
+    /// <summary>
+    /// Applies the patch to an element, without throwing when an operation fails.
+    /// </summary>
+    /// <param name="element">The document to read. It does not change.</param>
+    /// <param name="result">The patched document, as <see cref="Apply(JsonElement)"/> returns it. Null when the patch fails.</param>
+    /// <returns>True when the whole patch applied.</returns>
+    public bool TryApply( JsonElement element, out JsonNode result ) => TryApply( element, out result, out _ );
+
+    /// <summary>
+    /// Applies the patch to an element, and reports the reason when an operation fails.
+    /// </summary>
+    /// <param name="element">The document to read. It does not change.</param>
+    /// <param name="result">The patched document, as <see cref="Apply(JsonElement)"/> returns it. Null when the patch fails.</param>
+    /// <param name="error">Why the patch failed, and which operation failed.</param>
+    /// <returns>True when the whole patch applied.</returns>
+    public bool TryApply( JsonElement element, out JsonNode result, out JsonPatchError error )
     {
-        if ( patch.From is null )
-            throw new JsonPatchException( "The 'from' property was missing." );
-
-        var segment = GetSegments( patch.Path );
-        var fromSegment = GetSegments( patch.From );
-
-        var from = FromPointer( node, fromSegment, out var fromName, out var fromParent );
-
-        ThrowLocationDoesNotExist( patch.From, fromParent );
-        ThrowLocationDoesNotExist( patch.From, from );
-
-        FromPointer( node, segment, out var name, out var parent );
-
-        ThrowLocationDoesNotExist( patch.Path, name );
-
-        switch ( fromParent )
-        {
-            case JsonObject:
-                switch ( parent )
-                {
-                    case JsonObject jsonObject:
-                        undo?.Invoke( new PatchOperation( PatchOperationType.Remove, patch.Path, null, null ) );
-                        jsonObject.Add( name, from.DeepClone() );
-                        break;
-
-                    case JsonArray jsonArray:
-
-                        if ( int.TryParse( name, out var targetIndex ) )
-                        {
-                            if ( targetIndex < 0 || targetIndex > jsonArray.Count )
-                                throw new JsonPatchException( $"The target location '{patch.Path}' was out of range." );
-
-                            undo?.Invoke( new PatchOperation( PatchOperationType.Remove, patch.Path, null, null ) );
-                            if ( targetIndex == jsonArray.Count )
-                                jsonArray.Add( from.DeepClone() );
-                            else
-                                jsonArray.Insert( targetIndex, from.DeepClone() );
-                        }
-
-                        break;
-
-                    default:
-                        throw new JsonPatchException( $"The target location '{patch.Path}' was out of range." );
-                }
-
-                break;
-
-            case JsonArray fromParentArray:
-                if ( int.TryParse( fromName, out var fromIndex ) )
-                {
-                    if ( fromIndex < 0 || fromIndex > fromParentArray.Count )
-                        throw new JsonPatchException( $"The target location '{patch.From}' was out of range." );
-
-                    switch ( parent )
-                    {
-                        case JsonObject jsonObject:
-                            undo?.Invoke( new PatchOperation( PatchOperationType.Remove, patch.Path, null, null ) );
-                            jsonObject.Add( name, from.DeepClone() );
-                            break;
-
-                        case JsonArray jsonArray:
-                            if ( int.TryParse( name, out var targetIndex ) )
-                            {
-                                if ( targetIndex < 0 || targetIndex > fromParentArray.Count )
-                                    throw new JsonPatchException( $"The target location '{patch.Path}' was out of range." );
-
-                                undo?.Invoke( new PatchOperation( PatchOperationType.Remove, patch.Path, null, null ) );
-
-                                if ( targetIndex == jsonArray.Count )
-                                    jsonArray.Add( from.DeepClone() );
-                                else
-                                    jsonArray.Insert( targetIndex, from.DeepClone() );
-                            }
-
-                            break;
-
-                        default:
-                            throw new JsonPatchException( $"The target location '{patch.Path}' was out of range." );
-                    }
-                }
-                else
-                {
-                    throw new JsonPatchException( $"The target location '{patch.Path}' was an invalid index." );
-                }
-
-                break;
-        }
+        var node = JsonNodeFactory.Create( element );
+        var applied = TryRun( ref node, RootMode.Discard, out error, out _ );
+        result = applied ? node : null;
+        return applied;
     }
 
-    private static void MoveOperation( JsonNode node, PatchOperation patch, Action<PatchOperation> undo )
-    {
-        if ( patch.From is null )
-            throw new JsonPatchException( "The 'from' property was missing." );
-
-        var segment = GetSegments( patch.Path );
-        var fromSegment = GetSegments( patch.From );
-
-        ThrowCycleDetected( segment, fromSegment );
-
-        var from = FromPointer( node, fromSegment, out var fromName, out var fromParent );
-
-        ThrowLocationDoesNotExist( patch.From, fromParent );
-        ThrowLocationDoesNotExist( patch.From, from );
-
-        FromPointer( node, segment, out var moveName, out var parent );
-
-        ThrowLocationDoesNotExist( patch.Path, parent );
-
-        switch ( fromParent )
-        {
-            case JsonObject fromParentObject:
-
-                switch ( parent )
-                {
-                    case JsonObject parentObject:
-                        fromParentObject.Remove( fromName );
-                        parentObject.Add( moveName, from );
-                        break;
-
-                    case JsonArray parentArray:
-                        if ( int.TryParse( moveName, out var targetIndex ) )
-                        {
-                            if ( targetIndex < 0 || targetIndex > parentArray.Count )
-                                throw new JsonPatchException( $"The target location '{patch.Path}' was out of range." );
-
-                            fromParentObject.Remove( fromName );
-                            if ( targetIndex == parentArray.Count )
-                                parentArray.Add( from );
-                            else
-                                parentArray.Insert( targetIndex, from );
-                        }
-
-                        break;
-
-                    default:
-                        throw new JsonPatchException( $"The target location '{patch.Path}' was out of range." );
-                }
-
-                break;
-
-            case JsonArray fromParentArray:
-                if ( int.TryParse( fromName, out var fromIndex ) )
-                {
-                    if ( fromIndex < 0 || fromIndex > fromParentArray.Count )
-                        throw new JsonPatchException( $"The target location '{patch.From}' was out of range." );
-
-                    switch ( parent )
-                    {
-                        case JsonObject parentObject:
-                            fromParentArray.RemoveAt( fromIndex );
-                            parentObject.Add( moveName, from );
-                            break;
-
-                        case JsonArray parentArray:
-                            if ( int.TryParse( moveName, out var targetIndex ) )
-                            {
-                                if ( targetIndex < 0 || targetIndex > fromParentArray.Count )
-                                    throw new JsonPatchException( $"The target location '{patch.Path}' was out of range." );
-
-                                fromParentArray.RemoveAt( fromIndex );
-                                if ( targetIndex == parentArray.Count )
-                                    parentArray.Add( from );
-                                else
-                                    parentArray.Insert( targetIndex, from );
-                            }
-
-                            break;
-
-                        default:
-                            throw new JsonPatchException( $"The target location '{patch.Path}' was out of range." );
-                    }
-                }
-                else
-                {
-                    throw new JsonPatchException( $"The target location '{patch.Path}' was an invalid index." );
-                }
-
-                break;
-        }
-
-        // invert direction
-        undo?.Invoke( new PatchOperation( PatchOperationType.Move, patch.From, patch.Path, null ) );
-    }
-
-    private static void RemoveOperation( JsonNode node, PatchOperation patch, Action<PatchOperation> undo )
-    {
-        var segment = GetSegments( patch.Path );
-
-        var removeTarget = FromPointer( node, segment, out var removeName, out var removeParent );
-
-        ThrowLocationDoesNotExist( patch.Path, removeTarget );
-
-        switch ( removeParent )
-        {
-            case JsonObject parentObject:
-                undo?.Invoke( new PatchOperation( PatchOperationType.Add, patch.Path, null, removeTarget ) );
-                parentObject.Remove( removeTarget.GetPropertyName() );
-                break;
-
-            case JsonArray parentArray:
-                if ( int.TryParse( removeName, out var index ) )
-                {
-                    if ( index < 0 || index > parentArray.Count )
-                        throw new JsonPatchException( $"The target location '{patch.Path}' was out of range." );
-
-                    undo?.Invoke( new PatchOperation( PatchOperationType.Add, patch.Path, null, removeTarget ) );
-                    parentArray.RemoveAt( index );
-                }
-                else
-                {
-                    throw new JsonPatchException( $"The target location '{patch.Path}' was an invalid index." );
-                }
-
-                break;
-        }
-    }
-
-    private static void ReplaceOperation( JsonNode node, PatchOperation patch, Action<PatchOperation> undo )
-    {
-        var segment = GetSegments( patch.Path );
-        var replaceTarget = FromPointer( node, segment, out _, out var replaceParent );
-
-        ThrowLocationDoesNotExist( patch.Path, replaceParent );
-        ThrowLocationDoesNotExist( patch.Path, replaceTarget );
-
-        undo?.Invoke( new PatchOperation( PatchOperationType.Replace, patch.Path, null, replaceTarget.DeepClone() ) );
-
-        replaceTarget.ReplaceWith( PatchValue( patch ) );
-    }
-
-    private static void TestOperation( JsonNode node, PatchOperation patch )
-    {
-        var segment = GetSegments( patch.Path );
-
-        var target = FromPointer( node, segment, out _, out var parent );
-
-        ThrowLocationDoesNotExist( patch.Path, target );
-        ThrowLocationDoesNotExist( patch.Path, parent );
-
-        if ( !JsonNode.DeepEquals( target, PatchValue( patch ) ) )
-            throw new JsonPatchException( $"The target location's value '{patch.Value}' is not equal the value." );
-    }
-
-    private static JsonPointer GetSegments( string path )
-    {
-        if ( path == null )
-            throw new JsonPatchException( "The 'path' property was missing." );
-
-        if ( !JsonPointer.TryParse( path, out var pointer ) || pointer.IsRoot )
-            throw new JsonPatchException( $"The location '{path}' is not supported." );
-
-        return pointer;
-    }
-
-    private static void ThrowCycleDetected( JsonPointer to, JsonPointer from )
-    {
-        if ( to.StartsWith( from ) && to != from )
-            throw new JsonPatchException( "Cannot patch a child to itself." );
-    }
-
-    private static void ThrowLocationDoesNotExist( string path, JsonNode node )
-    {
-        if ( node is null )
-            throw new JsonPatchException( $"The target location '{path}' did not exist." );
-    }
-
-    private static JsonNode PatchValue( PatchOperation patch )
-    {
-        return patch.Value switch
-        {
-            null => null,
-            JsonNode node when node.Parent != null => node.DeepClone(),
-            JsonNode node => node,
-            JsonElement { ValueKind: JsonValueKind.Object } element => JsonObject.Create( element ),
-            JsonElement { ValueKind: JsonValueKind.Array } element => JsonArray.Create( element ),
-            _ => JsonValue.Create( patch.Value )
-        };
-    }
-
+    /// <summary>Returns the operations, in the order they apply.</summary>
     public IEnumerator<PatchOperation> GetEnumerator()
     {
         return _operations.GetEnumerator();
@@ -423,16 +177,26 @@ public class JsonPatch : IEnumerable<PatchOperation>
         return GetEnumerator();
     }
 
-    private static JsonNode FromPointer( JsonNode jsonNode, JsonPointer pointer, out string name, out JsonNode parent )
+    internal List<PatchOperation> Operations => _operations;
+
+    private bool TryRun( ref JsonNode node, RootMode mode, out JsonPatchError error, out Exception exception )
     {
-        name = pointer.Segments[^1];
-        pointer.TryGetParentValue( jsonNode, out parent );
+        // Parsing the pointers is most of the cost of a small patch, so keep the result for the next run.
+        // Two threads may both do the work the first time. Either result is good.
 
-        var hasLocation = parent is JsonObject || parent is JsonArray && (name == "-" || JsonPointer.TryParseIndex( name.AsSpan(), out _ ));
+        var prepared = Volatile.Read( ref _prepared );
 
-        if ( !hasLocation )
-            parent = null;
+        if ( prepared is null )
+        {
+            if ( !PatchExecutor.TryPrepare( _operations, out prepared, out error ) )
+            {
+                exception = null;
+                return false;
+            }
 
-        return pointer.TryGetValue( jsonNode, out var value ) ? value : null;
+            Volatile.Write( ref _prepared, prepared );
+        }
+
+        return PatchExecutor.TryExecute( ref node, _operations, prepared, mode, out error, out exception );
     }
 }

@@ -47,6 +47,7 @@
     <PackageVersion Include="JsonCraft.JsonPath" Version="1.1.0" />
     <PackageVersion Include="JsonPatch.Net" Version="5.1.1" />
     <PackageVersion Include="JsonPath.Net" Version="3.2.1" />
+    <PackageVersion Include="JsonPointer.Net" Version="7.1.0" />
     <!--
       Microsoft.AspNetCore.JsonPatch ships one major per runtime and is used only by
       the benchmark project, which targets net11.0 and net10.0. 11.0.0 is the floor

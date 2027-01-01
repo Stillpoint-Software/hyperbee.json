@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Nodes;
+using Hyperbee.Json.Core;
 using Hyperbee.Json.Extensions;
 using Hyperbee.Json.Path;
 using Hyperbee.Json.Pointer;
@@ -24,10 +25,10 @@ internal class NodeActions : INodeActions<JsonNode>, IChildReader<JsonNode>
     }
 
     public bool TryGetFromPointer( in JsonNode node, JsonSegment segment, out JsonNode value ) =>
-        SegmentPointer<JsonNode>.TryGetFromPointer( node, segment, out _, out value );
+        SegmentPointer<JsonNode>.TryGetFromPointer( node, segment, out value );
 
     public bool DeepEquals( JsonNode left, JsonNode right ) =>
-        JsonNode.DeepEquals( left, right );
+        JsonNodeEquality.DeepEquals( left, right );
 
     public IEnumerable<JsonNode> GetChildren( JsonNode value, ChildEnumerationOptions options )
     {

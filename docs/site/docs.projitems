@@ -14,12 +14,15 @@
     <None Include="$(MSBuildThisFileDirectory)additional-classes\elements.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks\jsonmergepatch.md" />
+    <None Include="$(MSBuildThisFileDirectory)benchmarks\jsonpointer.md" />
+    <None Include="$(MSBuildThisFileDirectory)benchmarks\jsonpatch.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks\method.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks\queries.md" />
     <None Include="$(MSBuildThisFileDirectory)index.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch\applying.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch\choosing.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsonpatch\aspnetcore.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch\diff.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch\merge-patch.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch\operations.md" />
@@ -33,6 +36,7 @@
     <None Include="$(MSBuildThisFileDirectory)jsonpointer.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpointer\converting.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpointer\jsonpath-pointer.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsonpointer\reusing.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpointer\syntax.md" />
   </ItemGroup>
 </Project>

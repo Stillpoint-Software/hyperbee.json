@@ -26,6 +26,7 @@
     <PackageReference Include="JsonCraft.JsonPath" />
     <PackageReference Include="JsonPatch.Net" />
     <PackageReference Include="JsonPath.Net" />
+    <PackageReference Include="JsonPointer.Net" />
     <PackageReference Include="Microsoft.AspNetCore.JsonPatch" />
     <PackageReference Include="Newtonsoft.Json" />
   </ItemGroup>

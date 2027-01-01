@@ -43,7 +43,9 @@ Targets `net11.0`, `net10.0`, and `netstandard2.1`. MIT licensed. [Read the docu
 
 **Use Hyperbee.Json when:**
 
-- Your code holds both `JsonElement` and `JsonNode`, and you want one query API for both.
+- Performance and low memory allocations are core concerns.
+- You want an RFC compliant implementation.
+- Your code holds both `JsonElement` and `JsonNode`.
 - You want JSONPath, JSON Pointer, JSON Patch, and JSON Diff in one package.
 - You need the path of each match, or your own filter functions.
 
@@ -53,10 +55,10 @@ Targets `net11.0`, `net10.0`, and `netstandard2.1`. MIT licensed. [Read the docu
 
 ## Compared with other libraries
 
-|                          | Hyperbee.Json                  | JsonPath.Net       | JsonCons.JsonPath | Newtonsoft.Json     |
-|--------------------------|--------------------------------|--------------------|-------------------|---------------------|
-| **Queries**              | `JsonElement` and `JsonNode`   | `JsonNode`         | `JsonElement`     | `JObject`, `JToken` |
-| **JSON Patch and Diff**  | Included                       | Separate package   | Separate package  | No                  |
+|                          | Hyperbee.Json               | JsonPath.Net       | JsonCons.JsonPath | Newtonsoft.Json     |
+|--------------------------|-----------------------------|--------------------|-------------------|---------------------|
+| **Queries**              | `JsonElement`, `JsonNode`   | `JsonNode`         | `JsonElement`     | `JObject`, `JToken` |
+| **JSON Patch and Diff**  | Included                    | Separate package   | Separate package  | No                  |
 
 Hyperbee.Json caches parsed queries, so passing the same query text again skips the parsing. You get this speed without managing query objects yourself.
 

@@ -17,16 +17,16 @@ With a patch that is already in memory:
 
 | Hyperbee.Json on | Against       | Average speed     | Average memory |
 |------------------|---------------|-------------------|----------------|
-| `JsonElement`    | JsonCons      | 6.6 times as fast | 3.5 times less |
-| `JsonNode`       | JsonPatch.Net | 5.8 times as fast | 21 times less  |
-|                  | ASP.NET Core  | 6.9 times as fast | 60 times less  |
+| `JsonElement`    | JsonCons      | 6.4 times as fast | 3.5 times less |
+| `JsonNode`       | JsonPatch.Net | 5.6 times as fast | 21 times less  |
+|                  | ASP.NET Core  | 6.5 times as fast | 60 times less  |
 
 Reading the patch and applying it once, as an API does for each request:
 
 | Hyperbee.Json on | Against       | Average speed     | Average memory |
 |------------------|---------------|-------------------|----------------|
 | `JsonNode`       | JsonPatch.Net | 2.5 times as fast | 2.5 times less |
-|                  | JsonCons      | 5.0 times as fast | 3.8 times less |
+|                  | JsonCons      | 4.8 times as fast | 3.8 times less |
 
 ## Time per patch
 
@@ -36,23 +36,23 @@ The operations ran in the order shown. Each patch leaves the document as it was.
 
 | Operations | Hyperbee<br>`JsonElement` | JsonCons<br>`JsonElement` | Hyperbee<br>`JsonNode` | JsonPatch.Net<br>`JsonNode` | ASP.NET Core<br>`JObject` |
 |---|---:|---:|---:|---:|---:|
-| `test` | 1,012 ns | 8,546 ns | **177 ns** | 1,879 ns | 1,659 ns |
-| `replace` | 986 ns | 6,433 ns | **123 ns** | 1,239 ns | 476 ns |
-| `add`, `remove` | 971 ns | 6,460 ns | **227 ns** | 1,490 ns | 2,236 ns |
-| `copy`, `remove` | 956 ns | 6,568 ns | **444 ns** | 1,466 ns | 3,832 ns |
-| `move`, `move` | 1,236 ns | 7,463 ns | **422 ns** | 1,987 ns | 2,303 ns |
-| 6 operations | 1,773 ns | 9,669 ns | **909 ns** | 3,422 ns | 6,188 ns |
+| `test` | 972 ns | 8,519 ns | **168 ns** | 1,791 ns | 1,616 ns |
+| `replace` | 881 ns | 5,758 ns | **114 ns** | 1,140 ns | 443 ns |
+| `add`, `remove` | 966 ns | 6,260 ns | **216 ns** | 1,462 ns | 2,245 ns |
+| `copy`, `remove` | 1,018 ns | 5,860 ns | **575 ns** | 1,274 ns | 3,106 ns |
+| `move`, `move` | 1,189 ns | 7,354 ns | **407 ns** | 1,953 ns | 2,253 ns |
+| 6 operations | 1,754 ns | 9,933 ns | **840 ns** | 3,360 ns | 5,925 ns |
 
 ### Read and apply
 
 | Operations | Hyperbee<br>`JsonNode` | JsonPatch.Net<br>`JsonNode` | JsonCons<br>`JsonElement` |
 |---|---:|---:|---:|
-| `test` | **1,482 ns** | 4,071 ns | 9,308 ns |
-| `replace` | **915 ns** | 2,711 ns | 6,871 ns |
-| `add`, `remove` | **1,315 ns** | 3,444 ns | 7,002 ns |
-| `copy`, `remove` | **1,451 ns** | 3,302 ns | 7,587 ns |
-| `move`, `move` | **1,685 ns** | 4,166 ns | 8,189 ns |
-| 6 operations | **4,480 ns** | 9,923 ns | 11,702 ns |
+| `test` | **1,517 ns** | 3,951 ns | 9,040 ns |
+| `replace` | **812 ns** | 2,401 ns | 6,215 ns |
+| `add`, `remove` | **1,276 ns** | 3,403 ns | 7,062 ns |
+| `copy`, `remove` | **1,538 ns** | 3,018 ns | 6,482 ns |
+| `move`, `move` | **1,651 ns** | 4,155 ns | 8,340 ns |
+| 6 operations | **4,566 ns** | 9,401 ns | 11,338 ns |
 
 ## Memory allocated per patch
 
@@ -71,12 +71,12 @@ The operations ran in the order shown. Each patch leaves the document as it was.
 
 | Operations | Hyperbee<br>`JsonNode` | JsonPatch.Net<br>`JsonNode` | JsonCons<br>`JsonElement` |
 |---|---:|---:|---:|
-| `test` | **1,128 B** | 3,672 B | 5,664 B |
-| `replace` | **720 B** | 2,264 B | 3,776 B |
-| `add`, `remove` | **904 B** | 2,640 B | 4,136 B |
-| `copy`, `remove` | **1,152 B** | 2,656 B | 4,376 B |
-| `move`, `move` | **1,008 B** | 2,632 B | 4,832 B |
-| 6 operations | **2,760 B** | 5,200 B | 6,696 B |
+| `test` | **1,136 B** | 3,672 B | 5,664 B |
+| `replace` | **728 B** | 2,264 B | 3,776 B |
+| `add`, `remove` | **912 B** | 2,640 B | 4,136 B |
+| `copy`, `remove` | **1,160 B** | 2,656 B | 4,376 B |
+| `move`, `move` | **1,016 B** | 2,632 B | 4,832 B |
+| 6 operations | **2,768 B** | 5,200 B | 6,696 B |
 
 ## How it was measured
 

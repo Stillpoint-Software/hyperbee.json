@@ -18,9 +18,11 @@
     <None Include="$(MSBuildThisFileDirectory)benchmarks\jsonpointer.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks\jsonpatch.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks\helpers.md" />
+    <None Include="$(MSBuildThisFileDirectory)benchmarks\jsoncanonicalization.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks\method.md" />
     <None Include="$(MSBuildThisFileDirectory)benchmarks\queries.md" />
     <None Include="$(MSBuildThisFileDirectory)index.md" />
+    <None Include="$(MSBuildThisFileDirectory)jsoncanonicalization.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch\applying.md" />
     <None Include="$(MSBuildThisFileDirectory)jsonpatch\choosing.md" />
